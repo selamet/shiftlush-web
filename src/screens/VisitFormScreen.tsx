@@ -26,6 +26,7 @@ import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { toDisplay, todayIso } from "@/lib/date";
 import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
+import { canWriteContracts } from "@/lib/contract";
 import {
   addEntry,
   attemptEntry,
@@ -43,6 +44,7 @@ import {
   canRecordVisits,
   firstUnanswered,
   submitBlocker,
+  visitBlocker,
   type Checklist,
 } from "@/lib/visit";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
@@ -163,14 +165,32 @@ export function VisitFormScreen() {
         </p>
       </div>
 
-      {elevator.current_contract ? (
+      {visitBlocker(elevator) === null && elevator.current_contract ? (
         <VisitForm elevator={elevator} contractId={elevator.current_contract.id} />
       ) : (
         // Reached by a stale link or a contract that ended since the elevator
         // page was opened. Said plainly, with the way back, instead of a form
         // the server will refuse at the end.
         <div className="flex flex-col gap-3">
-          <Alert tone="warning" title={t("visit.noContract")} />
+          <Alert
+            tone="warning"
+            title={t(visitBlocker(elevator) === "draft"
+                ? canWriteContracts(role)
+                  ? "visit.contractDraft"
+                  : "visit.contractDraftAskOffice"
+                : "visit.noContract")}
+          />
+          {visitBlocker(elevator) === "draft" &&
+            elevator.current_contract &&
+            canWriteContracts(role) && (
+              <Link
+                to="/contracts/$id"
+                params={{ id: elevator.current_contract.id }}
+                className="self-start text-help text-primary hover:underline"
+              >
+                {t("visit.openContract")}
+              </Link>
+            )}
           <Link
             to="/elevators/$id"
             params={{ id: elevator.id }}

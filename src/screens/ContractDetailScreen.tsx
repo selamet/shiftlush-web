@@ -5,6 +5,7 @@ import {
   ChevronRight,
   ChevronUp,
   Ban,
+  CheckCircle2,
   RefreshCw,
   Lock,
   Pencil,
@@ -15,10 +16,12 @@ import {
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  activateContract,
   addContractElevators,
   closeContractLine,
   contractKeys,
   contractQuery,
+  elevatorKeys,
   elevatorListQuery,
   renewContract,
   terminateContract,
@@ -29,6 +32,8 @@ import { errorMessage } from "@/api/errors";
 import { useSubmit } from "@/lib/form";
 import {
   buildingNames,
+  canActivate,
+  canWriteContracts,
   closedLines,
   daysUntil,
   openLines,
@@ -198,6 +203,7 @@ export function ContractDetailScreen() {
   const [dialog, setDialog] = useState<"terminate" | "renew" | null>(null);
   const [typed, setTyped] = useState("");
   const [reason, setReason] = useState("");
+  const [activated, setActivated] = useState(false);
 
   /* Closed lines are collapsed by default and their count is stated whether or
      not they are showing, so the record never looks shorter than it is. */
@@ -286,6 +292,18 @@ export function ContractDetailScreen() {
     onSuccess: () => setDialog(null),
   });
 
+  const activate = useSubmit<Record<string, never>, ContractRecord>({
+    mutationFn: () => activateContract(id as string),
+    invalidate: [contractKeys.all, elevatorKeys.all],
+    onSuccess: () => setActivated(true),
+    // A stale page (someone else activated it) answers CONTRACT_NOT_DRAFT; the
+    // refetch brings the real status so the button goes away.
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: contractKeys.all });
+      void queryClient.invalidateQueries({ queryKey: elevatorKeys.all });
+    },
+  });
+
   const renew = useSubmit<{ start_date: string; end_date: string }, ContractRecord>({
     mutationFn: (body) => renewContract(id as string, body),
     invalidate: [contractKeys.all],
@@ -346,7 +364,7 @@ export function ContractDetailScreen() {
   // is the permission. The role checks below decide layout, not access.
   const canSeeFinancials = "monthly_total" in contract;
   const canSeeTechnical = role !== "accountant";
-  const canWrite = role === "owner" || role === "admin" || role === "operations";
+  const canWrite = canWriteContracts(role);
   const isAccountant = role === "accountant";
   /* Nobody has stated a rate, so the server refused to invent a total. Read
      once because three places on this screen turn on it, and never confused
@@ -907,6 +925,16 @@ export function ContractDetailScreen() {
 
         {canWrite && (
           <div className="flex items-center gap-2">
+            {canActivate(contract.status, role) && (
+              <Button
+                size="sm"
+                disabled={activate.state.pending}
+                onClick={() => activate.submit({})}
+              >
+                <CheckCircle2 />
+                {activate.state.pending ? t("common.saving") : t("contractDetail.activate")}
+              </Button>
+            )}
             <Button variant="secondary" size="sm" onClick={() => setDialog("renew")}>
               <RefreshCw />
               {t("contract.actions.renew")}
@@ -925,6 +953,11 @@ export function ContractDetailScreen() {
           </div>
         )}
       </div>
+
+      {activate.state.message && <Alert tone="error" title={activate.state.message} />}
+      {activated && !activate.state.message && (
+        <Alert tone="success" title={t("contractDetail.activated")} />
+      )}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">

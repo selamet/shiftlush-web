@@ -8,6 +8,7 @@
  * Istanbul and rendered in Berlin should say what the reader's calendar says.
  */
 import type { Contract } from "@/api/queries";
+import type { Role } from "@/components/layout/nav-config";
 import { addDays, isIsoDate, toIso } from "@/lib/date";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -112,4 +113,19 @@ export function closedLines(contract: Pick<Contract, "lines">) {
   return (contract.lines ?? [])
     .filter((line) => line.removed_at !== null)
     .sort((a, b) => (b.removed_at ?? "").localeCompare(a.removed_at ?? ""));
+}
+
+/** Who may write contracts — the server's matrix, mirrored to hide what it would refuse. */
+export function canWriteContracts(role: Role | null): boolean {
+  return role === "owner" || role === "admin" || role === "operations";
+}
+
+/**
+ * Whether the contract can be activated by this role.
+ *
+ * Only a draft can be, and only by the roles that may write contracts; the
+ * server enforces both (`CONTRACT_NOT_DRAFT`, permission), this hides the button.
+ */
+export function canActivate(status: string | null | undefined, role: Role | null): boolean {
+  return status === "draft" && canWriteContracts(role);
 }

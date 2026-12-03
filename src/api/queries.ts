@@ -554,6 +554,11 @@ export function terminateContract(id: string, terminatedAt: string, reason: stri
   });
 }
 
+/** Activates a draft contract; the server refuses anything that is not a draft. */
+export function activateContract(id: string) {
+  return api.post<Contract>(`/contracts/${id}/activate/`, {});
+}
+
 export function renewContract(id: string, body: { start_date: string; end_date: string }) {
   return api.post<Contract>(`/contracts/${id}/renew/`, body);
 }
