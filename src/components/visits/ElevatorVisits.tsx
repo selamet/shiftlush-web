@@ -61,7 +61,7 @@ export function RecordVisitAction({
           )}
         >
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          {t("visit.contractDraft")}
+          {t(canWriteContracts(role) ? "visit.contractDraft" : "visit.contractDraftAskOffice")}
         </p>
         {/* Only for roles that can act on it; a technician cannot activate. */}
         {canWriteContracts(role) && (

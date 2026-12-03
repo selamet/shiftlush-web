@@ -162,6 +162,7 @@
     "restrictedHint": "Bakım kayıtlarını firma sahibi, yöneticiler, operasyon ekibi ve teknisyenler görebilir.",
     "noContract": "Aktif sözleşme yok — bakım kaydı girilemez.",
     "contractDraft": "Bu asansörün sözleşmesi henüz taslak — bakım kaydı girilemez. Önce sözleşmeyi aktifleştirin.",
+    "contractDraftAskOffice": "Bu asansörün sözleşmesi taslak. Ziyaret kaydı için ofisin sözleşmeyi aktifleştirmesi gerekiyor.",
     "openContract": "Sözleşmeye git",
     "backToElevator": "Asansöre dön",
     "maintenance": "Bakım",

@@ -174,7 +174,11 @@ export function VisitFormScreen() {
         <div className="flex flex-col gap-3">
           <Alert
             tone="warning"
-            title={t(visitBlocker(elevator) === "draft" ? "visit.contractDraft" : "visit.noContract")}
+            title={t(visitBlocker(elevator) === "draft"
+                ? canWriteContracts(role)
+                  ? "visit.contractDraft"
+                  : "visit.contractDraftAskOffice"
+                : "visit.noContract")}
           />
           {visitBlocker(elevator) === "draft" &&
             elevator.current_contract &&

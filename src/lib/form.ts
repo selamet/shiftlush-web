@@ -96,6 +96,8 @@ interface UseSubmitOptions<TInput, TResult> {
    */
   fieldForCode?: Record<string, string>;
   onSuccess?: (result: TResult) => void;
+  /** Runs after the failure has been put on screen, e.g. to refetch a stale record. */
+  onError?: (error: unknown) => void;
 }
 
 export function useSubmit<TInput, TResult>({
@@ -103,6 +105,7 @@ export function useSubmit<TInput, TResult>({
   invalidate = [],
   fieldForCode,
   onSuccess,
+  onError,
 }: UseSubmitOptions<TInput, TResult>) {
   const { t } = useTranslation();
   const queryClient = useQueryClient();
@@ -132,6 +135,7 @@ export function useSubmit<TInput, TResult>({
       setFields(failure.fields);
       setMessage(failure.message);
       setReference(failure.reference);
+      onError?.(error);
     },
   });
 

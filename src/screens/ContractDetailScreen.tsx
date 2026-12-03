@@ -32,6 +32,8 @@ import { errorMessage } from "@/api/errors";
 import { useSubmit } from "@/lib/form";
 import {
   buildingNames,
+  canActivate,
+  canWriteContracts,
   closedLines,
   daysUntil,
   openLines,
@@ -46,7 +48,6 @@ import { enumLabel } from "@/lib/i18n";
 import { formatDate, formatMoney, formatPercent } from "@/lib/format";
 import { elevatorLabel } from "@/lib/elevator";
 import { useSession } from "@/lib/session";
-import { canActivate, canWriteContracts } from "@/lib/contract";
 import { canUseBilling } from "@/lib/billing";
 import { ContractDraftsPanel } from "@/components/billing/ContractDraftsPanel";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -295,6 +296,12 @@ export function ContractDetailScreen() {
     mutationFn: () => activateContract(id as string),
     invalidate: [contractKeys.all, elevatorKeys.all],
     onSuccess: () => setActivated(true),
+    // A stale page (someone else activated it) answers CONTRACT_NOT_DRAFT; the
+    // refetch brings the real status so the button goes away.
+    onError: () => {
+      void queryClient.invalidateQueries({ queryKey: contractKeys.all });
+      void queryClient.invalidateQueries({ queryKey: elevatorKeys.all });
+    },
   });
 
   const renew = useSubmit<{ start_date: string; end_date: string }, ContractRecord>({
