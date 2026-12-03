@@ -1011,6 +1011,7 @@
     },
     "relatedRecords": "Bağlı olduğu kayıtlar",
     "activeContract": "Aktif sözleşme",
+    "draftContract": "Sözleşme (taslak)",
     "noActiveContract": "Aktif sözleşme yok",
     "qrCode": "QR kodu",
     "viewAllHistory": "Tüm geçmişi gör",
