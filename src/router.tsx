@@ -54,7 +54,7 @@ import {
   visitQuery,
 } from "@/api/queries";
 import { elevatorHistoryParams } from "@/lib/visit";
-import { elevatorPlanParams, homePath, myPlanParams, periodOf } from "@/lib/plan";
+import { elevatorPlanParams, homePath, myPlanParams, periodsForWeek } from "@/lib/plan";
 import { todayIso } from "@/lib/date";
 import { elevatorInspectionParams } from "@/lib/inspections";
 import { ACTIVE_STATUSES, MY_ACTIVE_STATUSES, boardParams, myFaultParams } from "@/lib/faults";
@@ -1021,12 +1021,15 @@ export const routeTree = rootRoute.addChildren([
     shellChild("/plan/calendar", PlanCalendarScreen, undefined, calendarSearch),
     // A technician's landing screen, so it is warmed before the first paint.
     // The week is not: it may be two months, and is one tap away.
-    // Today is the route; this month's list is warmed beside it, as before,
-    // so "Bu hafta" — one tap away — opens without a wait.
+    // Today is the route; the week's month lists are warmed beside it, so
+    // "Bu hafta" — one tap away — opens without a wait. A week that starts in
+    // last month needs both months, or it opens on a skeleton.
     shellChild("/today", TodayScreen, async () => {
       await Promise.all([
         queryClient.ensureQueryData(routeQuery({ technician: "me", date: todayIso() })),
-        queryClient.ensureQueryData(plannedVisitListQuery(myPlanParams(periodOf(todayIso())))),
+        ...periodsForWeek(todayIso()).map((period) =>
+          queryClient.ensureQueryData(plannedVisitListQuery(myPlanParams(period))),
+        ),
       ]);
     }),
     shellChild("/week", WeekScreen),
