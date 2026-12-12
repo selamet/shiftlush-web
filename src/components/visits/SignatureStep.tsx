@@ -81,7 +81,7 @@ export function SignatureStep({
 }
 
 /**
- * The technician's own signature: the paper's "bakım yapan yetkili" box.
+ * The technician's own signature: the paper's box for whoever did the work.
  *
  * Only a pad. Who signed is not asked — it is the person signed in, and the
  * visit already names them.

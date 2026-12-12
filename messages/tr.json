@@ -186,8 +186,8 @@
     "goToFirstUnanswered": "İlk eksik maddeye git",
     "attentionNote": "Ne gözlemlendi?",
     "attentionNotePlaceholder": "Örneğin: fren balatası aşınmış, değişim önerildi",
-    "attentionCount": "{{count}} dikkat",
-    "attentionSummary": "{{count}} madde dikkat gerektiriyor",
+    "attentionCount": "{{count}} Hayır",
+    "attentionSummary": "{{count}} madde Hayır olarak işaretlendi",
     "statusNoteHint": "Bakım neden tamamlanamadı? Neyin eksik kaldığını yazın.",
     "statusNoteHintDenied": "Neden erişilemedi? Örneğin: makine dairesi kilitli, yönetici yerinde değil.",
     "partsReplacedHint": "Değiştirilen parçaları ve adetlerini yazın.",
@@ -231,24 +231,6 @@
       "ok": "Evet",
       "attention_needed": "Hayır",
       "not_applicable": "İlgili yok"
-    },
-    "checklistItem": {
-      "brake_system": "Fren sistemi",
-      "hoisting_ropes": "Halatlar ve kablolar",
-      "landing_doors": "Kat kapıları ve kilitleri",
-      "car_door_safety_edge": "Kabin kapısı ve fotosel/güvenlik kenarı",
-      "limit_switches": "Limit şalterleri",
-      "guide_rail_lubrication": "Ray yağlaması",
-      "car_lighting": "Kabin aydınlatması",
-      "emergency_lighting": "Acil aydınlatma",
-      "emergency_alarm_intercom": "Acil alarm / interkom",
-      "control_panel_buttons": "Kumanda paneli ve çağrı butonları",
-      "leveling_accuracy": "Kat seviyeleme hassasiyeti",
-      "overload_device": "Aşırı yük sensörü",
-      "automatic_rescue_device": "Otomatik kurtarma (ARD) testi",
-      "pit_condition": "Kuyu dibi durumu ve temizliği",
-      "machine_room_condition": "Makine dairesi durumu ve havalandırma",
-      "earthing_grounding": "Topraklama"
     },
     "queued": "Bağlantı yok — kayıt cihazda saklandı, bağlantı gelince otomatik gönderilecek.",
     "queuedHint": "Uygulamayı kapatabilir ya da başka asansöre geçebilirsiniz. Bekleyen kayıtları üst çubuktaki “Gönderilmeyi bekliyor” bağlantısından görebilirsiniz.",
@@ -815,7 +797,8 @@
     "sessionLastSeen": "Son kullanım: {{when}}",
     "endSession": "Oturumu kapat",
     "sessionEnded": "Oturum kapatıldı.",
-    "otherSessionsEnded": "Diğer oturumlar kapatıldı."
+    "otherSessionsEnded": "Diğer oturumlar kapatıldı.",
+    "formTab": "Bakım föyü"
   },
   "errors": {
     "VALIDATION_ERROR": "Girdiğiniz bilgilerde hata var",
@@ -903,7 +886,13 @@
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
     "REPORT_FILE_CANNOT_BE_DELETED": "Aylık raporun dosyası rapora aittir ve silinemez",
-    "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez"
+    "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez",
+    "FINISHED_BEFORE_STARTED": "Bitiş saati başlama saatinden önce olamaz",
+    "CHECKLIST_INCOMPLETE": "Tamamlanan bakımda föydeki her madde yanıtlanmalı",
+    "CHECKLIST_ITEM_NOT_IN_PERIOD": "Yanıtlanan maddelerden biri seçilen bakım türünde yok. Sayfayı yenileyip tekrar deneyin",
+    "CHECKLIST_PERIOD_MONTHS_TAKEN": "Bu aralıkta bir bakım türü zaten var",
+    "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
+    "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın"
   },
   "nav": {
     "groups": {
@@ -2024,5 +2013,33 @@
       "enableBody": "Açtığınızda, bir sonraki ayın 1'inden itibaren her müşterinin “Aylık raporu alır” işaretli iletişim kişilerine rapor e-postayla gönderilir.",
       "enableConfirm": "Gönderimi aç"
     }
+  },
+  "formTemplate": {
+    "intro": "Bakım kaydında doldurulan föy: bakım türleri ve her birinin maddeleri. Değişiklikler anında kaydedilir; daha önce girilmiş bakımlar yanıtlandıkları haliyle kalır.",
+    "readOnlyForRole": "Bakım föyünü yalnızca firma sahibi ve yöneticiler düzenleyebilir",
+    "periodMeta": "{{months}} ayda bir · {{count}} madde",
+    "periodName": "Bakım türünün adı",
+    "periodNamePlaceholder": "Örneğin: 3 Aylık",
+    "periodMonths": "Kaç ayda bir",
+    "periodMonthsPlaceholder": "Ay",
+    "renamePeriod": "{{name}} adını değiştir",
+    "archivePeriod": "{{name}} bakım türünü arşivle",
+    "archivePeriodTitle": "{{name}} arşivlensin mi?",
+    "archivePeriodBody": "Bu bakım türü ve maddeleri yeni bakımlarda görünmez. Daha önce girilmiş bakımlar değişmez.",
+    "archive": "Arşivle",
+    "periodArchived": "{{name}} arşivlendi",
+    "itemArchived": "Madde arşivlendi",
+    "noItems": "Bu bakım türünde henüz madde yok.",
+    "newItem": "{{name}} için yeni madde",
+    "newItemPlaceholder": "Yeni madde",
+    "addItem": "Ekle",
+    "itemLabel": "Madde metni",
+    "moveUp": "Yukarı taşı: {{label}}",
+    "moveDown": "Aşağı taşı: {{label}}",
+    "editItem": "Düzenle: {{label}}",
+    "archiveItem": "Arşivle: {{label}}",
+    "addPeriodTitle": "Yeni bakım türü",
+    "addPeriodHint": "Uzun aralıklı bir bakım, kendinden kısa aralıklı türlerin maddelerini de içerir.",
+    "addPeriod": "Bakım türü ekle"
   }
 }

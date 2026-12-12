@@ -54,7 +54,7 @@ export function signatureFields(answer: SignatureAnswer, signedAt: string): Sign
  * Whether the technician's own signature is still owed.
  *
  * Owed on a completed visit recorded on the firm's form, by the technician
- * who did the work — the paper's "bakım yapan yetkili" box. Not owed when the
+ * who did the work — the paper's box for whoever did the work. Not owed when the
  * office types a visit in on a technician's behalf: nobody can sign for
  * somebody who is not holding the phone, and the form then carries their name
  * alone.

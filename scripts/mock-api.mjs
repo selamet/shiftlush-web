@@ -466,8 +466,8 @@ function resolve(path, search, method, body) {
           id: "v1", elevator: "e1", elevator_name: "Sol asansör", visit_date: "2026-10-14", status: "completed",
           technician_first_name: "Hakan", parts_replaced: "Kabin aydınlatma armatürü (1 adet)",
           items: [
-            { item: "brake_system", result: "ok" },
-            { item: "hoisting_ropes", result: "attention_needed" },
+            { label: "Fren sistemi", section: "Bakım", order: 1, result: "ok" },
+            { label: "Halatlar ve kablolar", section: "Bakım", order: 2, result: "attention_needed" },
           ],
           photos: [{ id: "att-photo", original_filename: "kabin.jpg", mime_type: "image/jpeg", category: "photo" }],
           signature_state: "signed", signer_name: "Ayşe Kaya", signer_role: "manager",
@@ -617,6 +617,11 @@ function resolve(path, search, method, body) {
   // serializes the new row with its read serializer, whatever the contract
   // says about the 201 — because the form needs the new id to attach photos
   // to and to navigate to.
+  // The firm's form. One answer for every caller: with a lift it also carries
+  // the suggestion, which the fixture holds already.
+  if (path === "/api/v1/maintenance/checklist-template/" && method === "GET") {
+    return fixture("demo-checklist-template");
+  }
   const visits = fixture("demo-maintenance-visits");
   if (method === "POST" && path === "/api/v1/maintenance-visits/") {
     return { ...visits[0], ...body, id: "v-new", items: body?.items ?? [] };

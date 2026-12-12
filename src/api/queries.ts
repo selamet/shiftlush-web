@@ -760,7 +760,7 @@ export function visitFormPdf(id: string): Promise<Blob> {
 // ---------------------------------------------------------------------------
 // The maintenance form template
 //
-// A firm's own form: periods ("Aylık", "6 Aylık", "12 Aylık"), each with its
+// A firm's own form: periods (monthly, six-monthly, twelve-monthly), each with its
 // rows. Read by everyone who records a visit; edited by owners and admins.
 // ---------------------------------------------------------------------------
 

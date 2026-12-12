@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ChecklistTemplateSettings } from "@/screens/ChecklistTemplateSettings";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -91,6 +92,7 @@ function baseline(record: Company): Record<string, string> {
 const TABS = [
   { key: "company", path: "/settings", labelKey: "settings.companyTab" },
   { key: "profile", path: "/settings/profile", labelKey: "settings.profileTab" },
+  { key: "form", path: "/settings/maintenance-form", labelKey: "settings.formTab" },
 ] as const;
 
 /**
@@ -113,6 +115,11 @@ export function SettingsScreen() {
 /** The profile half, addressed by its own route. */
 export function ProfileSettingsScreen() {
   return <Settings tab="profile" />;
+}
+
+/** The firm's maintenance form, addressed by its own route. */
+export function MaintenanceFormSettingsScreen() {
+  return <Settings tab="form" />;
 }
 
 function Settings({ tab }: { tab: (typeof TABS)[number]["key"] }) {
@@ -139,7 +146,9 @@ function Settings({ tab }: { tab: (typeof TABS)[number]["key"] }) {
         ))}
       </div>
 
-      {tab === "company" ? <CompanyTab /> : <ProfileTab />}
+      {tab === "company" && <CompanyTab />}
+      {tab === "profile" && <ProfileTab />}
+      {tab === "form" && <ChecklistTemplateSettings />}
     </div>
   );
 }

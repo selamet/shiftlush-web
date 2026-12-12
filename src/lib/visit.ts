@@ -129,7 +129,7 @@ export function fillUnanswered(
 /**
  * Takes `fillUnanswered` back, for the rows it filled and nothing else.
  *
- * A row the person has since changed — to "Hayır", or by writing under it — is
+ * A row the person has since changed — to "no", or by writing under it — is
  * theirs now, and undo leaves it alone.
  */
 export function unfill(checklist: Checklist, filled: readonly string[]): Checklist {
@@ -298,8 +298,8 @@ export function buildVisitBody(state: VisitFormState): VisitWrite {
     if (state.templateLoadedAt) body.template_loaded_at = state.templateLoadedAt;
   }
 
-  // Only the rows on screen. An answer given under "12 Aylık" before the
-  // period was switched back to "Aylık" belongs to a form that was not the
+  // Only the rows on screen. An answer given under the twelve-monthly form before the
+  // period was switched back to the monthly one belongs to a form that was not the
   // one submitted.
   const items: NonNullable<VisitWrite["items"]> = [];
   for (const id of sectionItemIds(state.sections)) {
@@ -354,7 +354,7 @@ export interface ReadAnswer {
  *
  * Works the same for a visit recorded on the firm's form and for one recorded
  * on the sixteen fixed rows before it: the server gave those old rows a label,
- * the section "Bakım" and their old position, so no reader needs the enum.
+ * one generic section and their old position, so no reader needs the enum.
  */
 export function groupAnswers<Answer extends ReadAnswer>(
   items: readonly Answer[],

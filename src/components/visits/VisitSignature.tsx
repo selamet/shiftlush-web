@@ -85,7 +85,7 @@ export function SignatureBlock({
 }
 
 /**
- * The technician's own signature — the paper's "bakım yapan yetkili" box.
+ * The technician's own signature — the paper's box for whoever did the work.
  * Always names the technician; the image is there when they signed on their
  * own phone, and absent when the office typed the visit in for them.
  */

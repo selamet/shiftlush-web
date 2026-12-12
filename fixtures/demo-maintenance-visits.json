@@ -16,97 +16,161 @@
         "id": "v1-i1",
         "item": "brake_system",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Fren sistemi",
+        "section": "Bakım",
+        "order": 1,
+        "template_item": null
       },
       {
         "id": "v1-i2",
         "item": "hoisting_ropes",
         "result": "attention_needed",
-        "note": "Halatlarda yer yer aşınma var, üç ay içinde değişim önerildi."
+        "note": "Halatlarda yer yer aşınma var, üç ay içinde değişim önerildi.",
+        "label": "Halatlar ve kablolar",
+        "section": "Bakım",
+        "order": 2,
+        "template_item": null
       },
       {
         "id": "v1-i3",
         "item": "landing_doors",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Kat kapıları ve kilitleri",
+        "section": "Bakım",
+        "order": 3,
+        "template_item": null
       },
       {
         "id": "v1-i4",
         "item": "car_door_safety_edge",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Kabin kapısı ve fotosel/güvenlik kenarı",
+        "section": "Bakım",
+        "order": 4,
+        "template_item": null
       },
       {
         "id": "v1-i5",
         "item": "limit_switches",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Limit şalterleri",
+        "section": "Bakım",
+        "order": 5,
+        "template_item": null
       },
       {
         "id": "v1-i6",
         "item": "guide_rail_lubrication",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Ray yağlaması",
+        "section": "Bakım",
+        "order": 6,
+        "template_item": null
       },
       {
         "id": "v1-i7",
         "item": "car_lighting",
         "result": "attention_needed",
-        "note": "Armatür değiştirildi."
+        "note": "Armatür değiştirildi.",
+        "label": "Kabin aydınlatması",
+        "section": "Bakım",
+        "order": 7,
+        "template_item": null
       },
       {
         "id": "v1-i8",
         "item": "emergency_lighting",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Acil aydınlatma",
+        "section": "Bakım",
+        "order": 8,
+        "template_item": null
       },
       {
         "id": "v1-i9",
         "item": "emergency_alarm_intercom",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Acil alarm / interkom",
+        "section": "Bakım",
+        "order": 9,
+        "template_item": null
       },
       {
         "id": "v1-i10",
         "item": "control_panel_buttons",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Kumanda paneli ve çağrı butonları",
+        "section": "Bakım",
+        "order": 10,
+        "template_item": null
       },
       {
         "id": "v1-i11",
         "item": "leveling_accuracy",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Kat seviyeleme hassasiyeti",
+        "section": "Bakım",
+        "order": 11,
+        "template_item": null
       },
       {
         "id": "v1-i12",
         "item": "overload_device",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Aşırı yük sensörü",
+        "section": "Bakım",
+        "order": 12,
+        "template_item": null
       },
       {
         "id": "v1-i13",
         "item": "automatic_rescue_device",
         "result": "not_applicable",
-        "note": ""
+        "note": "",
+        "label": "Otomatik kurtarma (ARD) testi",
+        "section": "Bakım",
+        "order": 13,
+        "template_item": null
       },
       {
         "id": "v1-i14",
         "item": "pit_condition",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Kuyu dibi durumu ve temizliği",
+        "section": "Bakım",
+        "order": 14,
+        "template_item": null
       },
       {
         "id": "v1-i15",
         "item": "machine_room_condition",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Makine dairesi durumu ve havalandırma",
+        "section": "Bakım",
+        "order": 15,
+        "template_item": null
       },
       {
         "id": "v1-i16",
         "item": "earthing_grounding",
         "result": "ok",
-        "note": ""
+        "note": "",
+        "label": "Topraklama",
+        "section": "Bakım",
+        "order": 16,
+        "template_item": null
       }
     ],
     "created_at": "2026-10-14T11:42:00Z",
@@ -116,7 +180,16 @@
     "signer_role": "manager",
     "signed_at": "2026-10-14T11:20:00+03:00",
     "amended_after_signature": false,
-    "signature_state": "signed"
+    "signature_state": "signed",
+    "checklist_period": null,
+    "period_name": "",
+    "started_at": "09:10:00",
+    "finished_at": "09:55:00",
+    "risk_notes": "Makine dairesi kapısı kendiliğinden kapanmıyor.",
+    "drive_type": "gearless_electric",
+    "serial_number": "TR-2019-04417",
+    "technician_signature_status": "",
+    "technician_signature_state": "none"
   },
   {
     "id": "v2",
@@ -138,6 +211,15 @@
     "signer_role": "",
     "signed_at": null,
     "amended_after_signature": false,
-    "signature_state": "none"
+    "signature_state": "none",
+    "checklist_period": null,
+    "period_name": "",
+    "started_at": null,
+    "finished_at": null,
+    "risk_notes": "",
+    "drive_type": "",
+    "serial_number": "",
+    "technician_signature_status": "",
+    "technician_signature_state": "none"
   }
 ]

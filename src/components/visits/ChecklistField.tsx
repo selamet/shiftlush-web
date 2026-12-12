@@ -29,7 +29,7 @@ export function checklistInputId(itemId: string): string {
  *
  * Controlled, unlike every other field in this product's forms, because the
  * answers decide what else is on screen: the counters, whether the save button
- * is live, and a note box under every row answered "Hayır". None of that can
+ * is live, and a note box under every row answered "no". None of that can
  * be read off an uncontrolled form without re-reading it on every tap.
  */
 export function ChecklistField({
