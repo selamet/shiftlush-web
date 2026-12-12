@@ -79,3 +79,30 @@ export function SignatureStep({
     </section>
   );
 }
+
+/**
+ * The technician's own signature: the paper's "bakım yapan yetkili" box.
+ *
+ * Only a pad. Who signed is not asked — it is the person signed in, and the
+ * visit already names them.
+ */
+export function TechnicianSignatureStep({
+  pad,
+  onInk,
+}: {
+  pad: React.RefObject<SignaturePadHandle | null>;
+  onInk: (hasInk: boolean) => void;
+}) {
+  const { t } = useTranslation();
+  return (
+    <section className="flex flex-col gap-3" aria-labelledby="visit-technician-signature-title">
+      <div className="flex flex-col gap-0.5">
+        <h2 id="visit-technician-signature-title" className="text-cardtitle">
+          {t("visit.technicianSignature.title")}
+        </h2>
+        <p className="text-help text-muted-foreground">{t("visit.technicianSignature.hint")}</p>
+      </div>
+      <SignaturePad ref={pad} label={t("visit.technicianSignature.pad")} onInk={onInk} />
+    </section>
+  );
+}

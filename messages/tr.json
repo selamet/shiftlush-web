@@ -179,9 +179,9 @@
     "checklist": "Kontrol listesi",
     "checklistEmpty": "Kontrol listesi doldurulmamış",
     "answeredCount": "{{answered}}/{{total}}",
-    "markAllOk": "Tümünü Tamam işaretle",
-    "markRestOk": "Kalanları Tamam işaretle",
-    "markedRestOk": "{{count}} madde Tamam olarak işaretlendi",
+    "markAllOk": "Tümü Evet",
+    "markRestOk": "Kalanlar Evet",
+    "markedRestOk": "{{count}} madde Evet olarak işaretlendi",
     "checklistIncomplete": "Tamamlandı olarak kaydetmek için {{count}} madde daha yanıtlanmalı.",
     "goToFirstUnanswered": "İlk eksik maddeye git",
     "attentionNote": "Ne gözlemlendi?",
@@ -209,11 +209,18 @@
       "technician": "Teknisyen",
       "status": "Bakım durumu",
       "statusNote": "Açıklama",
-      "workNotes": "Yapılan işler",
-      "partsReplaced": "Değiştirilen parçalar",
-      "attention": "Dikkat gereken",
+      "workNotes": "Düşünce ve notlar",
+      "partsReplaced": "Değişen parçalar",
+      "attention": "Hayır işaretlenen",
       "checked": "Kontrol edilen",
-      "recordedAt": "Kayıt zamanı"
+      "recordedAt": "Kayıt zamanı",
+      "period": "Bakım türü",
+      "startedAt": "Başlama saati",
+      "finishedAt": "Bitiş saati",
+      "driveType": "Tahrik tipi",
+      "serialNumber": "Asansör seri no",
+      "riskNotes": "Risk analizi / ek bilgi",
+      "times": "Başlama – bitiş"
     },
     "status": {
       "completed": "Tamamlandı",
@@ -221,9 +228,9 @@
       "access_denied": "Erişim sağlanamadı"
     },
     "checklistResult": {
-      "ok": "Tamam",
-      "attention_needed": "Dikkat gerekli",
-      "not_applicable": "Uygulanmaz"
+      "ok": "Evet",
+      "attention_needed": "Hayır",
+      "not_applicable": "İlgili yok"
     },
     "checklistItem": {
       "brake_system": "Fren sistemi",
@@ -285,6 +292,26 @@
       "not_present": "Kimse yoktu",
       "declined": "İmza reddedildi",
       "none": "İmza bilgisi yok"
+    },
+    "periodSuggested": "Önerilen: {{name}}",
+    "noPeriodicHistory": "Bu asansör için kayıtlı 6/12 aylık bakım yok",
+    "periodMissing": "Tamamlandı olarak kaydetmek için bakım türünü seçin.",
+    "formLoadFailed": "Bakım föyü yüklenemedi",
+    "formEmpty": "Bu bakım türünde madde yok. Maddeler Ayarlar → Bakım föyü ekranından eklenir.",
+    "formPdf": "Föyü indir (PDF)",
+    "formPdfName": "bakim-foyu-{{date}}.pdf",
+    "legacySection": "Bakım",
+    "timesInvalid": "Bitiş saati başlama saatinden önce olamaz.",
+    "riskNotesHint": "Görülen riskleri ve ek açıklamaları yazın.",
+    "finishedAtHint": "Boş bırakılırsa kaydederken şu anki saat yazılır.",
+    "technicianSignature": {
+      "title": "Bakım yapan yetkili",
+      "hint": "Tamamlanan bakımı, bakımı yapan teknisyen de imzalar.",
+      "pad": "Teknisyen imza alanı — parmağınızla imzalayın",
+      "missing": "Bakım yapan yetkilinin imzası atılmadı",
+      "pending": "İmza yükleniyor",
+      "none": "İmza yok",
+      "imageAlt": "{{name}} imzası (bakım yapan yetkili)"
     }
   },
   "outbox": {

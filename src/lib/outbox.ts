@@ -41,9 +41,10 @@ export interface OutboxPhoto {
   blob: Blob;
   /**
    * What the file is to the record: a photo (the default, and every entry
-   * written before signatures existed), or the building's signature.
+   * written before signatures existed), the building's signature, or the
+   * technician's own.
    */
-  category?: "photo" | "signature";
+  category?: "photo" | "signature" | "technician_signature";
 }
 
 export interface OutboxEntry<TBody = unknown> {

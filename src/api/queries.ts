@@ -12,7 +12,7 @@
  * page but the last.
  */
 import { queryOptions } from "@tanstack/react-query";
-import { api } from "@/api/client";
+import { api, requestFile } from "@/api/client";
 // Router endpoints carry a trailing slash and the auth endpoints do not — that
 // is what the contract declares, and it is not cosmetic. Django's APPEND_SLASH
 // answers a slashless POST with a 301, and a browser turns a redirected POST
@@ -750,6 +750,78 @@ export function createVisit(body: MaintenanceVisitWrite, idempotencyKey: string)
   return api.post<
     operations["maintenance_visits_create"]["responses"][201]["content"]["application/json"]
   >("/maintenance-visits/", body, { idempotencyKey });
+}
+
+/** The visit as its A4 form: what the paper pad used to be, for the file or the building. */
+export function visitFormPdf(id: string): Promise<Blob> {
+  return requestFile(`/maintenance-visits/${id}/form.pdf/`);
+}
+
+// ---------------------------------------------------------------------------
+// The maintenance form template
+//
+// A firm's own form: periods ("Aylık", "6 Aylık", "12 Aylık"), each with its
+// rows. Read by everyone who records a visit; edited by owners and admins.
+// ---------------------------------------------------------------------------
+
+export type ChecklistTemplate = Schemas["ChecklistTemplate"];
+export type TemplatePeriod = Schemas["TemplatePeriod"];
+export type TemplateItem = Schemas["TemplateItem"];
+
+export const checklistTemplateKeys = {
+  all: ["checklist-template"] as const,
+  forElevator: (elevatorId: string) => ["checklist-template", "elevator", elevatorId] as const,
+};
+
+/**
+ * The firm's form. With a lift, the answer also says which period that lift is
+ * due — `suggested_period` — and whether it has any periodic history at all.
+ *
+ * `loaded_at` is the server's clock at the moment of this response. The visit
+ * echoes it, and the server checks completeness against the form as it stood
+ * then — so a row the office adds while a phone is offline is not one that
+ * phone's visit is refused for lacking.
+ */
+export function checklistTemplateQuery(elevatorId?: string) {
+  return queryOptions({
+    queryKey: elevatorId ? checklistTemplateKeys.forElevator(elevatorId) : checklistTemplateKeys.all,
+    queryFn: ({ signal }) =>
+      api.get<ChecklistTemplate>("/maintenance/checklist-template/", {
+        query: elevatorId ? { elevator: elevatorId } : {},
+        signal,
+      }),
+  });
+}
+
+export function createTemplatePeriod(body: Schemas["PeriodCreateRequest"]) {
+  return api.post<Schemas["PeriodEdit"]>("/maintenance/checklist-template/periods/", body);
+}
+
+export function updateTemplatePeriod(id: string, body: Schemas["PatchedPeriodPatchRequest"]) {
+  return api.patch<Schemas["PeriodEdit"]>(`/maintenance/checklist-template/periods/${id}/`, body);
+}
+
+export function archiveTemplatePeriod(id: string) {
+  return api.post<Schemas["PeriodEdit"]>(`/maintenance/checklist-template/periods/${id}/archive/`, {});
+}
+
+/** The whole live order of one period's rows; the server refuses a partial list. */
+export function reorderTemplateItems(periodId: string, itemIds: string[]) {
+  return api.post<unknown>(`/maintenance/checklist-template/periods/${periodId}/reorder/`, {
+    item_ids: itemIds,
+  } satisfies Schemas["ReorderRequest"]);
+}
+
+export function createTemplateItem(body: Schemas["ItemCreateRequest"]) {
+  return api.post<Schemas["ItemEdit"]>("/maintenance/checklist-template/items/", body);
+}
+
+export function updateTemplateItem(id: string, body: Schemas["PatchedItemPatchRequest"]) {
+  return api.patch<Schemas["ItemEdit"]>(`/maintenance/checklist-template/items/${id}/`, body);
+}
+
+export function archiveTemplateItem(id: string) {
+  return api.post<Schemas["ItemEdit"]>(`/maintenance/checklist-template/items/${id}/archive/`, {});
 }
 
 // ---------------------------------------------------------------------------

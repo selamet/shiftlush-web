@@ -16,41 +16,12 @@
 import type { components } from "@/api/generated";
 import {
   allOf,
-  type MaintenanceChecklistItem,
   type MaintenanceChecklistResult,
   type MaintenanceVisitStatus,
 } from "@/api/enums";
 import type { Role } from "@/components/layout/nav-config";
 
 type VisitWrite = components["schemas"]["MaintenanceVisitWriteRequest"];
-
-/**
- * The sixteen rows, in the order a technician meets them on a round.
- *
- * The contract's own order, which already walks the lift the way a round does:
- * the machinery, the doors, the car, the safety devices, then the pit, the
- * machine room and the earth. Bound to the enum so a seventeenth item the API
- * adds is a compile error here rather than a row nobody can answer — and a
- * completed visit that can never be submitted.
- */
-export const CHECKLIST_ITEMS = allOf<MaintenanceChecklistItem>()([
-  "brake_system",
-  "hoisting_ropes",
-  "landing_doors",
-  "car_door_safety_edge",
-  "limit_switches",
-  "guide_rail_lubrication",
-  "car_lighting",
-  "emergency_lighting",
-  "emergency_alarm_intercom",
-  "control_panel_buttons",
-  "leveling_accuracy",
-  "overload_device",
-  "automatic_rescue_device",
-  "pit_condition",
-  "machine_room_condition",
-  "earthing_grounding",
-]);
 
 /** Left to right as the segmented control draws them: the expected answer first. */
 export const CHECKLIST_RESULTS = allOf<MaintenanceChecklistResult>()([
@@ -75,76 +46,127 @@ export interface ChecklistAnswer {
   note: string;
 }
 
-/**
- * The answers given so far. An item that is absent has not been answered.
- *
- * Absent rather than defaulted, and that is the point of the whole form: a row
- * that starts on "OK" is a signature nobody gave. A visit is evidence that a
- * named person checked the brakes; a checklist the technician could submit by
- * scrolling past it is evidence of nothing.
- */
-export type Checklist = Partial<Record<MaintenanceChecklistItem, ChecklistAnswer>>;
+export type ChecklistTemplate = components["schemas"]["ChecklistTemplate"];
 
-export function answeredCount(checklist: Checklist): number {
-  return CHECKLIST_ITEMS.filter((item) => checklist[item] !== undefined).length;
+/** One period's rows as the form draws them: a heading and its items, in order. */
+export interface FormSection {
+  periodId: string;
+  name: string;
+  items: { id: string; label: string }[];
 }
 
 /**
- * Answers every row still unanswered as "ok", and says which rows those were.
+ * The rows a visit of the chosen period has to answer.
  *
- * Most visits find nothing wrong, and sixteen taps to say so is sixteen chances
- * to stop reading the list. The order this supports is the honest one: mark the
- * rows that need attention first, then say the rest were fine. So it never
+ * Cumulative, as on the paper: a six-monthly visit is the monthly one plus the
+ * six-monthly rows, a twelve-monthly visit is all three. So the list is every
+ * period no longer than the chosen one, shortest first, each with its own rows
+ * in the firm's order. A period with no rows is left out — a heading over
+ * nothing is a section nobody can complete.
+ */
+export function formSections(
+  template: Pick<ChecklistTemplate, "periods">,
+  periodId: string | null | undefined,
+): FormSection[] {
+  const chosen = template.periods.find((period) => period.id === periodId);
+  if (!chosen) return [];
+  return template.periods
+    .filter((period) => period.months <= chosen.months)
+    .sort((one, other) => one.months - other.months)
+    .map((period) => ({
+      periodId: period.id,
+      name: period.name,
+      items: [...period.items]
+        .sort((one, other) => one.order - other.order)
+        .map((item) => ({ id: item.id, label: item.label })),
+    }))
+    .filter((section) => section.items.length > 0);
+}
+
+/** Every row id the sections list, in form order. */
+export function sectionItemIds(sections: readonly FormSection[]): string[] {
+  return sections.flatMap((section) => section.items.map((item) => item.id));
+}
+
+/**
+ * The answers given so far, by template item id. An absent id is unanswered.
+ *
+ * Absent rather than defaulted, and that is the point of the whole form: a row
+ * that starts on "Evet" is a signature nobody gave. A visit is evidence that a
+ * named person checked the brakes; a checklist the technician could submit by
+ * scrolling past it is evidence of nothing.
+ *
+ * It may hold answers to rows the current period no longer lists — somebody
+ * answered the twelve-monthly rows and then switched to the monthly form.
+ * Those are kept, so switching back loses nothing, and never counted or sent:
+ * every function here works over the ids of the sections on screen.
+ */
+export type Checklist = Partial<Record<string, ChecklistAnswer>>;
+
+export function answeredCount(ids: readonly string[], checklist: Checklist): number {
+  return ids.filter((id) => checklist[id] !== undefined).length;
+}
+
+/**
+ * Answers every listed row still unanswered as "ok", and says which those were.
+ *
+ * Most visits find nothing wrong, and sixty-six taps to say so is sixty-six
+ * chances to stop reading the list. The order this supports is the honest one:
+ * mark the rows that are not right first, then say the rest were. So it never
  * touches a row that already has an answer — least of all one somebody wrote a
  * note under.
  */
-export function fillUnanswered(checklist: Checklist): {
-  next: Checklist;
-  filled: MaintenanceChecklistItem[];
-} {
-  const filled = CHECKLIST_ITEMS.filter((item) => checklist[item] === undefined);
+export function fillUnanswered(
+  ids: readonly string[],
+  checklist: Checklist,
+): { next: Checklist; filled: string[] } {
+  const filled = ids.filter((id) => checklist[id] === undefined);
   const next: Checklist = { ...checklist };
-  for (const item of filled) next[item] = { result: "ok", note: "" };
+  for (const id of filled) next[id] = { result: "ok", note: "" };
   return { next, filled };
 }
 
 /**
  * Takes `fillUnanswered` back, for the rows it filled and nothing else.
  *
- * A row the person has since changed — to "attention needed", or by writing
- * under it — is theirs now, and undo leaves it alone.
+ * A row the person has since changed — to "Hayır", or by writing under it — is
+ * theirs now, and undo leaves it alone.
  */
-export function unfill(checklist: Checklist, filled: readonly MaintenanceChecklistItem[]): Checklist {
+export function unfill(checklist: Checklist, filled: readonly string[]): Checklist {
   const next: Checklist = { ...checklist };
-  for (const item of filled) {
-    const current = next[item];
-    if (current?.result === "ok" && !current.note) delete next[item];
+  for (const id of filled) {
+    const current = next[id];
+    if (current?.result === "ok" && !current.note) delete next[id];
   }
   return next;
 }
 
-/** The first row still waiting for an answer, so the form can take the reader to it. */
-export function firstUnanswered(checklist: Checklist): MaintenanceChecklistItem | null {
-  return CHECKLIST_ITEMS.find((item) => checklist[item] === undefined) ?? null;
+/** The first listed row still waiting for an answer, so the form can take the reader to it. */
+export function firstUnanswered(ids: readonly string[], checklist: Checklist): string | null {
+  return ids.find((id) => checklist[id] === undefined) ?? null;
 }
 
 /**
  * Why the form cannot be sent yet, or `null` when it can.
  *
- * One rule: a visit recorded as complete answers every row. A visit that was
- * cut short or never got through the door has, by definition, rows nobody
- * could check — demanding an answer for those would push the technician into
- * inventing one, which is the exact failure the empty default exists to stop.
- * Those statuses need a reason instead, and the browser's `required` on that
- * field already holds the line without a rule here.
+ * A visit recorded as complete names its period and answers every row that
+ * period lists. A visit that was cut short or never got through the door has,
+ * by definition, rows nobody could check — demanding an answer for those would
+ * push the technician into inventing one, which is the exact failure the empty
+ * default exists to stop. Those statuses need a reason instead, and the
+ * browser's `required` on that field already holds the line without a rule
+ * here.
  */
 export function submitBlocker(
   status: MaintenanceVisitStatus,
+  periodId: string | null | undefined,
+  ids: readonly string[],
   checklist: Checklist,
-): { missing: number } | null {
+): { reason: "period" } | { reason: "missing"; missing: number } | null {
   if (status !== "completed") return null;
-  const missing = CHECKLIST_ITEMS.length - answeredCount(checklist);
-  return missing > 0 ? { missing } : null;
+  if (!periodId) return { reason: "period" };
+  const missing = ids.length - answeredCount(ids, checklist);
+  return missing > 0 ? { reason: "missing", missing } : null;
 }
 
 /**
@@ -191,6 +213,19 @@ export interface VisitFormState {
   statusNote?: string;
   workNotes?: string;
   partsReplaced?: string;
+  riskNotes?: string;
+  /** The period chosen, and the rows it lists; see `formSections`. */
+  periodId?: string | null;
+  sections: readonly FormSection[];
+  /** The template's own `loaded_at`, echoed. Never this device's clock. */
+  templateLoadedAt?: string;
+  /** Time of day, `HH:MM`. */
+  startedAt?: string;
+  finishedAt?: string;
+  driveType?: string;
+  serialNumber?: string;
+  /** True once the technician has put their own signature on the pad. */
+  technicianSigned?: boolean;
   checklist: Checklist;
 }
 
@@ -220,7 +255,7 @@ function filled(value: string | undefined): string | undefined {
  *   box is only on screen under that answer, and what is sent is what was
  *   visible when the button was pressed.
  *
- * Rows go in checklist order rather than the order they were tapped, so two
+ * Rows go in form order rather than the order they were tapped, so two
  * submissions of the same answers are the same body — which is what the
  * idempotency key compares when a retry arrives.
  */
@@ -243,12 +278,35 @@ export function buildVisitBody(state: VisitFormState): VisitWrite {
   const partsReplaced = filled(state.partsReplaced);
   if (partsReplaced) body.parts_replaced = partsReplaced;
 
+  const riskNotes = filled(state.riskNotes);
+  if (riskNotes) body.risk_notes = riskNotes;
+  const startedAt = filled(state.startedAt);
+  if (startedAt) body.started_at = startedAt;
+  const finishedAt = filled(state.finishedAt);
+  if (finishedAt) body.finished_at = finishedAt;
+  const driveType = filled(state.driveType);
+  if (driveType) body.drive_type = driveType as NonNullable<VisitWrite["drive_type"]>;
+  const serialNumber = filled(state.serialNumber);
+  if (serialNumber) body.serial_number = serialNumber;
+  if (state.technicianSigned) body.technician_signature_status = "signed";
+
+  if (state.periodId) {
+    body.checklist_period = state.periodId;
+    // What the server checks completeness against: the form as it was when
+    // this phone loaded it. An item the office adds while the visit waits in
+    // the outbox is not one this visit could have answered.
+    if (state.templateLoadedAt) body.template_loaded_at = state.templateLoadedAt;
+  }
+
+  // Only the rows on screen. An answer given under "12 Aylık" before the
+  // period was switched back to "Aylık" belongs to a form that was not the
+  // one submitted.
   const items: NonNullable<VisitWrite["items"]> = [];
-  for (const item of CHECKLIST_ITEMS) {
-    const answer = state.checklist[item];
+  for (const id of sectionItemIds(state.sections)) {
+    const answer = state.checklist[id];
     if (!answer) continue;
     items.push({
-      item,
+      template_item: id,
       result: answer.result,
       note: answer.result === "attention_needed" ? (filled(answer.note) ?? "") : "",
     });
@@ -278,4 +336,50 @@ export function elevatorHistoryParams(elevatorId: string) {
 /** The rows a reader should look at first. */
 export function attentionCount(items: readonly { result: string }[]): number {
   return items.filter((item) => item.result === "attention_needed").length;
+}
+
+/** A recorded answer as every reader gets it: by label, under its section. */
+export interface ReadAnswer {
+  id: string;
+  label?: string;
+  section?: string;
+  order?: number;
+  result: string;
+  note?: string;
+}
+
+/**
+ * A visit's answers as its form laid them out: sections in the order they
+ * first appear, rows by their copied `order`.
+ *
+ * Works the same for a visit recorded on the firm's form and for one recorded
+ * on the sixteen fixed rows before it: the server gave those old rows a label,
+ * the section "Bakım" and their old position, so no reader needs the enum.
+ */
+export function groupAnswers<Answer extends ReadAnswer>(
+  items: readonly Answer[],
+): { section: string; items: Answer[] }[] {
+  const ordered = [...items].sort((one, other) => (one.order ?? 0) - (other.order ?? 0));
+  const groups: { section: string; items: Answer[] }[] = [];
+  for (const item of ordered) {
+    const section = item.section ?? "";
+    let group = groups.find((one) => one.section === section);
+    if (!group) {
+      group = { section, items: [] };
+      groups.push(group);
+    }
+    group.items.push(item);
+  }
+  return groups;
+}
+
+/** "09:10:00" or "09:10" → "09:10"; anything else → "". */
+export function timeOfDay(value: string | null | undefined): string {
+  const match = /^(\d{2}):(\d{2})/.exec(value ?? "");
+  return match ? `${match[1]}:${match[2]}` : "";
+}
+
+/** The wall-clock time on this device, as the form's time inputs want it. */
+export function nowTimeOfDay(now: Date = new Date()): string {
+  return `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}`;
 }

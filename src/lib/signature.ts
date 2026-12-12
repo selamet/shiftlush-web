@@ -49,3 +49,22 @@ export function signatureFields(answer: SignatureAnswer, signedAt: string): Sign
     signed_at: signedAt,
   };
 }
+
+/**
+ * Whether the technician's own signature is still owed.
+ *
+ * Owed on a completed visit recorded on the firm's form, by the technician
+ * who did the work — the paper's "bakım yapan yetkili" box. Not owed when the
+ * office types a visit in on a technician's behalf: nobody can sign for
+ * somebody who is not holding the phone, and the form then carries their name
+ * alone.
+ */
+export function technicianSignatureBlocker(
+  status: MaintenanceVisitStatus,
+  role: string | null,
+  periodId: string | null | undefined,
+  hasInk: boolean,
+): "ink" | null {
+  if (status !== "completed" || role !== "technician" || !periodId) return null;
+  return hasInk ? null : "ink";
+}

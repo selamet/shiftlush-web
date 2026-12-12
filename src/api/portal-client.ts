@@ -105,7 +105,9 @@ async function attempt(path: string, options: RequestOptions): Promise<Response>
   }
 }
 
-async function portalRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+type Options = Omit<RequestOptions, "method" | "body">;
+
+async function portalResponse(path: string, options: RequestOptions = {}): Promise<Response> {
   if (!isPortalPath(path)) {
     // The mirror of the staff client's guard: a portal token never leaves the
     // portal's own endpoints.
@@ -122,13 +124,22 @@ async function portalRequest<T>(path: string, options: RequestOptions = {}): Pro
     response = await attempt(path, options);
   }
   if (!response.ok) throw await toApiError(response);
+  return response;
+}
+
+async function portalRequest<T>(path: string, options: RequestOptions = {}): Promise<T> {
+  const response = await portalResponse(path, options);
   if (response.status === 204 || response.headers.get("Content-Length") === "0") {
     return undefined as T;
   }
   return (await response.json()) as T;
 }
 
-type Options = Omit<RequestOptions, "method" | "body">;
+/** A file rather than JSON — the visit's A4 form. Same guard, same refresh. */
+export async function portalRequestFile(path: string, options: Options = {}): Promise<Blob> {
+  const response = await portalResponse(path, { ...options, method: "GET" });
+  return await response.blob();
+}
 
 /**
  * Spelled `portal.api.get(...)` so the path linter, which reads every

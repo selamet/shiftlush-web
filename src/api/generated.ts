@@ -2422,6 +2422,23 @@ export interface paths {
         patch: operations["maintenance_visits_partial_update"];
         trace?: never;
     };
+    "/api/v1/maintenance-visits/{id}/form.pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The visit's A4 form, rendered on request. `503` where the renderer is missing. */
+        get: operations["maintenance_visits_form.pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/maintenance-visits/{id}/set-checklist/": {
         parameters: {
             query?: never;
@@ -2432,7 +2449,10 @@ export interface paths {
         get?: never;
         put?: never;
         /**
-         * @description Replace this visit's checklist rows with exactly what is sent.
+         * @description Correct this visit's checklist.
+         *
+         *     A legacy visit's rows are replaced with exactly what is sent; a visit
+         *     recorded on the firm's form has the answers named updated in place.
          *
          *     A second call, matching how Contract's elevators are managed via
          *     add-elevators rather than nested inside the contract payload - see
@@ -2463,6 +2483,135 @@ export interface paths {
         get: operations["maintenance_visits_technicians_list"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The firm's one maintenance form: live periods, live items, in form order. */
+        get: operations["maintenance_checklist_template_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/items/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["maintenance_checklist_template_items_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/items/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["maintenance_checklist_template_items_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/items/{id}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["maintenance_checklist_template_items_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/periods/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["maintenance_checklist_template_periods_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/periods/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["maintenance_checklist_template_periods_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/periods/{id}/archive/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["maintenance_checklist_template_periods_archive"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/maintenance/checklist-template/periods/{id}/reorder/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post: operations["maintenance_checklist_template_periods_reorder"];
         delete?: never;
         options?: never;
         head?: never;
@@ -3130,6 +3279,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portal/visits/{id}/form.pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The A4 form of one of the customer's visits, as the office reads it. */
+        get: operations["portal_visits_form.pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provinces/": {
         parameters: {
             query?: never;
@@ -3420,11 +3586,12 @@ export interface components {
          *     * `inspection_report` - Inspection report
          *     * `logo` - Logo
          *     * `signature` - Signature
+         *     * `technician_signature` - Technician signature
          *     * `monthly_report` - Monthly report
          *     * `other` - Other
          * @enum {string}
          */
-        AttachmentCategory: "photo" | "ce_certificate" | "declaration_of_conformity" | "permit" | "signed_contract" | "inspection_report" | "logo" | "signature" | "monthly_report" | "other";
+        AttachmentCategory: "photo" | "ce_certificate" | "declaration_of_conformity" | "permit" | "signed_contract" | "inspection_report" | "logo" | "signature" | "technician_signature" | "monthly_report" | "other";
         /**
          * @description The second half of an upload.
          *
@@ -3638,6 +3805,24 @@ export interface components {
          * @enum {string}
          */
         CashDirection: "in" | "out";
+        ChecklistTemplate: {
+            /** Format: uuid */
+            id: string;
+            name: string;
+            /**
+             * Format: date-time
+             * @description The server's clock when this was read: the moment the form a visit is filled from was current.
+             */
+            loaded_at: string;
+            periods: components["schemas"]["TemplatePeriod"][];
+            /**
+             * Format: uuid
+             * @description With ?elevator: the period this lift's next visit most likely is.
+             */
+            suggested_period?: string;
+            /** @description With ?elevator: false when the lift has no completed periodic visit, so the suggestion is only the shortest period. */
+            periodic_history?: boolean;
+        };
         CollectionApplication: {
             /** Format: uuid */
             readonly invoice: string;
@@ -4591,6 +4776,38 @@ export interface components {
             /** @description One entry per currency; amounts in two currencies are never added. */
             currencies: components["schemas"]["FinanceCurrency"][];
         };
+        /** @description One answer on a visit: to an item of the firm's form, or a legacy fixed-list key. */
+        FormAnswerRequest: {
+            /**
+             * Format: uuid
+             * @description An item of the firm's form (GET /maintenance/checklist-template/).
+             */
+            template_item?: string;
+            /**
+             * @description Deprecated: the legacy fixed-list key. Refused when a visit is created; only corrects a visit recorded before the firm's form.
+             *
+             *     * `brake_system` - Brake system
+             *     * `hoisting_ropes` - Hoisting ropes and cables
+             *     * `landing_doors` - Landing doors and locks
+             *     * `car_door_safety_edge` - Car door and safety edge
+             *     * `limit_switches` - Limit switches
+             *     * `guide_rail_lubrication` - Guide rail lubrication
+             *     * `car_lighting` - Car lighting
+             *     * `emergency_lighting` - Emergency lighting
+             *     * `emergency_alarm_intercom` - Emergency alarm / intercom
+             *     * `control_panel_buttons` - Control panel and call buttons
+             *     * `leveling_accuracy` - Floor leveling accuracy
+             *     * `overload_device` - Overload sensor
+             *     * `automatic_rescue_device` - Automatic rescue device (ARD) test
+             *     * `pit_condition` - Pit condition and cleanliness
+             *     * `machine_room_condition` - Machine room condition and ventilation
+             *     * `earthing_grounding` - Earthing / grounding
+             */
+            item?: components["schemas"]["MaintenanceChecklistItem"];
+            result: components["schemas"]["MaintenanceChecklistResult"];
+            /** @default  */
+            note: string;
+        };
         /** @description One level of the address, resolved to a row the client can select. */
         GeocodeMatch: {
             /** @description Feeds straight back into the province/district/neighborhood endpoints. */
@@ -4858,6 +5075,21 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatus: "draft" | "issued" | "paid" | "cancelled";
+        ItemCreateRequest: {
+            /** Format: uuid */
+            period: string;
+            label: string;
+        };
+        ItemEdit: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly period: string;
+            label: string;
+            readonly order: number;
+            /** Format: date-time */
+            readonly archived_at: string | null;
+        };
         /**
          * @description Which elevators to print, in the order they should appear.
          *
@@ -4942,12 +5174,64 @@ export interface components {
         MaintenanceVisitItem: {
             /** Format: uuid */
             readonly id: string;
-            item: components["schemas"]["MaintenanceChecklistItem"];
+            /** Format: uuid */
+            template_item?: string | null;
+            label?: string;
+            section?: string;
+            /** Format: int64 */
+            order?: number;
+            /**
+             * @description Deprecated: the legacy fixed-list key, null for answers to the firm's own form. Read `label`.
+             *
+             *     * `brake_system` - Brake system
+             *     * `hoisting_ropes` - Hoisting ropes and cables
+             *     * `landing_doors` - Landing doors and locks
+             *     * `car_door_safety_edge` - Car door and safety edge
+             *     * `limit_switches` - Limit switches
+             *     * `guide_rail_lubrication` - Guide rail lubrication
+             *     * `car_lighting` - Car lighting
+             *     * `emergency_lighting` - Emergency lighting
+             *     * `emergency_alarm_intercom` - Emergency alarm / intercom
+             *     * `control_panel_buttons` - Control panel and call buttons
+             *     * `leveling_accuracy` - Floor leveling accuracy
+             *     * `overload_device` - Overload sensor
+             *     * `automatic_rescue_device` - Automatic rescue device (ARD) test
+             *     * `pit_condition` - Pit condition and cleanliness
+             *     * `machine_room_condition` - Machine room condition and ventilation
+             *     * `earthing_grounding` - Earthing / grounding
+             */
+            item?: (components["schemas"]["MaintenanceChecklistItem"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             result: components["schemas"]["MaintenanceChecklistResult"];
             note?: string;
         };
         MaintenanceVisitItemRequest: {
-            item: components["schemas"]["MaintenanceChecklistItem"];
+            /** Format: uuid */
+            template_item?: string | null;
+            label?: string;
+            section?: string;
+            /** Format: int64 */
+            order?: number;
+            /**
+             * @description Deprecated: the legacy fixed-list key, null for answers to the firm's own form. Read `label`.
+             *
+             *     * `brake_system` - Brake system
+             *     * `hoisting_ropes` - Hoisting ropes and cables
+             *     * `landing_doors` - Landing doors and locks
+             *     * `car_door_safety_edge` - Car door and safety edge
+             *     * `limit_switches` - Limit switches
+             *     * `guide_rail_lubrication` - Guide rail lubrication
+             *     * `car_lighting` - Car lighting
+             *     * `emergency_lighting` - Emergency lighting
+             *     * `emergency_alarm_intercom` - Emergency alarm / intercom
+             *     * `control_panel_buttons` - Control panel and call buttons
+             *     * `leveling_accuracy` - Floor leveling accuracy
+             *     * `overload_device` - Overload sensor
+             *     * `automatic_rescue_device` - Automatic rescue device (ARD) test
+             *     * `pit_condition` - Pit condition and cleanliness
+             *     * `machine_room_condition` - Machine room condition and ventilation
+             *     * `earthing_grounding` - Earthing / grounding
+             */
+            item?: (components["schemas"]["MaintenanceChecklistItem"] | components["schemas"]["BlankEnum"] | components["schemas"]["NullEnum"]) | null;
             result: components["schemas"]["MaintenanceChecklistResult"];
             note?: string;
         };
@@ -4977,6 +5261,19 @@ export interface components {
             readonly amended_after_signature: boolean;
             /** @description signed, pending (signed, image not arrived yet), not_present, declined, or none (recorded before signatures existed). */
             readonly signature_state: components["schemas"]["SignatureStateEnum"];
+            /** Format: uuid */
+            readonly checklist_period: string | null;
+            readonly period_name: string;
+            /** Format: time */
+            readonly started_at: string | null;
+            /** Format: time */
+            readonly finished_at: string | null;
+            readonly risk_notes: string;
+            readonly drive_type: components["schemas"]["DriveTypeEnum"];
+            readonly serial_number: string;
+            readonly technician_signature_status: components["schemas"]["TechnicianSignatureStatusEnum"];
+            /** @description signed, pending (marked signed, image not arrived yet) or none. */
+            readonly technician_signature_state: components["schemas"]["TechnicianSignatureStateEnum"];
             /** Format: date-time */
             readonly created_at: string;
             /** Format: date-time */
@@ -5009,12 +5306,36 @@ export interface components {
             status_note?: string;
             work_notes?: string;
             parts_replaced?: string;
-            items?: components["schemas"]["SetChecklistItemRequest"][];
+            /** @description On create, answers to the form of `checklist_period` as {template_item, result, note}; a completed visit answers every item that was on the form at `template_loaded_at`. The legacy {item, ...} only corrects a visit recorded without a period. */
+            items?: components["schemas"]["FormAnswerRequest"][];
             signature_status?: components["schemas"]["SignatureStatusEnum"] | components["schemas"]["BlankEnum"];
             signer_name?: string;
             signer_role?: components["schemas"]["SignerRoleEnum"] | components["schemas"]["BlankEnum"];
             /** Format: date-time */
             signed_at?: string | null;
+            /**
+             * Format: uuid
+             * @description The period of the firm's form this visit was filled from. Required on create for a completed visit and whenever `items` are sent; optional for incomplete and access_denied.
+             */
+            checklist_period?: string;
+            /**
+             * Format: date-time
+             * @description The template response's `loaded_at`, echoed back. Required with `checklist_period`: items added after it are not required, answers to items archived after it are accepted. A time ahead of the server's counts as now.
+             */
+            template_loaded_at?: string;
+            /** Format: time */
+            started_at?: string | null;
+            /** Format: time */
+            finished_at?: string | null;
+            risk_notes?: string;
+            drive_type?: components["schemas"]["DriveTypeEnum"] | components["schemas"]["BlankEnum"];
+            serial_number?: string;
+            /**
+             * @description signed when the technician signed the form; the image follows as an attachment. Required on a completed visit with a period recorded by the technician named on it.
+             *
+             *     * `signed` - Signed
+             */
+            technician_signature_status?: components["schemas"]["TechnicianSignatureStatusEnum"] | components["schemas"]["BlankEnum"];
         };
         /** @description What every document takes: an amount and a business date. */
         ManualEntryCreateRequest: {
@@ -5972,6 +6293,9 @@ export interface components {
             /** Format: decimal */
             unit_price?: string;
         };
+        PatchedItemPatchRequest: {
+            label?: string;
+        };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
          *
@@ -6004,12 +6328,36 @@ export interface components {
             status_note?: string;
             work_notes?: string;
             parts_replaced?: string;
-            items?: components["schemas"]["SetChecklistItemRequest"][];
+            /** @description On create, answers to the form of `checklist_period` as {template_item, result, note}; a completed visit answers every item that was on the form at `template_loaded_at`. The legacy {item, ...} only corrects a visit recorded without a period. */
+            items?: components["schemas"]["FormAnswerRequest"][];
             signature_status?: components["schemas"]["SignatureStatusEnum"] | components["schemas"]["BlankEnum"];
             signer_name?: string;
             signer_role?: components["schemas"]["SignerRoleEnum"] | components["schemas"]["BlankEnum"];
             /** Format: date-time */
             signed_at?: string | null;
+            /**
+             * Format: uuid
+             * @description The period of the firm's form this visit was filled from. Required on create for a completed visit and whenever `items` are sent; optional for incomplete and access_denied.
+             */
+            checklist_period?: string;
+            /**
+             * Format: date-time
+             * @description The template response's `loaded_at`, echoed back. Required with `checklist_period`: items added after it are not required, answers to items archived after it are accepted. A time ahead of the server's counts as now.
+             */
+            template_loaded_at?: string;
+            /** Format: time */
+            started_at?: string | null;
+            /** Format: time */
+            finished_at?: string | null;
+            risk_notes?: string;
+            drive_type?: components["schemas"]["DriveTypeEnum"] | components["schemas"]["BlankEnum"];
+            serial_number?: string;
+            /**
+             * @description signed when the technician signed the form; the image follows as an attachment. Required on a completed visit with a period recorded by the technician named on it.
+             *
+             *     * `signed` - Signed
+             */
+            technician_signature_status?: components["schemas"]["TechnicianSignatureStatusEnum"] | components["schemas"]["BlankEnum"];
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -6021,6 +6369,11 @@ export interface components {
             /** Format: date */
             fixed_on?: string | null;
             description?: string;
+        };
+        PatchedPeriodPatchRequest: {
+            name?: string;
+            /** @description Changeable only while no visit has used the period (409 otherwise). */
+            months?: number;
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -6109,6 +6462,19 @@ export interface components {
             readonly cancelled_at: string | null;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        PeriodCreateRequest: {
+            name: string;
+            months: number;
+        };
+        PeriodEdit: {
+            /** Format: uuid */
+            readonly id: string;
+            name: string;
+            /** Format: int64 */
+            months: number;
+            /** Format: date-time */
+            readonly archived_at: string | null;
         };
         /**
          * @description * `today` - today
@@ -6431,9 +6797,33 @@ export interface components {
             readonly signed_at: string | null;
             readonly amended_after_signature: boolean;
             readonly signature: components["schemas"]["PortalFile"] | null;
+            readonly technician_signature: components["schemas"]["PortalFile"] | null;
         };
         PortalVisitItem: {
-            readonly item: components["schemas"]["MaintenanceChecklistItem"];
+            readonly label: string;
+            readonly section: string;
+            readonly order: number;
+            /**
+             * @description Deprecated: read `label`.
+             *
+             *     * `brake_system` - Brake system
+             *     * `hoisting_ropes` - Hoisting ropes and cables
+             *     * `landing_doors` - Landing doors and locks
+             *     * `car_door_safety_edge` - Car door and safety edge
+             *     * `limit_switches` - Limit switches
+             *     * `guide_rail_lubrication` - Guide rail lubrication
+             *     * `car_lighting` - Car lighting
+             *     * `emergency_lighting` - Emergency lighting
+             *     * `emergency_alarm_intercom` - Emergency alarm / intercom
+             *     * `control_panel_buttons` - Control panel and call buttons
+             *     * `leveling_accuracy` - Floor leveling accuracy
+             *     * `overload_device` - Overload sensor
+             *     * `automatic_rescue_device` - Automatic rescue device (ARD) test
+             *     * `pit_condition` - Pit condition and cleanliness
+             *     * `machine_room_condition` - Machine room condition and ventilation
+             *     * `earthing_grounding` - Earthing / grounding
+             */
+            readonly item: (components["schemas"]["MaintenanceChecklistItem"] | components["schemas"]["NullEnum"]) | null;
             readonly result: components["schemas"]["MaintenanceChecklistResult"];
         };
         /**
@@ -6497,6 +6887,9 @@ export interface components {
             carry_elevators: boolean;
             /** @default true */
             copy_terms: boolean;
+        };
+        ReorderRequest: {
+            item_ids: string[];
         };
         /**
          * @description Rejects fields it does not know about.
@@ -6635,12 +7028,6 @@ export interface components {
              *     devices is asking.
              */
             readonly is_current: boolean;
-        };
-        SetChecklistItemRequest: {
-            item: components["schemas"]["MaintenanceChecklistItem"];
-            result: components["schemas"]["MaintenanceChecklistResult"];
-            /** @default  */
-            note: string;
         };
         /** @enum {string} */
         SignatureStateEnum: "signed" | "pending" | "not_present" | "declined" | "none";
@@ -6783,6 +7170,26 @@ export interface components {
              * @description Deprecated: the same number as `remaining`, under a name that read as the total. Use `remaining`.
              */
             planned: number;
+        };
+        /** @enum {string} */
+        TechnicianSignatureStateEnum: "signed" | "pending" | "none";
+        /**
+         * @description * `signed` - Signed
+         * @enum {string}
+         */
+        TechnicianSignatureStatusEnum: "signed";
+        TemplateItem: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly label: string;
+            readonly order: number;
+        };
+        TemplatePeriod: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly name: string;
+            readonly months: number;
+            readonly items: components["schemas"]["TemplateItem"][];
         };
         TerminateRequest: {
             /** Format: date */
@@ -6963,9 +7370,15 @@ export interface components {
          *     * `INVALID_PHONE` - Phone number is not a valid Turkish number
          *     * `INVALID_POSTAL_CODE` - Postal code must be five digits
          *     * `END_DATE_BEFORE_START_DATE` - End date must be after the start date
+         *     * `FINISHED_BEFORE_STARTED` - A visit cannot finish before it started; one that crosses midnight is not supported
          *     * `INSTALLATION_DATE_IN_FUTURE` - Installation date cannot be in the future
          *     * `PLANNED_DATE_OUTSIDE_PERIOD` - A planned visit's day must fall inside its month
          *     * `PLANNED_DATE_IN_PAST` - A visit cannot be planned for a past day
+         *     * `CHECKLIST_INCOMPLETE` - A completed visit answers every item its period listed when the form was loaded
+         *     * `CHECKLIST_ITEM_NOT_IN_PERIOD` - The answered item is not on the form of the visit's period
+         *     * `CHECKLIST_PERIOD_MONTHS_TAKEN` - The form already has a live period of that many months
+         *     * `CHECKLIST_LAST_PERIOD` - The form needs at least one live period, so the last one cannot be archived
+         *     * `CHECKLIST_REORDER_MISMATCH` - The list must name each live item of the period exactly once
          *     * `RECORD_IN_USE` - Record is referenced by other records
          *     * `DUPLICATE_REGISTRATION_NUMBER` - Registration number already exists for this company
          *     * `DUPLICATE_CONTRACT_NUMBER` - Contract number already exists for this company
@@ -7023,7 +7436,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -7056,10 +7469,11 @@ export interface operations {
                  *     * `inspection_report` - Inspection report
                  *     * `logo` - Logo
                  *     * `signature` - Signature
+                 *     * `technician_signature` - Technician signature
                  *     * `monthly_report` - Monthly report
                  *     * `other` - Other
                  */
-                category?: "ce_certificate" | "declaration_of_conformity" | "inspection_report" | "logo" | "monthly_report" | "other" | "permit" | "photo" | "signature" | "signed_contract";
+                category?: "ce_certificate" | "declaration_of_conformity" | "inspection_report" | "logo" | "monthly_report" | "other" | "permit" | "photo" | "signature" | "signed_contract" | "technician_signature";
                 object_id?: string;
                 /**
                  * @description * `elevator` - Elevator
@@ -11200,6 +11614,28 @@ export interface operations {
             };
         };
     };
+    "maintenance_visits_form.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this maintenance visit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
     maintenance_visits_set_checklist_create: {
         parameters: {
             query?: never;
@@ -11261,6 +11697,201 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["TechnicianOption"][];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Also suggest the period for this lift's next visit. */
+                elevator?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChecklistTemplate"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_items_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ItemCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ItemCreateRequest"];
+                "multipart/form-data": components["schemas"]["ItemCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemEdit"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_items_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedItemPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedItemPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedItemPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemEdit"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_items_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemEdit"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_periods_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PeriodCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PeriodCreateRequest"];
+                "multipart/form-data": components["schemas"]["PeriodCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodEdit"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_periods_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedPeriodPatchRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedPeriodPatchRequest"];
+                "multipart/form-data": components["schemas"]["PatchedPeriodPatchRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodEdit"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_periods_archive: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PeriodEdit"];
+                };
+            };
+        };
+    };
+    maintenance_checklist_template_periods_reorder: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ReorderRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ReorderRequest"];
+                "multipart/form-data": components["schemas"]["ReorderRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ItemEdit"][];
                 };
             };
         };
@@ -12159,6 +12790,28 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["PortalVisit"];
+                };
+            };
+        };
+    };
+    "portal_visits_form.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this maintenance visit. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
                 };
             };
         };
