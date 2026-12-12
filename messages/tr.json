@@ -179,15 +179,15 @@
     "checklist": "Kontrol listesi",
     "checklistEmpty": "Kontrol listesi doldurulmamış",
     "answeredCount": "{{answered}}/{{total}}",
-    "markAllOk": "Tümünü Tamam işaretle",
-    "markRestOk": "Kalanları Tamam işaretle",
-    "markedRestOk": "{{count}} madde Tamam olarak işaretlendi",
+    "markAllOk": "Tümü Evet",
+    "markRestOk": "Kalanlar Evet",
+    "markedRestOk": "{{count}} madde Evet olarak işaretlendi",
     "checklistIncomplete": "Tamamlandı olarak kaydetmek için {{count}} madde daha yanıtlanmalı.",
     "goToFirstUnanswered": "İlk eksik maddeye git",
     "attentionNote": "Ne gözlemlendi?",
     "attentionNotePlaceholder": "Örneğin: fren balatası aşınmış, değişim önerildi",
-    "attentionCount": "{{count}} dikkat",
-    "attentionSummary": "{{count}} madde dikkat gerektiriyor",
+    "attentionCount": "{{count}} Hayır",
+    "attentionSummary": "{{count}} madde Hayır olarak işaretlendi",
     "statusNoteHint": "Bakım neden tamamlanamadı? Neyin eksik kaldığını yazın.",
     "statusNoteHintDenied": "Neden erişilemedi? Örneğin: makine dairesi kilitli, yönetici yerinde değil.",
     "partsReplacedHint": "Değiştirilen parçaları ve adetlerini yazın.",
@@ -209,11 +209,18 @@
       "technician": "Teknisyen",
       "status": "Bakım durumu",
       "statusNote": "Açıklama",
-      "workNotes": "Yapılan işler",
-      "partsReplaced": "Değiştirilen parçalar",
-      "attention": "Dikkat gereken",
+      "workNotes": "Düşünce ve notlar",
+      "partsReplaced": "Değişen parçalar",
+      "attention": "Hayır işaretlenen",
       "checked": "Kontrol edilen",
-      "recordedAt": "Kayıt zamanı"
+      "recordedAt": "Kayıt zamanı",
+      "period": "Bakım türü",
+      "startedAt": "Başlama saati",
+      "finishedAt": "Bitiş saati",
+      "driveType": "Tahrik tipi",
+      "serialNumber": "Asansör seri no",
+      "riskNotes": "Risk analizi / ek bilgi",
+      "times": "Başlama – bitiş"
     },
     "status": {
       "completed": "Tamamlandı",
@@ -221,27 +228,9 @@
       "access_denied": "Erişim sağlanamadı"
     },
     "checklistResult": {
-      "ok": "Tamam",
-      "attention_needed": "Dikkat gerekli",
-      "not_applicable": "Uygulanmaz"
-    },
-    "checklistItem": {
-      "brake_system": "Fren sistemi",
-      "hoisting_ropes": "Halatlar ve kablolar",
-      "landing_doors": "Kat kapıları ve kilitleri",
-      "car_door_safety_edge": "Kabin kapısı ve fotosel/güvenlik kenarı",
-      "limit_switches": "Limit şalterleri",
-      "guide_rail_lubrication": "Ray yağlaması",
-      "car_lighting": "Kabin aydınlatması",
-      "emergency_lighting": "Acil aydınlatma",
-      "emergency_alarm_intercom": "Acil alarm / interkom",
-      "control_panel_buttons": "Kumanda paneli ve çağrı butonları",
-      "leveling_accuracy": "Kat seviyeleme hassasiyeti",
-      "overload_device": "Aşırı yük sensörü",
-      "automatic_rescue_device": "Otomatik kurtarma (ARD) testi",
-      "pit_condition": "Kuyu dibi durumu ve temizliği",
-      "machine_room_condition": "Makine dairesi durumu ve havalandırma",
-      "earthing_grounding": "Topraklama"
+      "ok": "Evet",
+      "attention_needed": "Hayır",
+      "not_applicable": "İlgili yok"
     },
     "queued": "Bağlantı yok — kayıt cihazda saklandı, bağlantı gelince otomatik gönderilecek.",
     "queuedHint": "Uygulamayı kapatabilir ya da başka asansöre geçebilirsiniz. Bekleyen kayıtları üst çubuktaki “Gönderilmeyi bekliyor” bağlantısından görebilirsiniz.",
@@ -285,6 +274,26 @@
       "not_present": "Kimse yoktu",
       "declined": "İmza reddedildi",
       "none": "İmza bilgisi yok"
+    },
+    "periodSuggested": "Önerilen: {{name}}",
+    "noPeriodicHistory": "Bu asansör için kayıtlı 6/12 aylık bakım yok",
+    "periodMissing": "Tamamlandı olarak kaydetmek için bakım türünü seçin.",
+    "formLoadFailed": "Bakım föyü yüklenemedi",
+    "formEmpty": "Bu bakım türünde madde yok. Maddeler Ayarlar → Bakım föyü ekranından eklenir.",
+    "formPdf": "Föyü indir (PDF)",
+    "formPdfName": "bakim-foyu-{{date}}.pdf",
+    "legacySection": "Bakım",
+    "timesInvalid": "Bitiş saati başlama saatinden önce olamaz.",
+    "riskNotesHint": "Görülen riskleri ve ek açıklamaları yazın.",
+    "finishedAtHint": "Boş bırakılırsa kaydederken şu anki saat yazılır.",
+    "technicianSignature": {
+      "title": "Bakım yapan yetkili",
+      "hint": "Tamamlanan bakımı, bakımı yapan teknisyen de imzalar.",
+      "pad": "Teknisyen imza alanı — parmağınızla imzalayın",
+      "missing": "Bakım yapan yetkilinin imzası atılmadı",
+      "pending": "İmza yükleniyor",
+      "none": "İmza yok",
+      "imageAlt": "{{name}} imzası (bakım yapan yetkili)"
     }
   },
   "outbox": {
@@ -788,7 +797,8 @@
     "sessionLastSeen": "Son kullanım: {{when}}",
     "endSession": "Oturumu kapat",
     "sessionEnded": "Oturum kapatıldı.",
-    "otherSessionsEnded": "Diğer oturumlar kapatıldı."
+    "otherSessionsEnded": "Diğer oturumlar kapatıldı.",
+    "formTab": "Bakım föyü"
   },
   "errors": {
     "VALIDATION_ERROR": "Girdiğiniz bilgilerde hata var",
@@ -876,7 +886,13 @@
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
     "REPORT_FILE_CANNOT_BE_DELETED": "Aylık raporun dosyası rapora aittir ve silinemez",
-    "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez"
+    "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez",
+    "FINISHED_BEFORE_STARTED": "Bitiş saati başlama saatinden önce olamaz",
+    "CHECKLIST_INCOMPLETE": "Tamamlanan bakımda föydeki her madde yanıtlanmalı",
+    "CHECKLIST_ITEM_NOT_IN_PERIOD": "Yanıtlanan maddelerden biri seçilen bakım türünde yok. Sayfayı yenileyip tekrar deneyin",
+    "CHECKLIST_PERIOD_MONTHS_TAKEN": "Bu aralıkta bir bakım türü zaten var",
+    "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
+    "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın"
   },
   "nav": {
     "groups": {
@@ -1997,5 +2013,33 @@
       "enableBody": "Açtığınızda, bir sonraki ayın 1'inden itibaren her müşterinin “Aylık raporu alır” işaretli iletişim kişilerine rapor e-postayla gönderilir.",
       "enableConfirm": "Gönderimi aç"
     }
+  },
+  "formTemplate": {
+    "intro": "Bakım kaydında doldurulan föy: bakım türleri ve her birinin maddeleri. Değişiklikler anında kaydedilir; daha önce girilmiş bakımlar yanıtlandıkları haliyle kalır.",
+    "readOnlyForRole": "Bakım föyünü yalnızca firma sahibi ve yöneticiler düzenleyebilir",
+    "periodMeta": "{{months}} ayda bir · {{count}} madde",
+    "periodName": "Bakım türünün adı",
+    "periodNamePlaceholder": "Örneğin: 3 Aylık",
+    "periodMonths": "Kaç ayda bir",
+    "periodMonthsPlaceholder": "Ay",
+    "renamePeriod": "{{name}} adını değiştir",
+    "archivePeriod": "{{name}} bakım türünü arşivle",
+    "archivePeriodTitle": "{{name}} arşivlensin mi?",
+    "archivePeriodBody": "Bu bakım türü ve maddeleri yeni bakımlarda görünmez. Daha önce girilmiş bakımlar değişmez.",
+    "archive": "Arşivle",
+    "periodArchived": "{{name}} arşivlendi",
+    "itemArchived": "Madde arşivlendi",
+    "noItems": "Bu bakım türünde henüz madde yok.",
+    "newItem": "{{name}} için yeni madde",
+    "newItemPlaceholder": "Yeni madde",
+    "addItem": "Ekle",
+    "itemLabel": "Madde metni",
+    "moveUp": "Yukarı taşı: {{label}}",
+    "moveDown": "Aşağı taşı: {{label}}",
+    "editItem": "Düzenle: {{label}}",
+    "archiveItem": "Arşivle: {{label}}",
+    "addPeriodTitle": "Yeni bakım türü",
+    "addPeriodHint": "Uzun aralıklı bir bakım, kendinden kısa aralıklı türlerin maddelerini de içerir.",
+    "addPeriod": "Bakım türü ekle"
   }
 }

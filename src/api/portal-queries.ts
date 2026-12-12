@@ -10,7 +10,7 @@
 import { queryOptions } from "@tanstack/react-query";
 import type { components } from "@/api/generated";
 import type { ListParams, Paginated } from "@/api/queries";
-import { portal } from "@/api/portal-client";
+import { portal, portalRequestFile } from "@/api/portal-client";
 
 type Schemas = components["schemas"];
 
@@ -135,4 +135,9 @@ export function portalReportFault(body: PortalFaultReport, idempotencyKey: strin
 /** A URL that works for a few minutes, asked for at the moment of the click. */
 export function portalFileUrl(id: string) {
   return portal.api.get<Schemas["DownloadUrl"]>(`/portal/files/${id}/download-url/`);
+}
+
+/** The visit as its A4 form, for the building's own file. */
+export function portalVisitFormPdf(id: string): Promise<Blob> {
+  return portalRequestFile(`/portal/visits/${id}/form.pdf/`);
 }

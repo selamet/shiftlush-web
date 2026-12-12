@@ -1,0 +1,75 @@
+{
+  "id": "tpl1",
+  "name": "Teknik Servis Formu",
+  "loaded_at": "2026-12-03T09:00:00Z",
+  "suggested_period": "p1",
+  "periodic_history": false,
+  "periods": [
+    {
+      "id": "p1",
+      "name": "Aylık",
+      "months": 1,
+      "items": [
+        {
+          "id": "p1-1",
+          "label": "Makine dairesi aydınlatması ve temizliği",
+          "order": 1
+        },
+        {
+          "id": "p1-2",
+          "label": "Fren sistemi",
+          "order": 2
+        },
+        {
+          "id": "p1-3",
+          "label": "Halatlar ve bağlantıları",
+          "order": 3
+        },
+        {
+          "id": "p1-4",
+          "label": "Kat kapıları ve kilitleri",
+          "order": 4
+        },
+        {
+          "id": "p1-5",
+          "label": "Kabin aydınlatması ve alarm",
+          "order": 5
+        }
+      ]
+    },
+    {
+      "id": "p6",
+      "name": "6 Aylık",
+      "months": 6,
+      "items": [
+        {
+          "id": "p6-1",
+          "label": "Regülatör ve paraşüt düzeni",
+          "order": 1
+        },
+        {
+          "id": "p6-2",
+          "label": "Tahrik kasnağı kanalları",
+          "order": 2
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "name": "12 Aylık",
+      "months": 12,
+      "items": [
+        {
+          "id": "p12-1",
+          "label": "Topraklama ölçümü",
+          "order": 1
+        },
+        {
+          "id": "p12-2",
+          "label": "Kumanda panosu bağlantıları",
+          "order": 2
+        }
+      ]
+    }
+  ]
+}

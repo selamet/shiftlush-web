@@ -24,6 +24,7 @@ import {
   elevatorAttachmentsQuery,
   elevatorByQrQuery,
   elevatorListQuery,
+  checklistTemplateQuery,
   elevatorQuery,
   invitationPreviewQuery,
   buildingQuery,
@@ -212,6 +213,10 @@ const AuditLogListScreen = lazyRouteComponent(
 const SettingsScreen = lazyRouteComponent(
   () => import("@/screens/SettingsScreen"),
   "SettingsScreen",
+);
+const MaintenanceFormSettingsScreen = lazyRouteComponent(
+  () => import("@/screens/SettingsScreen"),
+  "MaintenanceFormSettingsScreen",
 );
 const ProfileSettingsScreen = lazyRouteComponent(
   () => import("@/screens/SettingsScreen"),
@@ -784,9 +789,15 @@ export const routeTree = rootRoute.addChildren([
     // The visit form needs the elevator for everything it draws first — its
     // name, its contract, whether it has a contract at all — so it is warmed
     // here, and a technician arriving from the elevator page finds it cached.
-    shellChild("/elevators/$id/visits/new", VisitFormScreen, ({ params }) =>
-      queryClient.ensureQueryData(elevatorQuery(params.id)),
-    ),
+    shellChild("/elevators/$id/visits/new", VisitFormScreen, async ({ params }) => {
+      await Promise.all([
+        queryClient.ensureQueryData(elevatorQuery(params.id)),
+        // The firm's form, read afresh on every arrival: its `loaded_at` is
+        // what the visit echoes. prefetch, not ensure — a role the server
+        // refuses must still reach the screen that tells it so.
+        queryClient.prefetchQuery(checklistTemplateQuery(params.id)),
+      ]);
+    }),
     shellChild("/elevators/$id/faults/new", FaultCreateScreen, ({ params }) =>
       queryClient.ensureQueryData(elevatorQuery(params.id)),
     ),
@@ -1062,6 +1073,11 @@ export const routeTree = rootRoute.addChildren([
     // session list is the evidence that a password change did what it said,
     // and a list that arrives after the form has already been read is a list
     // nobody looks at twice.
+    // The firm's maintenance form. prefetch, not ensure: a refusal belongs on
+    // the screen, not in the router's error boundary.
+    shellChild("/settings/maintenance-form", MaintenanceFormSettingsScreen, () =>
+      queryClient.prefetchQuery(checklistTemplateQuery()),
+    ),
     shellChild("/settings/profile", ProfileSettingsScreen, async () => {
       await Promise.all([
         queryClient.ensureQueryData(currentUserQuery()),

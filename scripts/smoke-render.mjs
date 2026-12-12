@@ -153,6 +153,7 @@ const PATHS = [
   // renderable here at all: the password form and the session list are the two
   // controls on this screen that can sign somebody out if they are wrong.
   "/settings/profile",
+  "/settings/maintenance-form",
 ];
 
 const ROLES = ["owner", "operations", "technician", "accountant"];
@@ -312,6 +313,9 @@ const EXPECT = {
   // label is the tell, because it is derived from the user-agent header rather
   // than copied out of the response; and exactly one row has to be marked as
   // this one.
+  // The form editor read the template: a period with its length and count,
+  // and a row from the longest one.
+  "/settings/maintenance-form": ["Bakım föyü", "1 ayda bir · 5 madde", "Topraklama ölçümü"],
   "/settings/profile": [
     "Mevcut şifreniz",
     "Chrome · macOS",
@@ -602,11 +606,18 @@ const EXPECT_BY_ROLE = {
   },
   "/elevators/e1/visits/new": {
     all: [
-      "Fren sistemi",
-      "Topraklama",
-      "0/16",
+      // The firm's form, on the period the server suggested: the monthly rows
+      // and none of the six-monthly ones.
+      "Bakım türü",
+      "Önerilen: Aylık",
+      "Bu asansör için kayıtlı 6/12 aylık bakım yok",
+      "1. Makine dairesi aydınlatması ve temizliği",
+      "0/5",
+      "Tümü Evet",
+      "Başlama saati",
+      "Risk analizi / ek bilgi",
       "2026-0043",
-      "16 madde daha yanıtlanmalı",
+      "5 madde daha yanıtlanmalı",
       // The building's answer, none of it chosen yet.
       "Bina yetkilisi onayı",
       "İmza al",
@@ -616,7 +627,8 @@ const EXPECT_BY_ROLE = {
     add: {
       owner: ["Teknisyen seçin"],
       operations: ["Teknisyen seçin"],
-      technician: ["Test User"],
+      // Signs their own work; the office typing a visit in does not.
+      technician: ["Test User", "Bakım yapan yetkili"],
     },
     replace: { accountant: [VISITS_RESTRICTED] },
   },
@@ -638,7 +650,12 @@ const EXPECT_BY_ROLE = {
     // The building's signature: its state, who signed and in what role.
     all: [
       "Halatlarda yer yer",
-      "2 madde dikkat gerektiriyor",
+      // The head of the paper form, and the PDF of it.
+      "09:10 – 09:55",
+      "TR-2019-04417",
+      "Makine dairesi kapısı kendiliğinden kapanmıyor.",
+      "Föyü indir (PDF)",
+      "2 madde Hayır olarak işaretlendi",
       "Kabin aydınlatma armatürü",
       "Bina yetkilisi onayı",
       "İmzalı",

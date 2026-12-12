@@ -2,16 +2,23 @@ import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, TriangleAlert } from "lucide-react";
-import { visitAttachmentsQuery, visitKeys, visitQuery, type MaintenanceVisit } from "@/api/queries";
+import {
+  visitAttachmentsQuery,
+  visitFormPdf,
+  visitKeys,
+  visitQuery,
+  type MaintenanceVisit,
+} from "@/api/queries";
 import { toDisplay } from "@/lib/date";
 import { formatDateTime } from "@/lib/format";
 import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
-import { CHECKLIST_ITEMS, attentionCount, canReadVisits } from "@/lib/visit";
+import { attentionCount, canReadVisits, groupAnswers, timeOfDay } from "@/lib/visit";
 import type { Role } from "@/components/layout/nav-config";
 import { AttachmentsPanel } from "@/components/attachments/AttachmentsPanel";
-import { SignatureBlock } from "@/components/visits/VisitSignature";
+import { SignatureBlock, TechnicianSignatureBlock } from "@/components/visits/VisitSignature";
+import { FileOffer } from "@/components/billing/FileOffer";
 import { Alert } from "@/components/ui/alert";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { ChecklistResultChip, VisitStatusChip } from "@/components/ui/status-chip";
@@ -84,27 +91,32 @@ export function VisitDetailScreen() {
   }
 
   const visit = query.data;
-  const answers = new Map(visit.items.map((item) => [item.item, item]));
   const attention = attentionCount(visit.items);
-  // Rows in the checklist's own order, then anything the server sent that this
-  // client does not know yet — shown under its raw code rather than dropped,
-  // so a newer API's seventeenth item is still on the record.
-  const known = new Set<string>(CHECKLIST_ITEMS);
-  const rows = [
-    ...CHECKLIST_ITEMS.flatMap((item) => answers.get(item) ?? []),
-    ...visit.items.filter((item) => !known.has(item.item)),
-  ];
+  // As the form laid them out: by section, in the order copied onto each row
+  // when it was answered. A visit from before the firm's form reads the same
+  // way, under the one section the server gave its sixteen rows.
+  const groups = groupAnswers(visit.items);
+  const started = timeOfDay(visit.started_at);
+  const finished = timeOfDay(visit.finished_at);
 
   const facts: Array<[string, React.ReactNode]> = [
     [t("visit.fields.visitDate"), <span className="tnum">{toDisplay(visit.visit_date)}</span>],
     [t("visit.fields.technician"), visit.technician_name || "—"],
     [t("visit.fields.status"), <VisitStatusChip value={visit.status} />],
+    [t("visit.fields.period"), visit.period_name || "—"],
     [
-      t("visit.fields.checked"),
-      <span className="tnum">
-        {t("visit.answeredCount", { answered: visit.items.length, total: CHECKLIST_ITEMS.length })}
-      </span>,
+      t("visit.fields.times"),
+      <span className="tnum">{started || finished ? `${started || "—"} – ${finished || "—"}` : "—"}</span>,
     ],
+    [
+      t("visit.fields.driveType"),
+      visit.drive_type ? enumLabel("elevator.driveType", visit.drive_type) : "—",
+    ],
+    [
+      t("visit.fields.serialNumber"),
+      <span className="font-mono tnum">{visit.serial_number || "—"}</span>,
+    ],
+    [t("visit.fields.checked"), <span className="tnum">{visit.items.length}</span>],
     [t("visit.fields.recordedAt"), <span className="tnum">{formatDateTime(visit.created_at)}</span>],
   ];
 
@@ -133,6 +145,19 @@ export function VisitDetailScreen() {
         >
           {visit.elevator_name}
         </Link>
+        {/* The visit as the paper it replaces, for the file or the building.
+            Only a completed visit has one: the form is a statement that the
+            work was done. */}
+        {visit.status === "completed" && (
+          <div className="mt-1">
+            <FileOffer
+              label={t("visit.formPdf")}
+              filename={t("visit.formPdfName", { date: visit.visit_date })}
+              fetchFile={() => visitFormPdf(visit.id)}
+              canOpen
+            />
+          </div>
+        )}
       </div>
 
       {/* Up here rather than beside the photos: it is what the person arriving
@@ -172,46 +197,67 @@ export function VisitDetailScreen() {
             {t("visit.attentionSummary", { count: attention })}
           </p>
         )}
-        {rows.length === 0 ? (
+        {visit.items.length === 0 ? (
           <p className="text-body text-subtle">{t("visit.checklistEmpty")}</p>
         ) : (
-          <ul className="flex flex-col">
-            {rows.map((row) => {
-              const flagged = row.result === "attention_needed";
-              return (
-                <li
-                  key={row.id}
-                  className={cn(
-                    "flex flex-col gap-1 border-b border-border-subtle py-2.5 last:border-0",
-                    // The rows somebody has to act on, marked the way the form
-                    // marked them while they were being answered.
-                    flagged && "-mx-2 rounded-md border-l-[3px] border-l-warning bg-warning-bg/40 px-2",
-                  )}
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className={cn("text-cell", flagged && "font-medium")}>
-                      {enumLabel("visit.checklistItem", row.item)}
-                    </span>
-                    <ChecklistResultChip value={row.result} />
-                  </div>
-                  {row.note?.trim() && (
-                    <p className="whitespace-pre-wrap break-words text-help text-muted-foreground">
-                      {row.note}
-                    </p>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
+          <div className="flex flex-col gap-4">
+            {groups.map((group) => (
+              <div key={group.section} className="flex flex-col">
+                {group.section && (
+                  <h3 className="flex items-baseline gap-2 border-b border-border pb-1 text-label text-muted-foreground">
+                    {group.section}
+                    <span className="tnum font-normal">{group.items.length}</span>
+                  </h3>
+                )}
+                <ul className="flex flex-col">
+                  {group.items.map((row) => {
+                    const flagged = row.result === "attention_needed";
+                    return (
+                      <li
+                        key={row.id}
+                        className={cn(
+                          "flex flex-col gap-1 border-b border-border-subtle py-2.5 last:border-0",
+                          // The rows somebody has to act on, marked the way the
+                          // form marked them while they were being answered.
+                          flagged && "-mx-2 rounded-md border-l-[3px] border-l-warning bg-warning-bg/40 px-2",
+                        )}
+                      >
+                        <div className="flex items-center justify-between gap-3">
+                          <span className={cn("text-cell", flagged && "font-medium")}>{row.label}</span>
+                          <ChecklistResultChip value={row.result} />
+                        </div>
+                        {row.note?.trim() && (
+                          <p className="whitespace-pre-wrap break-words text-help text-muted-foreground">
+                            {row.note}
+                          </p>
+                        )}
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            ))}
+          </div>
         )}
+      </Section>
+
+      <Section title={t("visit.fields.riskNotes")}>
+        <Prose text={visit.risk_notes} />
+      </Section>
+
+      <Section title={t("visit.fields.partsReplaced")}>
+        <Prose text={visit.parts_replaced} />
       </Section>
 
       <Section title={t("visit.fields.workNotes")}>
         <Prose text={visit.work_notes} />
       </Section>
 
-      <Section title={t("visit.fields.partsReplaced")}>
-        <Prose text={visit.parts_replaced} />
+      <Section title={t("visit.technicianSignature.title")}>
+        <TechnicianSignatureBlock
+          visit={visit}
+          image={photos.data?.results.find((file) => file.category === "technician_signature")}
+        />
       </Section>
 
       <Section title={t("visit.signature.title")}>
@@ -225,8 +271,10 @@ export function VisitDetailScreen() {
         <AttachmentsPanel
           objectType="maintenance_visit"
           objectId={visit.id}
-          // The signature has its own block above, and no delete button.
-          attachments={(photos.data?.results ?? []).filter((file) => file.category !== "signature")}
+          // The signatures have their own blocks above, and no delete button.
+          attachments={(photos.data?.results ?? []).filter(
+            (file) => file.category !== "signature" && file.category !== "technician_signature",
+          )}
           invalidateKey={visitKeys.attachments(visit.id)}
           canWrite={canAddPhotos(role, userId, visit)}
           // A visit holds photos and nothing else; a "which sort of document"

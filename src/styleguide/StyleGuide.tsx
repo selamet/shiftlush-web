@@ -10,7 +10,7 @@ import { Field, Input, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/alert";
 import { toast } from "@/lib/toast";
 import { ChecklistField } from "@/components/visits/ChecklistField";
-import type { Checklist } from "@/lib/visit";
+import type { Checklist, FormSection } from "@/lib/visit";
 import { AttachmentsPanel } from "@/components/attachments/AttachmentsPanel";
 import type { Attachment } from "@/api/queries";
 import { InspectionLabel } from "@/components/ui/inspection-label";
@@ -79,6 +79,20 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  * it exists so token and component changes can be reviewed against the design
  * without opening a product screen.
  */
+/** Two periods of a form, so the specimen shows sections the way a six-monthly visit does. */
+const DEMO_SECTIONS: FormSection[] = [
+  {
+    periodId: "monthly",
+    name: "1",
+    items: ["a", "b", "c", "d"].map((id) => ({ id: `m-${id}`, label: `Lorem ipsum ${id}` })),
+  },
+  {
+    periodId: "half",
+    name: "6",
+    items: ["a", "b", "c"].map((id) => ({ id: `h-${id}`, label: `Dolor sit amet ${id}` })),
+  },
+];
+
 export function StyleGuide() {
   const [checklist, setChecklist] = useState<Checklist>({});
   const { t } = useTranslation();
@@ -256,7 +270,7 @@ export function StyleGuide() {
 
         <Section title={t("visit.checklist")}>
           <div className="max-w-3xl">
-            <ChecklistField checklist={checklist} onChange={setChecklist} required />
+            <ChecklistField sections={DEMO_SECTIONS} checklist={checklist} onChange={setChecklist} required />
           </div>
         </Section>
 
