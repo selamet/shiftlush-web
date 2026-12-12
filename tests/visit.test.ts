@@ -17,6 +17,7 @@ import {
   buildVisitBody,
   firstUnanswered,
   submitBlocker,
+  visitBlocker,
   type Checklist,
   type VisitFormState,
 } from "@/lib/visit";
@@ -185,5 +186,19 @@ describe("which photos are worth sending", () => {
 
   it("lets an ordinary phone photo through", () => {
     expect(uploadRefusal({ type: "image/jpeg", size: 3 * 1024 * 1024 }, photoTypes)).toBeNull();
+  });
+});
+
+describe("visitBlocker", () => {
+  it("names a draft contract", () => {
+    expect(visitBlocker({ current_contract: { status: "draft" } })).toBe("draft");
+  });
+
+  it("is null for an active contract", () => {
+    expect(visitBlocker({ current_contract: { status: "active" } })).toBeNull();
+  });
+
+  it("names a lift with no contract", () => {
+    expect(visitBlocker({ current_contract: null })).toBe("none");
   });
 });

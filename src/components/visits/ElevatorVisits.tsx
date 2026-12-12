@@ -6,7 +6,9 @@ import { visitListQuery, type Elevator, type MaintenanceVisit } from "@/api/quer
 import { errorMessage } from "@/api/errors";
 import { toDisplay } from "@/lib/date";
 import { cn } from "@/lib/utils";
-import { attentionCount, elevatorHistoryParams } from "@/lib/visit";
+import { attentionCount, elevatorHistoryParams, visitBlocker } from "@/lib/visit";
+import { canWriteContracts } from "@/lib/contract";
+import { useSession } from "@/lib/session";
 import { buttonVariants } from "@/components/ui/button";
 import { VisitStatusChip } from "@/components/ui/status-chip";
 import { SignatureStateChip } from "@/components/visits/VisitSignature";
@@ -46,8 +48,36 @@ export function RecordVisitAction({
   className?: string;
 }) {
   const { t } = useTranslation();
+  const { role } = useSession();
+  const blocker = visitBlocker(elevator);
 
-  if (!elevator.current_contract) {
+  if (blocker === "draft" && elevator.current_contract) {
+    return (
+      <div className={cn("flex flex-col gap-2", className)}>
+        <p
+          className={cn(
+            "flex items-start gap-1.5 text-help text-muted-foreground",
+            size === "xl" && "text-body",
+          )}
+        >
+          <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+          {t(canWriteContracts(role) ? "visit.contractDraft" : "visit.contractDraftAskOffice")}
+        </p>
+        {/* Only for roles that can act on it; a technician cannot activate. */}
+        {canWriteContracts(role) && (
+          <Link
+            to="/contracts/$id"
+            params={{ id: elevator.current_contract.id }}
+            className="self-start text-help text-primary hover:underline"
+          >
+            {t("visit.openContract")}
+          </Link>
+        )}
+      </div>
+    );
+  }
+
+  if (blocker === "none") {
     return (
       <p
         className={cn(
