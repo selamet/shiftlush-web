@@ -29,7 +29,6 @@ import {
 } from "@/lib/address-book";
 import { AddressSelect } from "@/components/forms/AddressSelect";
 import { SavedAddressPicker } from "@/components/forms/SavedAddressPicker";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -147,16 +146,6 @@ export function BuildingFormScreen() {
           submit(values as unknown as BuildingWrite);
         }}
       >
-        {state.message && (
-          <Alert tone="error" block title={state.message}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
 
         <Field
           label={t("customer.singular")}

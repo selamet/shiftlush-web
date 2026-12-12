@@ -11,7 +11,6 @@ import { errorMessage, supportReference } from "@/api/errors";
 import { useSubmit } from "@/lib/form";
 import { enumLabel } from "@/lib/i18n";
 import { ListError } from "@/components/list/ListStates";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 
 /**
@@ -79,16 +78,6 @@ function PreferencesForm({ initial }: { initial: NotificationPreference[] }) {
       }}
     >
       <p className="text-help text-muted-foreground">{t("notification.preferences.hint")}</p>
-
-      {state.message && (
-        <Alert tone="error" block title={state.message}>
-          {state.reference && (
-            <p className="text-help">
-              {t("errors.requestIdLabel")}: <span className="font-mono">{state.reference}</span>
-            </p>
-          )}
-        </Alert>
-      )}
 
       <ul className="flex flex-col divide-y divide-border-subtle rounded-md border border-border-subtle">
         {initial.map(({ kind, email, locked }) => (

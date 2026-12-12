@@ -89,6 +89,40 @@ export function answeredCount(checklist: Checklist): number {
   return CHECKLIST_ITEMS.filter((item) => checklist[item] !== undefined).length;
 }
 
+/**
+ * Answers every row still unanswered as "ok", and says which rows those were.
+ *
+ * Most visits find nothing wrong, and sixteen taps to say so is sixteen chances
+ * to stop reading the list. The order this supports is the honest one: mark the
+ * rows that need attention first, then say the rest were fine. So it never
+ * touches a row that already has an answer — least of all one somebody wrote a
+ * note under.
+ */
+export function fillUnanswered(checklist: Checklist): {
+  next: Checklist;
+  filled: MaintenanceChecklistItem[];
+} {
+  const filled = CHECKLIST_ITEMS.filter((item) => checklist[item] === undefined);
+  const next: Checklist = { ...checklist };
+  for (const item of filled) next[item] = { result: "ok", note: "" };
+  return { next, filled };
+}
+
+/**
+ * Takes `fillUnanswered` back, for the rows it filled and nothing else.
+ *
+ * A row the person has since changed — to "attention needed", or by writing
+ * under it — is theirs now, and undo leaves it alone.
+ */
+export function unfill(checklist: Checklist, filled: readonly MaintenanceChecklistItem[]): Checklist {
+  const next: Checklist = { ...checklist };
+  for (const item of filled) {
+    const current = next[item];
+    if (current?.result === "ok" && !current.note) delete next[item];
+  }
+  return next;
+}
+
 /** The first row still waiting for an answer, so the form can take the reader to it. */
 export function firstUnanswered(checklist: Checklist): MaintenanceChecklistItem | null {
   return CHECKLIST_ITEMS.find((item) => checklist[item] === undefined) ?? null;

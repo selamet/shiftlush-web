@@ -59,6 +59,7 @@ import { todayIso } from "@/lib/date";
 import { elevatorInspectionParams } from "@/lib/inspections";
 import { ACTIVE_STATUSES, MY_ACTIVE_STATUSES, boardParams, myFaultParams } from "@/lib/faults";
 import { SessionProvider, ensureSession, type SessionOverride } from "@/lib/session";
+import { Toaster } from "@/components/ui/toaster";
 import {
   PortalSessionProvider,
   ensurePortalSession,
@@ -395,6 +396,7 @@ function RootProviders() {
           <Outlet />
         </SessionProvider>
       )}
+      <Toaster />
     </QueryClientProvider>
   );
 }

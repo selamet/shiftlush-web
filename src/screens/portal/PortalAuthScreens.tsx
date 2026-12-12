@@ -10,6 +10,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { PortalPublicFrame } from "./PortalLayout";
+import { toast } from "@/lib/toast";
 
 function field(form: HTMLFormElement, name: string): string {
   return String(new FormData(form).get(name) ?? "");
@@ -27,6 +28,7 @@ export function PortalLoginScreen() {
   const navigate = useNavigate();
   const { signIn } = usePortalSession();
   const login = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: ({ email, password }: { email: string; password: string }) => signIn(email, password),
     onSuccess: () => void navigate({ to: "/portal" }),
   });
@@ -44,7 +46,6 @@ export function PortalLoginScreen() {
           });
         }}
       >
-        {login.isError && <Alert tone="error" block title={errorMessage(login.error, t)} />}
         <Field label={t("portal.fields.email")} htmlFor="portal-email" required>
           <Input name="email" type="email" required autoComplete="username" className="h-control-lg" />
         </Field>
@@ -72,6 +73,7 @@ export function PortalAcceptScreen() {
   const { token } = useParams({ strict: false }) as { token?: string };
   const { adoptTokens } = usePortalSession();
   const accept = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: (password: string) => portalAccept(token ?? "", password),
     onSuccess: (tokens) => {
       adoptTokens(tokens);
@@ -89,7 +91,6 @@ export function PortalAcceptScreen() {
           accept.mutate(field(event.currentTarget, "password"));
         }}
       >
-        {accept.isError && <Alert tone="error" block title={errorMessage(accept.error, t)} />}
         <Field
           label={t("portal.fields.newPassword")}
           htmlFor="portal-new-password"
@@ -122,6 +123,7 @@ export function PortalPasswordResetScreen() {
   const { t } = useTranslation();
   const [sent, setSent] = useState(false);
   const request = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: portalRequestPasswordReset,
     onSuccess: () => setSent(true),
   });
@@ -139,8 +141,7 @@ export function PortalPasswordResetScreen() {
           }}
         >
           <p className="text-body text-muted-foreground">{t("portal.reset.intro")}</p>
-          {request.isError && <Alert tone="error" block title={errorMessage(request.error, t)} />}
-          <Field label={t("portal.fields.email")} htmlFor="portal-reset-email" required>
+            <Field label={t("portal.fields.email")} htmlFor="portal-reset-email" required>
             <Input name="email" type="email" required autoComplete="email" className="h-control-lg" />
           </Field>
           <Button type="submit" size="lg" disabled={request.isPending}>
@@ -159,6 +160,7 @@ export function PortalPasswordResetConfirmScreen() {
   const { t } = useTranslation();
   const { token } = useParams({ strict: false }) as { token?: string };
   const confirm = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: (password: string) => portalConfirmPasswordReset(token ?? "", password),
   });
 
@@ -174,8 +176,7 @@ export function PortalPasswordResetConfirmScreen() {
             confirm.mutate(field(event.currentTarget, "password"));
           }}
         >
-          {confirm.isError && <Alert tone="error" block title={errorMessage(confirm.error, t)} />}
-          <Field
+            <Field
             label={t("portal.fields.newPassword")}
             htmlFor="portal-reset-password"
             required

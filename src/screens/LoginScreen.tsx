@@ -9,6 +9,7 @@ import { homePath } from "@/lib/plan";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { Alert } from "@/components/ui/alert";
+import { toast } from "@/lib/toast";
 
 type LoginState = "idle" | "submitting" | "invalid" | "locked" | "failed";
 
@@ -17,7 +18,6 @@ export function LoginScreen() {
   const { signIn } = useSession();
   const navigate = useNavigate();
   const [state, setState] = useState<LoginState>("idle");
-  const [failure, setFailure] = useState("");
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -42,7 +42,7 @@ export function LoginScreen() {
       // Anything else — the server is down, the account is inactive — gets its
       // own message rather than being reported as a wrong password, which
       // would send the user to reset a password that was never the problem.
-      setFailure(errorMessage(error, t));
+      toast.error(errorMessage(error, t));
       setState("failed");
     }
   }
@@ -56,8 +56,6 @@ export function LoginScreen() {
           <h1 className="text-title">{t("login.heading")}</h1>
 
           {state === "invalid" && <Alert tone="error" block title={t("login.invalidCredentials")} />}
-
-          {state === "failed" && <Alert tone="error" block title={failure} />}
 
           {/* A lockout is the system protecting the account, not the user making
               a mistake — so it is warning-toned, and the way out (password

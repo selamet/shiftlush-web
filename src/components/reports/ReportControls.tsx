@@ -81,7 +81,6 @@ export function SendReportButton({ report }: { report: CustomerReport }) {
         <Send />
         {t(sendLabelKey(report))}
       </Button>
-      {send.state.message && <span className="text-help text-destructive">{send.state.message}</span>}
       <ConfirmDialog
         open={confirming}
         title={t("report.sendTitle")}

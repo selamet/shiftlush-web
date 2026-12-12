@@ -15,7 +15,6 @@ import {
 import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { enumLabel } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field, Input } from "@/components/ui/field";
@@ -149,19 +148,6 @@ export function ElevatorFormScreen() {
           submit(elevatorWriteBody(formValues(event.currentTarget), hasCarDoor) as ElevatorWrite);
         }}
       >
-        {state.message && (
-          <div className="px-6 pb-4">
-            <Alert tone="error" block title={state.message}>
-              {state.reference && (
-                <p className="text-help">
-                  {t("errors.requestIdLabel")}:{" "}
-                  <span className="font-mono">{state.reference}</span>
-                </p>
-              )}
-            </Alert>
-          </div>
-        )}
-
         {firstErrorTab && firstErrorTab !== activeTab && (
           <div className="mx-6 mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 rounded-md border-l-[3px] border-destructive bg-destructive-bg px-3 py-2">
             <span className="text-label text-destructive">

@@ -7,9 +7,9 @@ import { useListSearch } from "@/lib/list-search";
 import { notificationFilters as filters } from "@/screens/list-searches";
 import { ListError, TableSkeleton } from "@/components/list/ListStates";
 import { NotificationRow, useMarkAllRead } from "@/components/notifications/NotificationRow";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Segmented } from "@/components/ui/segmented";
+import { toast } from "@/lib/toast";
 
 /**
  * Every notification the signed-in person has, newest first.
@@ -40,7 +40,9 @@ export function NotificationListScreen() {
           size="sm"
           variant="secondary"
           disabled={unread === 0 || markAll.isPending}
-          onClick={() => markAll.mutate()}
+          onClick={() =>
+            markAll.mutate(undefined, { onError: (error) => toast.error(errorMessage(error, t)) })
+          }
         >
           <CheckCheck aria-hidden="true" />
           {markAll.isPending ? t("notification.markingAllRead") : t("notification.markAllRead")}
@@ -60,7 +62,6 @@ export function NotificationListScreen() {
         onChange={(value) => list.setFilter("unread", value === "unread" ? "true" : null)}
       />
 
-      {markAll.isError && <Alert tone="error" block title={errorMessage(markAll.error, t)} />}
 
       {query.isPending ? (
         <TableSkeleton columns={1} rows={6} />

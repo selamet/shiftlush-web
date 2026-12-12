@@ -2,6 +2,9 @@
   "app": {
     "name": "ShiftLush"
   },
+  "toast": {
+    "region": "Bildirimler"
+  },
   "common": {
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
@@ -17,6 +20,7 @@
     "next": "İleri",
     "continue": "Devam",
     "close": "Kapat",
+    "undo": "Geri al",
     "confirm": "Onayla",
     "print": "Yazdır",
     "download": "İndir",
@@ -175,6 +179,9 @@
     "checklist": "Kontrol listesi",
     "checklistEmpty": "Kontrol listesi doldurulmamış",
     "answeredCount": "{{answered}}/{{total}}",
+    "markAllOk": "Tümünü Tamam işaretle",
+    "markRestOk": "Kalanları Tamam işaretle",
+    "markedRestOk": "{{count}} madde Tamam olarak işaretlendi",
     "checklistIncomplete": "Tamamlandı olarak kaydetmek için {{count}} madde daha yanıtlanmalı.",
     "goToFirstUnanswered": "İlk eksik maddeye git",
     "attentionNote": "Ne gözlemlendi?",

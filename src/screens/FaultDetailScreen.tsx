@@ -52,6 +52,7 @@ import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { FaultPriorityChip, FaultStatusChip } from "@/components/ui/status-chip";
+import { toast } from "@/lib/toast";
 
 function Section({ title, children }: { title: string; children: React.ReactNode }) {
   return (
@@ -69,6 +70,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  */
 function useFaultMutation<TInput>(run: (input: TInput) => Promise<Fault>) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   return useMutation({
     mutationFn: run,
     onSuccess: async () => {
@@ -77,6 +79,7 @@ function useFaultMutation<TInput>(run: (input: TInput) => Promise<Fault>) {
         queryClient.invalidateQueries({ queryKey: elevatorKeys.all }),
       ]);
     },
+    onError: (error) => toast.error(errorMessage(error, t)),
   });
 }
 
@@ -134,8 +137,6 @@ export function FaultDetailScreen() {
   const mine = role === "technician" && fault.technician === userId;
   // Photos: the office on any fault, the technician on the one they are on.
   const canAddPhotos = (office || mine) && fault.status !== "cancelled";
-  // The last failure of any action, said once above the buttons.
-  const failed = [arrive, assign, close, edit].find((mutation) => mutation.isError);
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 pb-28 md:p-6">
@@ -332,7 +333,6 @@ export function FaultDetailScreen() {
       {/* The next step, pinned where the thumb is on a phone. */}
       {actions.some((action) => action !== "edit") && (
         <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-card p-3 md:static md:rounded-lg md:border">
-          {failed && <Alert tone="error" block title={errorMessage(failed.error, t)} />}
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {actions.includes("arrive") && (
               <Button size="xl" disabled={arrive.isPending} onClick={() => arrive.mutate(undefined)}>
@@ -390,7 +390,6 @@ export function FaultDetailScreen() {
         <ResolveDialog
           fault={fault}
           pending={resolve.isPending}
-          error={resolve.error}
           onCancel={() => {
             resolve.reset();
             setDialog(null);
@@ -401,7 +400,6 @@ export function FaultDetailScreen() {
       {dialog === "cancel" && (
         <CancelDialog
           pending={cancel.isPending}
-          error={cancel.error}
           onCancel={() => {
             cancel.reset();
             setDialog(null);
@@ -463,13 +461,11 @@ function BillableValue({ fault }: { fault: Fault }) {
 function ResolveDialog({
   fault,
   pending,
-  error,
   onCancel,
   onSubmit,
 }: {
   fault: Fault;
   pending: boolean;
-  error: unknown;
   onCancel: () => void;
   onSubmit: (body: { resolution_notes: string; parts_used: string; restore_service: boolean }) => void;
 }) {
@@ -489,7 +485,6 @@ function ResolveDialog({
         }}
       >
         <h2 className="text-cardtitle">{t("fault.resolveTitle")}</h2>
-        {Boolean(error) && <Alert tone="error" block title={errorMessage(error, t)} />}
         <Field label={t("fault.fields.resolutionNotes")} htmlFor="fault-notes" hint={t("fault.resolutionNotesHint")}>
           <Textarea name="resolution_notes" rows={3} />
         </Field>
@@ -518,12 +513,10 @@ function ResolveDialog({
 /** Cancelling needs a reason: the fault stays on the record, and so does why it was dropped. */
 function CancelDialog({
   pending,
-  error,
   onCancel,
   onSubmit,
 }: {
   pending: boolean;
-  error: unknown;
   onCancel: () => void;
   onSubmit: (reason: string) => void;
 }) {
@@ -539,7 +532,6 @@ function CancelDialog({
       >
         <h2 className="text-cardtitle">{t("fault.cancelTitle")}</h2>
         <p className="text-body text-muted-foreground">{t("fault.cancelBody")}</p>
-        {Boolean(error) && <Alert tone="error" block title={errorMessage(error, t)} />}
         <Field label={t("fault.cancelReason")} htmlFor="fault-cancel-reason" required>
           <Textarea name="reason" rows={3} required maxLength={1000} />
         </Field>

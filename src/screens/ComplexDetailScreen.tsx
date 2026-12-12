@@ -8,8 +8,8 @@ import { errorMessage } from "@/api/errors";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { enumLabel } from "@/lib/i18n";
 import { Button, buttonVariants } from "@/components/ui/button";
-import { Alert } from "@/components/ui/alert";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
+import { toast } from "@/lib/toast";
 
 function Card({ title, action, children }: {
   title: string;
@@ -54,11 +54,9 @@ export function ComplexDetailScreen() {
   const navigate = useNavigate();
   const queryClient = useQueryClient();
   const [confirming, setConfirming] = useState(false);
-  const [deleteError, setDeleteError] = useState("");
 
   async function remove() {
     setConfirming(false);
-    setDeleteError("");
     try {
       await deleteComplex(complexId);
       await queryClient.invalidateQueries({ queryKey: complexKeys.all });
@@ -67,7 +65,7 @@ export function ComplexDetailScreen() {
       // Most often RECORD_IN_USE: a block was added to this complex between
       // the page loading and the button being pressed, so the count the screen
       // decided on is no longer true.
-      setDeleteError(errorMessage(error, t));
+      toast.error(errorMessage(error, t));
     }
   }
 
@@ -120,7 +118,6 @@ export function ComplexDetailScreen() {
         </div>
       </div>
 
-      {deleteError && <Alert tone="error" block title={deleteError} />}
 
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_340px]">
         <Card

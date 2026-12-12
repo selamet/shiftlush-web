@@ -16,7 +16,6 @@ import {
 import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { addressWriteBody } from "@/lib/address-book";
 import { parseCoordinates } from "@/lib/map-provider";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -103,7 +102,6 @@ function AddressForm({ customer, record }: { customer: Customer; record?: Custom
   }
 
   const title = editing ? t("addressForm.editTitle") : t("addressForm.newTitle");
-  const failure = state.message || remove.state.message;
 
   return (
     <div className="flex flex-col gap-4 p-6">
@@ -123,17 +121,6 @@ function AddressForm({ customer, record }: { customer: Customer; record?: Custom
       </div>
 
       <form className="flex max-w-2xl flex-col gap-5" onSubmit={onSubmit}>
-        {failure && (
-          <Alert tone="error" block title={failure}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
-
         <Field
           label={t("addressForm.fields.label")}
           htmlFor="af-label"

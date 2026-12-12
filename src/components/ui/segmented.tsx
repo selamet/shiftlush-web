@@ -9,7 +9,7 @@ export interface SegmentedOption<Value extends string> {
    * somebody to act — it has to stand out in a column of sixteen rows read at
    * arm's length, and weight alone does not survive a dim machine room.
    */
-  tone?: "default" | "warning";
+  tone?: "default" | "warning" | "success";
 }
 
 interface SegmentedProps<Value extends string> {
@@ -24,6 +24,13 @@ interface SegmentedProps<Value extends string> {
   value: Value | undefined;
   onChange: (value: Value) => void;
   className?: string;
+  /**
+   * `inline` puts the question on the left and the answers on the right, from
+   * the `sm` breakpoint up. For a long column of the same question — the
+   * checklist — where stacking every row doubles the height of the page. On a
+   * phone it stacks regardless: three answers do not fit beside their question.
+   */
+  layout?: "stacked" | "inline";
   /** For a caller that has to move focus here — "take me to the first unanswered row". */
   firstInputId?: string;
 }
@@ -50,6 +57,7 @@ export function Segmented<Value extends string>({
   value,
   onChange,
   className,
+  layout = "stacked",
   firstInputId,
 }: SegmentedProps<Value>) {
   const labelId = useId();
@@ -58,13 +66,20 @@ export function Segmented<Value extends string>({
     <div
       role="radiogroup"
       aria-labelledby={labelId}
-      className={cn("flex min-w-0 flex-col gap-1.5", className)}
+      className={cn(
+        "flex min-w-0 flex-col gap-1.5",
+        layout === "inline" && "sm:flex-row sm:items-center sm:justify-between sm:gap-4",
+        className,
+      )}
     >
       <span id={labelId} className={labelHidden ? "sr-only" : "text-label text-foreground"}>
         {label}
       </span>
       <div
-        className="grid gap-1 rounded-lg border border-border bg-muted p-1"
+        className={cn(
+          "grid gap-1 rounded-lg border border-border bg-muted p-1",
+          layout === "inline" && "sm:w-[23rem] sm:shrink-0",
+        )}
         style={{ gridTemplateColumns: `repeat(${options.length}, minmax(0, 1fr))` }}
       >
         {options.map((option, index) => {
@@ -81,7 +96,9 @@ export function Segmented<Value extends string>({
                 checked
                   ? option.tone === "warning"
                     ? "border border-warning bg-warning-bg font-medium text-warning"
-                    : "border border-border-strong bg-card font-medium text-foreground shadow-sm"
+                    : option.tone === "success"
+                      ? "border border-success bg-success-bg font-medium text-success"
+                      : "border border-border-strong bg-card font-medium text-foreground shadow-sm"
                   : "border border-transparent text-muted-foreground hover:bg-card/60 hover:text-foreground",
               )}
             >

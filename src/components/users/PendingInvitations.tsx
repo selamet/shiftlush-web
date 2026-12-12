@@ -71,8 +71,6 @@ export function PendingInvitations() {
   const rows = pendingInvitations(query.data);
   if (rows.length === 0) return null;
 
-  const failure = resend.state.message || revoke.state.message;
-
   return (
     <section className="flex flex-col gap-3 px-6 pb-8">
       <div className="flex flex-col gap-1">
@@ -139,7 +137,6 @@ export function PendingInvitations() {
         ))}
       </ul>
 
-      {failure && <p className="text-help text-destructive">{failure}</p>}
 
       <ConfirmDialog
         open={revoking !== null}

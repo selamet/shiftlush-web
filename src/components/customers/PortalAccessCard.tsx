@@ -14,10 +14,10 @@ import { errorMessage } from "@/api/errors";
 import { formatDateTime } from "@/lib/format";
 import { enumLabel } from "@/lib/i18n";
 import { portalAccessFor } from "@/lib/portal";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusChip } from "@/components/ui/status-chip";
+import { toast } from "@/lib/toast";
 
 /** Weight per account state: active is the expected one and stays quiet. */
 const STATE_WEIGHT = { none: "recessed", invited: "dashed", active: "silent", inactive: "recessed" } as const;
@@ -41,6 +41,7 @@ export function PortalAccessCard({ customer }: { customer: Customer }) {
 
   const refresh = () => queryClient.invalidateQueries({ queryKey: portalAccessKeys.accounts(customer.id) });
   const invite = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: (contactId: string) => invitePortalContact(customer.id, contactId),
     onSuccess: async (_, contactId) => {
       setSentTo(contactId);
@@ -48,6 +49,7 @@ export function PortalAccessCard({ customer }: { customer: Customer }) {
     },
   });
   const deactivate = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: (accountId: string) => deactivatePortalAccount(accountId),
     onSuccess: refresh,
   });
@@ -56,12 +58,10 @@ export function PortalAccessCard({ customer }: { customer: Customer }) {
   if (accounts.isError) return <p className="text-help text-destructive">{errorMessage(accounts.error, t)}</p>;
 
   const contacts = customer.contacts ?? [];
-  const failure = invite.error ?? deactivate.error;
 
   return (
     <div className="flex flex-col gap-3">
       <p className="text-help text-muted-foreground">{t("portalAccess.intro")}</p>
-      {failure && <Alert tone="error" block title={errorMessage(failure, t)} />}
       {contacts.length === 0 ? (
         <p className="text-help text-subtle">{t("portalAccess.noContacts")}</p>
       ) : (

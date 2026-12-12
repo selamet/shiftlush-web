@@ -76,16 +76,6 @@ export function InviteUserScreen() {
           submit(formValues(event.currentTarget) as unknown as InvitationCreate);
         }}
       >
-        {state.message && (
-          <Alert tone="error" block title={state.message}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
 
         <div className="grid gap-5 sm:grid-cols-2">
           <Field

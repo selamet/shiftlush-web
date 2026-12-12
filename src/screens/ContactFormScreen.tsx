@@ -16,7 +16,6 @@ import { allOf, type ContactRole } from "@/api/enums";
 import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { enumLabel } from "@/lib/i18n";
 import { canReceiveReport, receivesAfterEmailChange } from "@/lib/reports";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
@@ -148,16 +147,6 @@ function ContactForm({ customer, record }: { customer: Customer; record?: Custom
       </div>
 
       <form className="flex max-w-2xl flex-col gap-5" onSubmit={onSubmit}>
-        {state.message && (
-          <Alert tone="error" block title={state.message}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
 
         <Field
           label={t("contact.fields.fullName")}
