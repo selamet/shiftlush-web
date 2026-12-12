@@ -42,8 +42,6 @@ interface SessionContextValue extends Session {
   /** Called after the address is confirmed, so the banner goes without a reload. */
   markVerified: () => void;
   signOut: () => Promise<void>;
-  /** Styleguide affordance: walks through each role's sidebar. Never the real role. */
-  setRole: (role: Role) => void;
 }
 
 const SessionContext = createContext<SessionContextValue | null>(null);
@@ -226,10 +224,6 @@ export function SessionProvider({
     setUser((current) => (current ? { ...current, emailVerified: true } : current));
   }, []);
 
-  const setRole = useCallback((role: Role) => {
-    setUser((current) => (current ? { ...current, role } : current));
-  }, []);
-
   const value = useMemo<SessionContextValue>(
     () => ({
       status,
@@ -242,9 +236,8 @@ export function SessionProvider({
       adoptTokens,
       signOut,
       markVerified,
-      setRole,
     }),
-    [status, user, signIn, adoptTokens, signOut, markVerified, setRole],
+    [status, user, signIn, adoptTokens, signOut, markVerified],
   );
 
   return <SessionContext.Provider value={value}>{children}</SessionContext.Provider>;
