@@ -61,6 +61,7 @@ import {
 } from "@/components/ui/searchable-select";
 import { ContractStatusChip, StatusChip } from "@/components/ui/status-chip";
 import { Alert } from "@/components/ui/alert";
+import { toast } from "@/lib/toast";
 
 
 function Row({ label, value }: { label: string; value: React.ReactNode }) {
@@ -203,7 +204,6 @@ export function ContractDetailScreen() {
   const [dialog, setDialog] = useState<"terminate" | "renew" | null>(null);
   const [typed, setTyped] = useState("");
   const [reason, setReason] = useState("");
-  const [activated, setActivated] = useState(false);
 
   /* Closed lines are collapsed by default and their count is stated whether or
      not they are showing, so the record never looks shorter than it is. */
@@ -295,7 +295,7 @@ export function ContractDetailScreen() {
   const activate = useSubmit<Record<string, never>, ContractRecord>({
     mutationFn: () => activateContract(id as string),
     invalidate: [contractKeys.all, elevatorKeys.all],
-    onSuccess: () => setActivated(true),
+    onSuccess: () => toast.success(t("contractDetail.activated")),
     // A stale page (someone else activated it) answers CONTRACT_NOT_DRAFT; the
     // refetch brings the real status so the button goes away.
     onError: () => {
@@ -644,9 +644,6 @@ export function ContractDetailScreen() {
           <p className="text-help text-muted-foreground">
             {t("contractDetail.addOneContractNote")}
           </p>
-          {add.state.message && (
-            <p className="text-help text-destructive">{add.state.message}</p>
-          )}
         </div>
       )}
 
@@ -954,11 +951,6 @@ export function ContractDetailScreen() {
         )}
       </div>
 
-      {activate.state.message && <Alert tone="error" title={activate.state.message} />}
-      {activated && !activate.state.message && (
-        <Alert tone="success" title={t("contractDetail.activated")} />
-      )}
-
       <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_320px]">
         <div className="flex flex-col gap-4">
           {/* Role changes the order, not just the visibility: accounting leads
@@ -1160,9 +1152,6 @@ export function ContractDetailScreen() {
             />
           </Field>
 
-          {terminate.state.message && (
-            <p className="text-help text-destructive">{terminate.state.message}</p>
-          )}
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setDialog(null)}>
@@ -1230,9 +1219,6 @@ export function ContractDetailScreen() {
 
           <p className="text-help text-muted-foreground">{t("contractDetail.renewReversible")}</p>
 
-          {renew.state.message && (
-            <p className="text-help text-destructive">{renew.state.message}</p>
-          )}
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setDialog(null)}>

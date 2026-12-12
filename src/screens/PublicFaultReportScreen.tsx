@@ -7,9 +7,9 @@ import { ApiError } from "@/api/client";
 import { errorMessage, fieldErrors } from "@/api/errors";
 import { reportPublicFault } from "@/api/queries";
 import { publicPriority } from "@/lib/faults";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
+import { toast } from "@/lib/toast";
 
 /** The number for a person trapped in a lift. Not the firm's: the emergency services'. */
 const EMERGENCY_NUMBER = "112";
@@ -65,6 +65,9 @@ export function PublicFaultReportScreen() {
   const send = useMutation({
     mutationFn: (body: Parameters<typeof reportPublicFault>[1]) =>
       reportPublicFault(token ?? "", body),
+    // On a phone, in a lift lobby: the answer has to be where the eyes are,
+    // not above a form that has scrolled away.
+    onError: (error) => toast.error(failureMessage(error, t)),
   });
 
   const priority = publicPriority({ someoneTrapped: trapped, elevatorStopped: stopped });
@@ -113,9 +116,6 @@ export function PublicFaultReportScreen() {
           });
         }}
       >
-        {send.isError && (
-          <Alert tone="error" block title={failureMessage(send.error, t)} />
-        )}
 
         {/* Always on screen, above anything they might fill in. A report to
             the maintenance firm is not a rescue; this is the number that is.

@@ -14,6 +14,7 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { StatusChip } from "@/components/ui/status-chip";
+import { toast } from "@/lib/toast";
 
 /** The last failure, in the sentence every other screen uses for that code. */
 function lastError(entry: OutboxEntry, t: Parameters<typeof errorMessage>[1]): string {
@@ -54,7 +55,6 @@ export function OutboxScreen() {
   const [pendingDiscard, setPendingDiscard] = useState<OutboxEntry | null>(null);
   const [draining, setDraining] = useState(false);
   const [result, setResult] = useState<DrainResult | null>(null);
-  const [failure, setFailure] = useState("");
 
   const waiting = entries.filter((entry) => entry.state === "pending");
 
@@ -62,12 +62,11 @@ export function OutboxScreen() {
     if (!userId) return;
     setDraining(true);
     setResult(null);
-    setFailure("");
     try {
       setResult(await drainOutbox(userId, send, Date.now(), { ignoreBackoff: true }));
     } catch (error) {
       // Storage itself failed, not a send — sends are recorded on the entry.
-      setFailure(errorMessage(error, t));
+      toast.error(errorMessage(error, t));
     } finally {
       setDraining(false);
     }
@@ -75,11 +74,10 @@ export function OutboxScreen() {
 
   async function discard(entry: OutboxEntry) {
     setPendingDiscard(null);
-    setFailure("");
     try {
       await discardEntry(entry.id);
     } catch (error) {
-      setFailure(errorMessage(error, t));
+      toast.error(errorMessage(error, t));
     }
   }
 
@@ -98,7 +96,6 @@ export function OutboxScreen() {
         )}
       </div>
 
-      {failure && <Alert tone="error" block title={failure} />}
       {result && !draining && (
         <Alert tone={result.retrying > 0 || result.refused > 0 ? "warning" : "success"} block>
           {[

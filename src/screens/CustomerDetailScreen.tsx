@@ -102,16 +102,12 @@ function ContactList({ customer, canWrite }: { customer: Customer; canWrite: boo
     onSuccess: () => setConfirming(null),
   });
 
-  const failure = promote.state.message || remove.state.message;
-
   if (customer.contacts.length === 0) {
     return <p className="text-help text-subtle">{t("customerDetail.noContacts")}</p>;
   }
 
   return (
     <div className="flex flex-col gap-3">
-      {failure && <Alert tone="error" block title={failure} />}
-
       {customer.contacts.map((contact) => (
         <div key={contact.id} className="flex flex-col gap-1.5">
           <span className="flex flex-wrap items-center gap-2 text-cell">

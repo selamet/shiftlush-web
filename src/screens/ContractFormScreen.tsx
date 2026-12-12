@@ -20,7 +20,6 @@ import {
 } from "@/api/enums";
 import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { enumLabel } from "@/lib/i18n";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { DatePicker } from "@/components/ui/date-picker";
@@ -126,16 +125,6 @@ export function ContractFormScreen() {
           submit(values as unknown as ContractWrite);
         }}
       >
-        {state.message && (
-          <Alert tone="error" block title={state.message}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
 
         <Field
           label={t("customer.singular")}

@@ -129,16 +129,6 @@ export function UserDetailScreen() {
                 details.submit(formValues(event.currentTarget) as unknown as UserWrite);
               }}
             >
-              {details.state.message && (
-                <Alert tone="error" block title={details.state.message}>
-                  {details.state.reference && (
-                    <p className="text-help">
-                      {t("errors.requestIdLabel")}:{" "}
-                      <span className="font-mono">{details.state.reference}</span>
-                    </p>
-                  )}
-                </Alert>
-              )}
 
               <div className="grid gap-5 sm:grid-cols-2">
                 <Field
@@ -265,9 +255,6 @@ export function UserDetailScreen() {
                     {t("user.actions.deactivate")}
                   </Button>
                 </div>
-              )}
-              {deactivate.state.message && (
-                <p className="text-help text-destructive">{deactivate.state.message}</p>
               )}
             </CardContent>
           </Card>

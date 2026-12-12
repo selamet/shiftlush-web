@@ -71,6 +71,9 @@ function inertEverythingBehind(overlay: HTMLElement): () => void {
     node = node.parentElement
   ) {
     for (const sibling of node.parentElement?.children ?? []) {
+      // The notice stack stays live: a failure raised by this very dialog
+      // lands there, and it has to be readable and dismissible.
+      if (sibling.hasAttribute("data-toast-region")) continue;
       if (sibling !== node && !sibling.hasAttribute("inert")) {
         sibling.setAttribute("inert", "");
         marked.push(sibling);

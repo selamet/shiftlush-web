@@ -13,9 +13,9 @@ import { errorMessage, supportReference } from "@/api/errors";
 import { useSubmit } from "@/lib/form";
 import { formatDateTime } from "@/lib/format";
 import { deviceLabel } from "@/lib/user-agent";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { ListError } from "@/components/list/ListStates";
+import { toast } from "@/lib/toast";
 
 /**
  * The devices signed in to this account.
@@ -50,21 +50,20 @@ export function SessionList() {
 
   /** Which row is being ended, so the pending state lands on its own button. */
   const [endingId, setEndingId] = useState<string | null>(null);
-  const [ended, setEnded] = useState<"one" | "others" | null>(null);
 
   const end = useSubmit<string, void>({
     mutationFn: (id) => revokeSession(id),
     invalidate: [sessionKeys.all],
     onSuccess: () => {
       setEndingId(null);
-      setEnded("one");
+      toast.success(t("settings.sessionEnded"));
     },
   });
 
   const endOthers = useSubmit<void, void>({
     mutationFn: () => revokeOtherSessions(),
     invalidate: [sessionKeys.all],
-    onSuccess: () => setEnded("others"),
+    onSuccess: () => toast.success(t("settings.otherSessionsEnded")),
   });
 
   if (sessions.isPending) {
@@ -109,22 +108,10 @@ export function SessionList() {
   // only when the list can point at the row that is going to survive.
   const thisDevice = rows.some((row) => row.is_current);
 
-  const failure = end.state.message || endOthers.state.message;
-
   return (
     <div className="flex flex-col gap-4">
       <p className="text-body text-muted-foreground">{t("settings.sessionsBody")}</p>
 
-      {failure && <Alert tone="error" block title={failure} />}
-      {/* Both keys spelled out at a call site rather than chosen inside t():
-          scripts/check-i18n-keys.mjs reads literals, and a key it cannot see is
-          one it reports as unused. */}
-      {ended === "one" && !failure && (
-        <Alert tone="success" block title={t("settings.sessionEnded")} />
-      )}
-      {ended === "others" && !failure && (
-        <Alert tone="success" block title={t("settings.otherSessionsEnded")} />
-      )}
 
       {rows.length === 0 ? (
         <p className="text-body text-muted-foreground">{t("settings.sessionsEmpty")}</p>
@@ -136,7 +123,6 @@ export function SessionList() {
               session={row}
               pending={endingId === row.id && end.state.pending}
               onEnd={() => {
-                setEnded(null);
                 setEndingId(row.id);
                 end.submit(row.id);
               }}
@@ -166,7 +152,6 @@ export function SessionList() {
             size="sm"
             disabled={!thisDevice || others.length === 0 || endOthers.state.pending}
             onClick={() => {
-              setEnded(null);
               endOthers.submit();
             }}
           >

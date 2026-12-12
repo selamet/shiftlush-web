@@ -16,7 +16,6 @@ import { billingAddressBody, customerWriteBody } from "@/lib/address-book";
 import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { enumLabel } from "@/lib/i18n";
 import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { AddressSelect } from "@/components/forms/AddressSelect";
@@ -150,16 +149,6 @@ function CustomerForm({ record }: { record?: Customer }) {
       <form className="flex max-w-2xl flex-col gap-5" onSubmit={onSubmit}>
         {/* Only failures that belong to no field. A field error is already
             shown against its input; repeating it here says it twice. */}
-        {state.message && (
-          <Alert tone="error" block title={state.message}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
 
         <Field
           label={t("customer.fields.type")}

@@ -1,13 +1,13 @@
-import { useRef, useState } from "react";
+import { useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { useQueryClient } from "@tanstack/react-query";
 import { changePassword, sessionKeys, type TokenResponse } from "@/api/queries";
 import { useSubmit } from "@/lib/form";
 import { useSession } from "@/lib/session";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
+import { toast } from "@/lib/toast";
 
 interface Wanted {
   current: string;
@@ -35,7 +35,6 @@ export function ChangePasswordForm() {
   const { adoptTokens } = useSession();
   const queryClient = useQueryClient();
   const formRef = useRef<HTMLFormElement>(null);
-  const [changed, setChanged] = useState(false);
 
   const change = useSubmit<Wanted, TokenResponse>({
     mutationFn: ({ current, next }) => changePassword(current, next),
@@ -49,7 +48,7 @@ export function ChangePasswordForm() {
       // question: the tokens in hand were retired by the call that just
       // succeeded.
       adoptTokens(tokens);
-      setChanged(true);
+      toast.success(t("settings.passwordChanged"));
       // Two passwords are now in the DOM and neither is wanted there.
       formRef.current?.reset();
       // Every other session ended a moment ago. The list below this form is
@@ -65,7 +64,6 @@ export function ChangePasswordForm() {
       className="flex flex-col gap-4"
       onSubmit={(event) => {
         event.preventDefault();
-        setChanged(false);
         const data = new FormData(event.currentTarget);
         // Not trimmed. A leading or trailing space is a character of the
         // password, and quietly removing one is how a form refuses a password
@@ -80,8 +78,6 @@ export function ChangePasswordForm() {
 
       {/* Only failures that belong to no field; the wrong-password case is
           shown against the box it refers to. */}
-      {change.state.message && <Alert tone="error" block title={change.state.message} />}
-      {changed && <Alert tone="success" block title={t("settings.passwordChanged")} />}
 
       <div className="grid gap-4 sm:grid-cols-2">
         <Field

@@ -13,6 +13,8 @@ import { describe, expect, it } from "vitest";
 import {
   CHECKLIST_ITEMS,
   answeredCount,
+  fillUnanswered,
+  unfill,
   attentionCount,
   buildVisitBody,
   firstUnanswered,
@@ -200,5 +202,45 @@ describe("visitBlocker", () => {
 
   it("names a lift with no contract", () => {
     expect(visitBlocker({ current_contract: null })).toBe("none");
+  });
+});
+
+describe("marking the rest of the checklist OK", () => {
+  it("answers only the rows nobody has answered", () => {
+    const checklist: Checklist = {
+      brake_system: { result: "attention_needed", note: "pads thin" },
+      hoisting_ropes: { result: "not_applicable", note: "" },
+    };
+    const { next, filled } = fillUnanswered(checklist);
+
+    expect(answeredCount(next)).toBe(16);
+    expect(filled).toHaveLength(14);
+    expect(next.brake_system).toEqual({ result: "attention_needed", note: "pads thin" });
+    expect(next.hoisting_ropes).toEqual({ result: "not_applicable", note: "" });
+  });
+
+  it("has nothing to do on a full list", () => {
+    const full = fillUnanswered({}).next;
+    expect(fillUnanswered(full).filled).toEqual([]);
+  });
+
+  it("is undone for the rows it filled, and leaves the rest", () => {
+    const before: Checklist = { brake_system: { result: "attention_needed", note: "pads thin" } };
+    const { next, filled } = fillUnanswered(before);
+    expect(unfill(next, filled)).toEqual(before);
+  });
+
+  it("does not undo a row the person has changed since", () => {
+    const { next, filled } = fillUnanswered({});
+    const edited: Checklist = {
+      ...next,
+      hoisting_ropes: { result: "attention_needed", note: "frayed" },
+      limit_switches: { result: "ok", note: "checked twice" },
+    };
+    const undone = unfill(edited, filled);
+
+    expect(undone.hoisting_ropes).toEqual({ result: "attention_needed", note: "frayed" });
+    expect(undone.limit_switches).toEqual({ result: "ok", note: "checked twice" });
+    expect(answeredCount(undone)).toBe(2);
   });
 });

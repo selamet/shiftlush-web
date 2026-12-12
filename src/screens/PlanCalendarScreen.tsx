@@ -64,6 +64,7 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { SearchableSelect } from "@/components/ui/searchable-select";
+import { toast } from "@/lib/toast";
 
 const TRAY = "tray";
 
@@ -183,7 +184,6 @@ function WeekView({
   // A drop shows at once. The override is the row as the drop left it, until
   // the server's answer and the refetch replace it, or a refusal removes it.
   const [moved, setMoved] = useState<Record<string, Partial<PlannedVisit>>>({});
-  const [refusal, setRefusal] = useState<string | null>(null);
   const [dragging, setDragging] = useState<PlannedVisit | null>(null);
   const [moving, setMoving] = useState<PlannedVisit | null>(null);
   const [routeFor, setRouteFor] = useState<{ technician: { id: string; name: string }; day: string } | null>(
@@ -204,14 +204,13 @@ function WeekView({
   const save = useMutation({
     mutationFn: ({ row, body }: { row: PlannedVisit; body: PlannedVisitEdit }) => updatePlannedVisit(row.id, body),
     onMutate: ({ row, body }) => {
-      setRefusal(null);
       setMoved((current) => ({ ...current, [row.id]: body as Partial<PlannedVisit> }));
     },
     onError: (error, { row }) => {
       // The rule that refused it — "outside its month", "a past day" — rather
       // than the generic "the form has errors" a validation failure carries.
       const reason = Object.values(fieldErrors(error, t))[0] ?? errorMessage(error, t);
-      setRefusal(t("plan.calendar.refused", { lift: row.elevator_name, reason }));
+      toast.error(t("plan.calendar.refused", { lift: row.elevator_name, reason }));
     },
     onSettled: async (_data, _error, { row }) => {
       await queryClient.invalidateQueries({ queryKey: planKeys.all });
@@ -277,7 +276,6 @@ function WeekView({
           </Button>
         </div>
 
-        {refusal && <Alert tone="error" block title={refusal} />}
         {missingCount > 0 && (
           <Alert tone="info" block title={t("plan.calendar.missingPositions", { count: missingCount })}>
             <Link

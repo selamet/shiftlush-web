@@ -438,15 +438,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         });
       }}
     >
-      {(state.message || orphaned.length > 0) && (
-        <Alert tone="error" block title={state.message || orphaned[0]}>
-          {state.message && orphaned.length > 0 && <p>{orphaned.join(" ")}</p>}
-          {!state.message && orphaned.length > 1 && <p>{orphaned.slice(1).join(" ")}</p>}
-          {state.reference && (
-            <p className="text-help">
-              {t("errors.requestIdLabel")}: <span className="font-mono">{state.reference}</span>
-            </p>
-          )}
+      {/* A failure that names no field is a toast (see useSubmit). What is
+          left here is the rare field error with no field on screen. */}
+      {orphaned.length > 0 && (
+        <Alert tone="error" block title={orphaned[0]}>
+          {orphaned.length > 1 && <p>{orphaned.slice(1).join(" ")}</p>}
         </Alert>
       )}
 
@@ -624,12 +620,13 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         errors={state.fields}
       />
 
-      {/* Pinned to the bottom of a phone screen, where the thumb is, and with
-          the reason it is not live yet right above it — a disabled button that
-          does not say why is a form that looks broken. */}
-      <div className="sticky bottom-0 -mx-4 flex flex-col gap-2 border-t border-border bg-card p-3 md:static md:mx-0 md:border-0 md:bg-transparent md:p-0">
+      {/* Pinned to the bottom of the screen at every width: under the thumb on
+          a phone, and on a desk it keeps the button — and the reason it is not
+          live yet — in view through a form three screens tall. A disabled
+          button that does not say why is a form that looks broken. */}
+      <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-border bg-card p-3 md:bottom-4 md:mx-0 md:flex-row md:items-center md:justify-end md:gap-4 md:rounded-lg md:border md:shadow-md">
         {blocker && (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-help text-muted-foreground">
+          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-help text-muted-foreground md:mr-auto">
             <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
             <span>{t("visit.checklistIncomplete", { count: blocker.missing })}</span>
             <Button type="button" variant="link" size="xs" onClick={goToFirstUnanswered}>
@@ -638,7 +635,7 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
           </p>
         )}
         {!blocker && signatureMissing && (
-          <p className="flex items-center gap-2 text-help text-muted-foreground">
+          <p className="flex items-center gap-2 text-help text-muted-foreground md:mr-auto">
             <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
             {t(`visit.signature.missing.${signatureMissing}`)}
           </p>
@@ -646,7 +643,7 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         <Button
           type="submit"
           size="xl"
-          className="w-full md:w-auto md:self-start"
+          className="w-full md:w-auto"
           disabled={Boolean(blocker) || Boolean(signatureMissing) || state.pending}
         >
           {state.pending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}

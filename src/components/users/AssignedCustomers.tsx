@@ -139,7 +139,6 @@ export function AssignedCustomers({ user }: { user: TeamUser }) {
           </p>
         )}
 
-        {state.message && <p className="text-help text-destructive">{state.message}</p>}
 
         <div className="flex items-center gap-3">
           <Button size="sm" disabled={state.pending || !dirty} onClick={() => submit(selected)}>

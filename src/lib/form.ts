@@ -18,6 +18,7 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { ApiError } from "@/api/client";
 import { errorMessage, fieldErrors, supportReference } from "@/api/errors";
+import { toast } from "@/lib/toast";
 
 export interface SubmitState {
   /** True while the request is in flight. Disables the submit control. */
@@ -135,6 +136,17 @@ export function useSubmit<TInput, TResult>({
       setFields(failure.fields);
       setMessage(failure.message);
       setReference(failure.reference);
+      // A failure that belongs to no field is announced, not printed into the
+      // form: the form may be three screens tall and the button that caused
+      // this is at the bottom of it. `message` stays in the state for callers
+      // that branch on it.
+      if (failure.message) {
+        toast.error(failure.message, {
+          description: failure.reference
+            ? `${t("errors.requestIdLabel")}: ${failure.reference}`
+            : undefined,
+        });
+      }
       onError?.(error);
     },
   });
