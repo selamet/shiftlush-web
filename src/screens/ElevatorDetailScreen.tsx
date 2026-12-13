@@ -639,7 +639,15 @@ export function ElevatorDetailScreen() {
             </div>
           </RailCard>
 
-          <RailCard title={t(contract?.status === "draft" ? "detail.draftContract" : "detail.activeContract")}>
+          <RailCard
+            title={t(
+              contract?.status === "draft"
+                ? "detail.draftContract"
+                : contract && contract.status !== "active"
+                  ? "detail.endedContract"
+                  : "detail.activeContract",
+            )}
+          >
             {contract ? (
               <div className="flex flex-col">
                 <FieldRow

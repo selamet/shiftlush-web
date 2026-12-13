@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import type { Elevator, MaintenanceVisit } from "@/api/queries";
 import type { Role } from "@/components/layout/nav-config";
-import { QrCode, WifiOff, TriangleAlert, Paperclip, MapPin, Siren } from "lucide-react";
+import { QrCode, TriangleAlert, Paperclip, MapPin, Siren } from "lucide-react";
 import { enumLabel } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { formatDate, formatNumber, formatDecimal } from "@/lib/format";
@@ -110,10 +110,6 @@ export function ElevatorDetailMobile({
             <span className="inline-flex items-center gap-1 rounded-sm border border-border-strong px-2 py-0.5 text-help text-muted-foreground">
               <QrCode className="size-3 shrink-0" aria-hidden="true" />
               {t("detail.openedViaQr")}
-            </span>
-            <span className="inline-flex items-center gap-1 rounded-sm bg-muted px-2 py-0.5 text-help text-muted-foreground">
-              <WifiOff className="size-3 shrink-0" aria-hidden="true" />
-              {t("detail.weakConnection")}
             </span>
           </div>
         )}
