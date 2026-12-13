@@ -17,6 +17,7 @@ import {
   elevatorKeys,
   elevatorQuery,
   visitKeys,
+  visitListQuery,
   visitTechniciansQuery,
   type Elevator,
   type MaintenanceVisitWrite,
@@ -47,6 +48,8 @@ import {
   firstUnanswered,
   formSections,
   nowTimeOfDay,
+  picksVisitDate,
+  sameDayVisitParams,
   sectionItemIds,
   submitBlocker,
   visitBlocker,
@@ -55,6 +58,7 @@ import {
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { Alert } from "@/components/ui/alert";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { DatePicker } from "@/components/ui/date-picker";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Segmented } from "@/components/ui/segmented";
@@ -233,7 +237,17 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
   // re-read at submit: a form opened at 23:55 and sent at 00:05 records the
   // visit on the day it happened, and a retry after midnight must send the
   // same body the first attempt did or the idempotency key no longer matches.
-  const [visitDate] = useState(() => todayIso());
+  const [visitDate, setVisitDate] = useState(() => todayIso());
+  const today = useMemo(() => todayIso(), []);
+  const choosesDate = picksVisitDate(role);
+  // Another visit to this lift on the same day is almost always the same visit
+  // typed twice — once from the phone, once from the paper. Said before saving,
+  // not refused: two visits in a day is rare but real (a callback after lunch).
+  const sameDay = useQuery({
+    ...visitListQuery(sameDayVisitParams(elevator.id, visitDate)),
+    enabled: Boolean(visitDate),
+  });
+  const sameDayVisit = sameDay.data?.results[0];
 
   const [status, setStatus] = useState<MaintenanceVisitStatus>("completed");
   const [checklist, setChecklist] = useState<Checklist>({});
@@ -533,8 +547,21 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
           which day or which contract this will be recorded against. */}
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle">
         <div className="flex flex-col gap-0.5 bg-card p-3">
-          <dt className="text-help text-muted-foreground">{t("visit.fields.visitDate")}</dt>
-          <dd className="tnum text-body">{toDisplay(visitDate)}</dd>
+          <dt className="text-help text-muted-foreground">
+            {choosesDate ? <label htmlFor="visit-date">{t("visit.fields.visitDate")}</label> : t("visit.fields.visitDate")}
+          </dt>
+          <dd className="tnum text-body">
+            {choosesDate ? (
+              <DatePicker
+                id="visit-date"
+                value={visitDate}
+                max={today}
+                onChange={(day) => setVisitDate(day || today)}
+              />
+            ) : (
+              toDisplay(visitDate)
+            )}
+          </dd>
         </div>
         <div className="flex flex-col gap-0.5 bg-card p-3">
           <dt className="text-help text-muted-foreground">{t("visit.fields.contract")}</dt>
@@ -549,6 +576,21 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
           </div>
         )}
       </dl>
+
+      {sameDayVisit && (
+        <Alert tone="warning" block title={t("visit.sameDayTitle")}>
+          <p>
+            {t("visit.sameDayBody", { date: toDisplay(visitDate) })}{" "}
+            <Link
+              to="/maintenance-visits/$id"
+              params={{ id: sameDayVisit.id }}
+              className="font-medium underline"
+            >
+              {t("visit.sameDayOpen")}
+            </Link>
+          </p>
+        </Alert>
+      )}
 
       {namesTechnician && (
         <Field

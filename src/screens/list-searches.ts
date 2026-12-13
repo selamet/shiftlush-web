@@ -218,6 +218,14 @@ export const visitFilters: ListFilter[] = [
     values: ["completed", "incomplete", "access_denied"],
   }),
   idMenuFilter({ param: "technician", labelKey: "visit.fields.technician" }),
+  idMenuFilter({ param: "customer", labelKey: "visit.fields.customer" }),
+  // Only "yes": the list without the filter is the other answer, and "visits
+  // where everything was fine" is not a question anyone brings to this screen.
+  {
+    param: "attention",
+    labelKey: "visit.fields.attention",
+    options: [{ value: "true", labelKey: "visit.attentionFilter" }],
+  },
   // The building's answer; "pending" finds signatures still on their way.
   enumFilter({
     param: "signature",

@@ -226,7 +226,8 @@
       "driveType": "Tahrik tipi",
       "serialNumber": "Asansör seri no",
       "riskNotes": "Risk analizi / ek bilgi",
-      "times": "Başlama – bitiş"
+      "times": "Başlama – bitiş",
+      "customer": "Müşteri"
     },
     "status": {
       "completed": "Tamamlandı",
@@ -301,7 +302,23 @@
       "none": "İmza yok",
       "imageAlt": "{{name}} imzası (bakım yapan yetkili)"
     },
-    "contractEnded": "Bu asansörün sözleşmesi sona ermiş — bakım kaydı girilemez. Sözleşmenin yenilenmesi gerekiyor."
+    "contractEnded": "Bu asansörün sözleşmesi sona ermiş — bakım kaydı girilemez. Sözleşmenin yenilenmesi gerekiyor.",
+    "sameDayTitle": "Bu asansöre bu tarihte zaten bakım kaydı girilmiş",
+    "sameDayBody": "{{date}} tarihli bir kayıt var. Aynı bakımı ikinci kez girmediğinizden emin olun.",
+    "sameDayOpen": "Mevcut kaydı aç",
+    "attentionFilter": "Dikkat gerektirenler",
+    "correction": {
+      "edit": "Düzelt",
+      "editTitle": "Bakım kaydını düzelt",
+      "editBody": "Tarih ve notlar düzeltilebilir. Kontrol listesi ve imzalar, binanın imzaladığı haliyle kalır.",
+      "saved": "Bakım kaydı güncellendi",
+      "delete": "Kaydı sil",
+      "deleteTitle": "Bu bakım kaydı silinsin mi?",
+      "deleteBody": "Yanlış asansöre ya da iki kez girilmiş kayıtlar için. Silinen kayıt listelerde ve raporlarda görünmez.",
+      "deletePlan": "Bu kaydın kapattığı bakım planı satırı yeniden açılır.",
+      "deleteDue": "Asansörün sonraki bakım tarihi kalan kayıtlara göre yeniden hesaplanır.",
+      "deleted": "Bakım kaydı silindi"
+    }
   },
   "outbox": {
     "title": "Gönderilmeyi bekleyenler",
@@ -841,6 +858,7 @@
     "IDEMPOTENCY_KEY_IN_FLIGHT": "Aynı işlem hâlâ sürüyor; birkaç saniye sonra tekrar deneyin",
     "CONTRACT_NOT_DRAFT": "Bu sözleşme taslak değil; yalnızca taslak sözleşmeler aktifleştirilebilir.",
     "ELEVATOR_ALREADY_CONTRACTED": "Bu asansör zaten aktif bir sözleşmede",
+    "VISIT_DATE_IN_FUTURE": "Bakım tarihi bugünden sonra olamaz.",
     "NO_ACTIVE_CONTRACT_FOR_ELEVATOR": "Seçilen sözleşme aktif değil ya da bu asansörü kapsamıyor",
     "CONTACT_NOT_OF_CUSTOMER": "Bu kişi bu müşteriye ait değil",
     "CONTACT_HAS_NO_EMAIL": "Bu kişinin e-posta adresi yok; davet göndermek için önce e-posta adresini ekleyin",

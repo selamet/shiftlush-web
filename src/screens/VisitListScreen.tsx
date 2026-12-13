@@ -2,7 +2,8 @@ import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { TriangleAlert } from "lucide-react";
-import { visitListQuery, visitTechniciansQuery, type MaintenanceVisit } from "@/api/queries";
+import { visitListQuery, customerListQuery,
+  visitTechniciansQuery, type MaintenanceVisit } from "@/api/queries";
 import { errorMessage, supportReference } from "@/api/errors";
 import { toDisplay } from "@/lib/date";
 import { useSession } from "@/lib/session";
@@ -41,19 +42,32 @@ export function VisitListScreen() {
   // The firm's technicians, for the technician menu — readable by every role
   // that may read visits, so the menu is offered to all of them.
   const technicians = useQuery({ ...visitTechniciansQuery(), enabled: canRead });
-  const barFilters = filters.map((filter) =>
-    filter.param === "technician"
-      ? {
-          ...filter,
-          options: (technicians.data ?? []).map((technician) => ({
-            value: technician.id,
-            labelKey: "visit.fields.technician",
-            // A name is data, not a translation key — see `ListFilterOption`.
-            label: technician.name,
-          })),
-        }
-      : filter,
-  );
+  // A technician's customer list is already narrowed to their own customers.
+  const customers = useQuery({ ...customerListQuery({ page_size: 100 }), enabled: canRead });
+  const barFilters = filters.map((filter) => {
+    if (filter.param === "technician") {
+      return {
+        ...filter,
+        options: (technicians.data ?? []).map((technician) => ({
+          value: technician.id,
+          labelKey: "visit.fields.technician",
+          // A name is data, not a translation key — see `ListFilterOption`.
+          label: technician.name,
+        })),
+      };
+    }
+    if (filter.param === "customer") {
+      return {
+        ...filter,
+        options: (customers.data?.results ?? []).map((customer) => ({
+          value: customer.id,
+          labelKey: "visit.fields.customer",
+          label: customer.legal_name,
+        })),
+      };
+    }
+    return filter;
+  });
 
   if (!canRead) return <VisitsRestricted />;
 
@@ -78,6 +92,15 @@ export function VisitListScreen() {
       cell: (row) => (
         <Link to="/elevators/$id" params={{ id: row.elevator }} className="hover:underline">
           <Stacked primary={row.elevator_name} />
+        </Link>
+      ),
+    },
+    {
+      key: "visit.fields.customer",
+      hideOnMobile: true,
+      cell: (row) => (
+        <Link to="/customers/$id" params={{ id: row.customer }} className="hover:underline">
+          {row.customer_name}
         </Link>
       ),
     },

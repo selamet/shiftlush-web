@@ -642,17 +642,12 @@ export interface paths {
         get?: never;
         put?: never;
         post?: never;
-        /**
-         * @description CRUD over a company-owned model.
-         *
-         *     PUT is not routed: partial update is the only update verb. A full replace
-         *     means the client has to send every field it does not want cleared, and the
-         *     moment the model grows a column, old clients start wiping it.
-         */
+        /** @description Take an elevator off the contract (DELETE), or change its unit price (PATCH). */
         delete: operations["contracts_elevators_destroy"];
         options?: never;
         head?: never;
-        patch?: never;
+        /** @description Take an elevator off the contract (DELETE), or change its unit price (PATCH). */
+        patch: operations["contracts_elevators_partial_update"];
         trace?: never;
     };
     "/api/v1/contracts/{id}/renew/": {
@@ -4058,7 +4053,6 @@ export interface components {
             /** Format: uuid */
             customer: string;
             contract_number?: string;
-            status?: components["schemas"]["ContractStatus"];
             scope: components["schemas"]["ContractScope"];
             /** Format: date */
             start_date: string;
@@ -5242,6 +5236,9 @@ export interface components {
             readonly elevator: string;
             readonly elevator_name: string;
             /** Format: uuid */
+            readonly customer: string;
+            readonly customer_name: string;
+            /** Format: uuid */
             readonly contract: string;
             /** Format: uuid */
             readonly technician: string;
@@ -6131,7 +6128,6 @@ export interface components {
             /** Format: uuid */
             customer?: string;
             contract_number?: string;
-            status?: components["schemas"]["ContractStatus"];
             scope?: components["schemas"]["ContractScope"];
             /** Format: date */
             start_date?: string;
@@ -6401,6 +6397,10 @@ export interface components {
             email?: string;
             address_note?: string;
             notes?: string;
+        };
+        PatchedUnitPriceRequest: {
+            /** Format: decimal */
+            unit_price?: string | null;
         };
         PatchedUserUpdateRequest: {
             first_name?: string;
@@ -6887,6 +6887,8 @@ export interface components {
             carry_elevators: boolean;
             /** @default true */
             copy_terms: boolean;
+            /** @default false */
+            activate: boolean;
         };
         ReorderRequest: {
             item_ids: string[];
@@ -7391,6 +7393,13 @@ export interface components {
          *     * `IDEMPOTENCY_KEY_IN_FLIGHT` - A request with this Idempotency-Key is still being processed; retry later
          *     * `ELEVATOR_ALREADY_CONTRACTED` - Elevator is already covered by an open contract
          *     * `CONTRACT_NOT_DRAFT` - Only a draft contract can be activated
+         *     * `CONTRACT_HAS_NO_ELEVATORS` - A contract that covers no elevator cannot be activated
+         *     * `CONTRACT_VAT_MISSING` - A contract with no VAT rate cannot be activated
+         *     * `CONTRACT_ALREADY_ENDED` - A contract whose end date has passed cannot be activated
+         *     * `CONTRACT_NOT_RENEWABLE` - Only an active or expired contract can be renewed
+         *     * `CONTRACT_CLOSED` - Elevators can only be changed on a draft or active contract
+         *     * `ELEVATOR_OF_ANOTHER_CUSTOMER` - The elevator belongs to another customer than the contract's
+         *     * `VISIT_DATE_IN_FUTURE` - A visit cannot be dated after today
          *     * `NO_ACTIVE_CONTRACT_FOR_ELEVATOR` - The named contract is not active or does not cover this elevator
          *     * `CONTACT_NOT_OF_CUSTOMER` - The contact does not belong to this customer
          *     * `CONTACT_HAS_NO_EMAIL` - The contact has no e-mail address to send a portal invitation to
@@ -7437,7 +7446,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -8252,6 +8261,8 @@ export interface operations {
         parameters: {
             query?: {
                 customer?: string;
+                end_date_after?: string;
+                end_date_before?: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -8455,6 +8466,35 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    contracts_elevators_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                elevator_id: string;
+                /** @description A UUID string identifying this contract. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedUnitPriceRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedUnitPriceRequest"];
+                "multipart/form-data": components["schemas"]["PatchedUnitPriceRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ContractRead"];
+                };
             };
         };
     };
@@ -11472,6 +11512,8 @@ export interface operations {
     maintenance_visits_list: {
         parameters: {
             query?: {
+                /** @description true: visits with at least one attention_needed answer; false: none. */
+                attention?: string;
                 customer?: string;
                 elevator?: string;
                 /** @description Which field to use when ordering the results. */
@@ -11662,6 +11704,8 @@ export interface operations {
     maintenance_visits_technicians_list: {
         parameters: {
             query?: {
+                /** @description true: visits with at least one attention_needed answer; false: none. */
+                attention?: string;
                 customer?: string;
                 elevator?: string;
                 /** @description Which field to use when ordering the results. */
