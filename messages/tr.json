@@ -1470,7 +1470,8 @@
       "invoice_drafts_ready": "{{month}} için {{count}} fatura taslağı hazır",
       "billing_vat_missing": "KDV oranı eksik: {{number}} numaralı sözleşmenin faturası hazırlanamadı",
       "monthly_reports_ready": "{{month}} raporları hazır",
-      "visit_attention": "Bakımda \"Hayır\" işaretlendi: {{elevator}} ({{building}})"
+      "visit_attention": "Bakımda \"Hayır\" işaretlendi: {{elevator}} ({{building}})",
+      "fault_escalated": "ACİL: {{elevator}} ({{building}}) — {{minutes}} dakikadır kimse gönderilmedi"
     },
     "body": {
       "contract_renewal_due": "{{contract}} sözleşmenin süresi {{date}} tarihinde doluyor.",
@@ -1501,7 +1502,8 @@
       "visit_attention_byTechnician": "{{building}} · {{elevator}} için {{date}} tarihli bakımda {{count}} madde \"Hayır\" olarak işaretlendi ({{technician}}).",
       "visit_attention_items": "Maddeler: {{items}}.",
       "visit_attention_itemsMore": "Maddeler: {{items}} ve diğerleri.",
-      "visit_attention_next": "Gerekiyorsa bakım kaydından arıza açabilirsiniz."
+      "visit_attention_next": "Gerekiyorsa bakım kaydından arıza açabilirsiniz.",
+      "fault_escalated": "{{building}} binasındaki {{elevator}} asansöründe mahsur kalan bildirimi ({{reference}}) {{minutes}} dakikadır açık ve henüz bir teknisyen atanmadı. Lütfen hemen birini gönderin."
     },
     "unknown": {
       "title": "Yeni bildirim",
@@ -1525,7 +1527,8 @@
       "invoice_drafts_ready": "Fatura taslakları hazır",
       "billing_vat_missing": "KDV oranı eksik, fatura hazırlanamadı",
       "monthly_reports_ready": "Aylık müşteri raporları hazır",
-      "visit_attention": "Bakımda \"Hayır\" işaretlendi"
+      "visit_attention": "Bakımda \"Hayır\" işaretlendi",
+      "fault_escalated": "Acil arıza hâlâ atanmadı"
     },
     "preferences": {
       "title": "Bildirimler",

@@ -34,6 +34,7 @@ const REQUIRED: Record<string, readonly string[]> = {
   monthly_reports_ready: ["period", "sent"],
   fault_reported: ["reference", "elevator_name", "building_name"],
   fault_emergency: ["reference", "elevator_name", "building_name"],
+  fault_escalated: ["reference", "elevator_name", "building_name", "minutes"],
   fault_assigned: ["reference", "elevator_name", "building_name"],
   fault_resolved: ["reference", "elevator_name", "building_name"],
   inspection_due: ["elevator_name", "building_name", "next_inspection_date"],
@@ -134,6 +135,7 @@ export function describeNotification(notification: AppNotification, t: TFunction
     }
     case "fault_reported":
     case "fault_emergency":
+    case "fault_escalated":
     case "fault_assigned":
     case "fault_resolved":
       return { ...describeFault(kind, data, t), known: true };
@@ -299,7 +301,7 @@ function describeInspection(
  * with a part missing still reads as a sentence.
  */
 function describeFault(
-  kind: "fault_reported" | "fault_emergency" | "fault_assigned" | "fault_resolved",
+  kind: "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved",
   data: AppNotification["data"],
   t: TFunction,
 ): Omit<NotificationText, "known"> {
@@ -311,7 +313,7 @@ function describeFault(
   const priority = text(data, "priority");
   const description = text(data, "description");
   const quoted = description ? ` ${t("notification.fragment.description", { description })}` : "";
-  const title = t(`notification.subject.${kind}`, base);
+  const title = t(`notification.subject.${kind}`, { ...base, minutes: text(data, "minutes") });
 
   if (kind === "fault_reported") {
     const body = t("notification.body.fault_reported", {
@@ -323,6 +325,9 @@ function describeFault(
   }
   if (kind === "fault_emergency") {
     return { title, body: `${t("notification.body.fault_emergency", base)}${quoted}` };
+  }
+  if (kind === "fault_escalated") {
+    return { title, body: t("notification.body.fault_escalated", { ...base, minutes: text(data, "minutes") }) };
   }
   if (kind === "fault_assigned") {
     const severity =
