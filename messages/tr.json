@@ -318,6 +318,10 @@
       "deletePlan": "Bu kaydın kapattığı bakım planı satırı yeniden açılır.",
       "deleteDue": "Asansörün sonraki bakım tarihi kalan kayıtlara göre yeniden hesaplanır.",
       "deleted": "Bakım kaydı silindi"
+    },
+    "faults": {
+      "open": "Arıza aç",
+      "openAnother": "Bir arıza daha aç"
     }
   },
   "outbox": {
@@ -331,7 +335,7 @@
     "emptyHint": "Bağlantı yokken kaydettiğiniz bakım kayıtları burada bekler.",
     "photoCount": "{{count}} fotoğraf",
     "lastAttempt": "Son deneme başarısız ({{count}}. deneme): {{message}}",
-    "attentionHint": "Sunucu bu kaydı kabul etmedi; tekrar göndermek aynı sonucu verir. Kaydı silip asansör sayfasından yeniden girin.",
+    "attentionHint": "Sunucu bu kaydı kabul etmedi; aynen göndermek aynı sonucu verir. Tarihi veya notları düzeltip yeniden gönderebilir ya da kaydı silip asansör sayfasından yeniden girebilirsiniz.",
     "discard": "Sil",
     "discardTitle": "“{{label}}” kaydı silinsin mi?",
     "discardBody": "Bu kayıt henüz sunucuya ulaşmadı; tek kopyası bu cihazda.",
@@ -352,7 +356,14 @@
     "photosSkipped": "Kayıt gönderildi ama {{count}} fotoğraf sunucu tarafından kabul edilmedi:",
     "photosSkippedHint": "Fotoğrafları kayıt sayfasından yeniden ekleyebilirsiniz.",
     "openVisit": "Kayda git",
-    "dismiss": "Kapat"
+    "dismiss": "Kapat",
+    "fix": {
+      "open": "Düzelt ve yeniden gönder",
+      "title": "Kaydı düzelt",
+      "fields": "Sunucunun belirttiği alanlar: {{fields}}.",
+      "body": "Tarih ve notlar burada düzeltilebilir. Kontrol listesi, imzalar ve fotoğraflar olduğu gibi gönderilir; bunlarda bir sorun varsa kaydı silip asansör sayfasından yeniden girin.",
+      "resend": "Yeniden gönder"
+    }
   },
   "contract": {
     "title": "Sözleşmeler",
@@ -932,7 +943,8 @@
     "CHECKLIST_ITEM_NOT_IN_PERIOD": "Yanıtlanan maddelerden biri seçilen bakım türünde yok. Sayfayı yenileyip tekrar deneyin",
     "CHECKLIST_PERIOD_MONTHS_TAKEN": "Bu aralıkta bir bakım türü zaten var",
     "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
-    "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın"
+    "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın",
+    "FAULT_VISIT_OTHER_ELEVATOR": "Seçilen bakım kaydı bu asansöre ait değil."
   },
   "nav": {
     "groups": {
@@ -1450,7 +1462,8 @@
       "inspection_red_label": "Kırmızı etiket: {{elevator}} ({{building}}) kullanılmamalı",
       "invoice_drafts_ready": "{{month}} için {{count}} fatura taslağı hazır",
       "billing_vat_missing": "KDV oranı eksik: {{number}} numaralı sözleşmenin faturası hazırlanamadı",
-      "monthly_reports_ready": "{{month}} raporları hazır"
+      "monthly_reports_ready": "{{month}} raporları hazır",
+      "visit_attention": "Bakımda \"Hayır\" işaretlendi: {{elevator}} ({{building}})"
     },
     "body": {
       "contract_renewal_due": "{{contract}} sözleşmenin süresi {{date}} tarihinde doluyor.",
@@ -1476,7 +1489,12 @@
       "invoice_drafts_ready": "{{month}} için {{count}} fatura taslağı hazır. Taslakları kontrol edip e-Fatura / e-Arşiv sisteminizden düzenledikten sonra fatura numarasını ShiftLush’a girebilirsiniz.",
       "invoice_drafts_ready_unpriced": "{{month}} için {{count}} fatura taslağı hazır, {{unpriced}} tanesinde fiyat eksik. Taslakları kontrol edip e-Fatura / e-Arşiv sisteminizden düzenledikten sonra fatura numarasını ShiftLush’a girebilirsiniz.",
       "billing_vat_missing": "{{contract}} sözleşmenin {{start}} – {{end}} dönemi için fatura taslağı hazırlanmadı, çünkü sözleşmede KDV oranı tanımlı değil. KDV oranını sözleşmeye girdiğinizde taslak bir sonraki çalışmada hazırlanır.",
-      "monthly_reports_ready": "{{month}} raporları hazır: {{parts}}."
+      "monthly_reports_ready": "{{month}} raporları hazır: {{parts}}.",
+      "visit_attention": "{{building}} · {{elevator}} için {{date}} tarihli bakımda {{count}} madde \"Hayır\" olarak işaretlendi.",
+      "visit_attention_byTechnician": "{{building}} · {{elevator}} için {{date}} tarihli bakımda {{count}} madde \"Hayır\" olarak işaretlendi ({{technician}}).",
+      "visit_attention_items": "Maddeler: {{items}}.",
+      "visit_attention_itemsMore": "Maddeler: {{items}} ve diğerleri.",
+      "visit_attention_next": "Gerekiyorsa bakım kaydından arıza açabilirsiniz."
     },
     "unknown": {
       "title": "Yeni bildirim",
@@ -1499,7 +1517,8 @@
       "inspection_red_label": "Kırmızı etiket",
       "invoice_drafts_ready": "Fatura taslakları hazır",
       "billing_vat_missing": "KDV oranı eksik, fatura hazırlanamadı",
-      "monthly_reports_ready": "Aylık müşteri raporları hazır"
+      "monthly_reports_ready": "Aylık müşteri raporları hazır",
+      "visit_attention": "Bakımda \"Hayır\" işaretlendi"
     },
     "preferences": {
       "title": "Bildirimler",
@@ -1701,7 +1720,8 @@
       "billable": "Faturalama",
       "description": "Arıza açıklaması",
       "resolutionNotes": "Yapılan iş",
-      "partsUsed": "Kullanılan parçalar"
+      "partsUsed": "Kullanılan parçalar",
+      "sourceVisit": "Bakım kaydı"
     },
     "priority": {
       "emergency": "Acil",
@@ -1720,7 +1740,13 @@
       "staff": "Personel",
       "public_qr": "QR etiketi"
     },
-    "missing": "Bu arıza bulunamadı ya da size atanmamış."
+    "missing": "Bu arıza bulunamadı ya da size atanmamış.",
+    "fromVisit": {
+      "description": "{{date}} tarihli bakımda \"Hayır\" işaretlenen maddeler:",
+      "note": "Bu arıza bir bakım kaydından açılıyor; kayıtla bağlantılı olacak.",
+      "link": "{{date}} tarihli bakım kaydı",
+      "open": "Açıldığı bakım kaydı"
+    }
   },
   "publicFault": {
     "title": "Asansör arızası bildir",

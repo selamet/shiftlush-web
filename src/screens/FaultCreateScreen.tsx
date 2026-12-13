@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams } from "@tanstack/react-router";
+import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { ChevronRight, Siren } from "lucide-react";
 import {
@@ -8,6 +8,8 @@ import {
   elevatorKeys,
   elevatorQuery,
   faultKeys,
+  visitKeys,
+  visitQuery,
   visitTechniciansQuery,
   type Fault,
   type FaultCreate,
@@ -18,6 +20,8 @@ import { enumLabel } from "@/lib/i18n";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { useSession } from "@/lib/session";
 import { FAULT_PRIORITIES, canUseFaults, isOffice, staffPriority } from "@/lib/faults";
+import { toDisplay } from "@/lib/date";
+import { flaggedLines } from "@/lib/visit";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { Alert } from "@/components/ui/alert";
@@ -40,6 +44,10 @@ const DRAWN = new Set(["description", "priority", "technician", "stopped_elevato
  *
  * The office may send a technician in the same step; a technician reporting
  * a fault they found does not choose who goes, the office does.
+ *
+ * Opened from a maintenance visit (`?visit=`), the description starts with the
+ * answers marked for attention on it, and the fault is sent with that visit as its
+ * source, so each can be found from the other.
  */
 export function FaultCreateScreen() {
   const { t } = useTranslation();
@@ -47,11 +55,15 @@ export function FaultCreateScreen() {
   const { id } = useParams({ strict: false }) as { id?: string };
   const { role } = useSession();
   const elevatorId = id ?? "";
+  const { visit: visitId = "" } = useSearch({ strict: false }) as { visit?: string };
   const allowed = canUseFaults(role);
   const office = isOffice(role);
 
   const elevator = useQuery({ ...elevatorQuery(elevatorId), enabled: allowed && Boolean(elevatorId) });
   const technicians = useQuery({ ...visitTechniciansQuery(), enabled: allowed && office });
+  // A visit that cannot be read (deleted, mistyped link) only loses the
+  // prefill; the fault can still be reported on the lift.
+  const source = useQuery({ ...visitQuery(visitId), enabled: allowed && Boolean(visitId) });
 
   const [priority, setPriority] = useState<FaultPriority>("normal");
   const [trapped, setTrapped] = useState(false);
@@ -59,12 +71,13 @@ export function FaultCreateScreen() {
   const { submit, state } = useSubmit<FaultCreate, Fault>({
     mutationFn: createFault,
     // The elevator too: a fault that stops a lift changes its status.
-    invalidate: [faultKeys.all, elevatorKeys.detail(elevatorId)],
+    // The visit too: it lists the faults opened from it.
+    invalidate: [faultKeys.all, elevatorKeys.detail(elevatorId), visitKeys.all],
     onSuccess: (fault) => void navigate({ to: "/faults/$id", params: { id: fault.id } }),
   });
 
   if (!allowed) return <PlanRestricted titleKey="fault.restricted" />;
-  if (elevator.isPending) return <DetailSkeleton />;
+  if (elevator.isPending || (Boolean(visitId) && source.isPending)) return <DetailSkeleton />;
   if (elevator.isError || !elevator.data) {
     return (
       <DetailError error={elevator.error} onRetry={() => void elevator.refetch()} back={{ to: "/elevators", labelKey: "elevator.title" }} />
@@ -72,6 +85,13 @@ export function FaultCreateScreen() {
   }
 
   const lift = elevator.data;
+  const fromVisit = source.data && source.data.elevator === lift.id ? source.data : null;
+  const prefill = fromVisit
+    ? [
+        t("fault.fromVisit.description", { date: toDisplay(fromVisit.visit_date) }),
+        ...flaggedLines(fromVisit.items).map((line) => `- ${line}`),
+      ].join("\n")
+    : "";
   const effective = staffPriority(priority, trapped);
   const orphaned = Object.entries(state.fields)
     .filter(([field]) => !DRAWN.has(field))
@@ -106,6 +126,7 @@ export function FaultCreateScreen() {
             someone_trapped: trapped,
             stopped_elevator: values.stopped_elevator === "on",
           };
+          if (fromVisit) body.source_visit = fromVisit.id;
           if (office && values.technician) body.technician = values.technician;
           submit(body);
         }}
@@ -114,13 +135,28 @@ export function FaultCreateScreen() {
             left here is the rare field error with no field on screen. */}
         {orphaned.length > 0 && <Alert tone="error" block title={orphaned[0]} />}
 
+        {fromVisit && (
+          <p className="text-help text-muted-foreground">
+            {t("fault.fromVisit.note")}{" "}
+            <Link to="/maintenance-visits/$id" params={{ id: fromVisit.id }} className="text-primary hover:underline">
+              {t("fault.fromVisit.link", { date: toDisplay(fromVisit.visit_date) })}
+            </Link>
+          </p>
+        )}
+
         <Field
           label={t("fault.fields.description")}
           htmlFor="fault-description"
           required
           error={state.fields.description}
         >
-          <Textarea name="description" rows={4} required invalid={Boolean(state.fields.description)} />
+          <Textarea
+            name="description"
+            rows={fromVisit ? 6 : 4}
+            required
+            defaultValue={prefill}
+            invalid={Boolean(state.fields.description)}
+          />
         </Field>
 
         {/* The two questions that decide the response, asked before the
