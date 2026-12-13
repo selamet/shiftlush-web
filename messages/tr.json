@@ -393,7 +393,8 @@
       "unitPrice": "Birim fiyat",
       "addedAt": "Eklenme tarihi",
       "removedAt": "Çıkarılma tarihi",
-      "notes": "Notlar"
+      "notes": "Notlar",
+      "renewalIncrease": "Yenilemede fiyat artışı (%)"
     },
     "status": {
       "draft": "Taslak",
@@ -440,7 +441,8 @@
         "60d": "60 gün içinde",
         "90d": "90 gün içinde"
       }
-    }
+    },
+    "renewalIncreaseHint": "Otomatik yenilemede ücret ve tüm asansör fiyatları bu oranda artar. Boş bırakılırsa fiyatlar aynen kalır."
   },
   "customer": {
     "title": "Müşteriler",
@@ -1241,7 +1243,9 @@
     "changeUnitPriceTitle": "Birim fiyatı değiştir",
     "changeUnitPriceBody": "{{elevator}} için bundan sonraki fiyat. Önceden oluşturulmuş fatura taslakları eski fiyatla kalır.",
     "unitPriceSaved": "Birim fiyat güncellendi",
-    "unitPriceInvalid": "Geçerli bir tutar girin, örneğin 1.250,00"
+    "unitPriceInvalid": "Geçerli bir tutar girin, örneğin 1.250,00",
+    "renewIncrease": "Fiyat artışı (%)",
+    "renewIncreaseHint": "Aylık ücret ve her asansörün fiyatı bu oranda artar, kuruşa yuvarlanır. Boş bırakılırsa aynen kopyalanır."
   },
   "qrLabels": {
     "title": "QR etiket yazdır",

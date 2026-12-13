@@ -122,6 +122,8 @@ export function ContractFormScreen() {
           values.auto_renew = Boolean(
             (event.currentTarget.elements.namedItem("auto_renew") as HTMLInputElement)?.checked,
           );
+          // Sent even when empty: clearing it is how an edit stops the rise.
+          values.renewal_increase_percent = values.renewal_increase_percent ?? null;
           submit(values as unknown as ContractWrite);
         }}
       >
@@ -297,6 +299,21 @@ export function ContractFormScreen() {
             <span className="text-help text-muted-foreground">{t("contract.autoRenewHint")}</span>
           </span>
         </label>
+
+        <Field
+          label={t("contract.fields.renewalIncrease")}
+          htmlFor="kf-renewal-increase"
+          hint={t("contract.renewalIncreaseHint")}
+          error={state.fields.renewal_increase_percent}
+        >
+          <Input
+            name="renewal_increase_percent"
+            inputMode="decimal"
+            className="max-w-32"
+            invalid={Boolean(state.fields.renewal_increase_percent)}
+            defaultValue={record?.renewal_increase_percent ?? ""}
+          />
+        </Field>
 
         <Field label={t("customer.fields.notes")} htmlFor="kf-notes" error={state.fields.notes}>
           <Textarea name="notes" rows={3} defaultValue={record?.notes} />
