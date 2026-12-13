@@ -12,6 +12,7 @@ import {
   Plus,
   Download,
   Unlink,
+  TriangleAlert,
 } from "lucide-react";
 import { Link, useNavigate, useParams } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -24,6 +25,7 @@ import {
   elevatorKeys,
   elevatorListQuery,
   renewContract,
+  type RenewBody,
   terminateContract,
   type Contract as ContractRecord,
   type ContractLine,
@@ -32,7 +34,9 @@ import { errorMessage } from "@/api/errors";
 import { useSubmit } from "@/lib/form";
 import {
   buildingNames,
-  canActivate,
+  contractActions,
+  endCountdown,
+  renewalDatesValid,
   canWriteContracts,
   closedLines,
   daysUntil,
@@ -204,6 +208,15 @@ export function ContractDetailScreen() {
   const [dialog, setDialog] = useState<"terminate" | "renew" | null>(null);
   const [typed, setTyped] = useState("");
   const [reason, setReason] = useState("");
+  const [terminationDate, setTerminationDate] = useState(() => todayIso());
+  // Null until the dialog is opened: the proposal is worked out from the
+  // contract, which has not arrived when this component first renders.
+  const [renewal, setRenewal] = useState<{
+    start: string;
+    end: string;
+    carryElevators: boolean;
+    copyTerms: boolean;
+  } | null>(null);
 
   /* Closed lines are collapsed by default and their count is stated whether or
      not they are showing, so the record never looks shorter than it is. */
@@ -285,9 +298,8 @@ export function ContractDetailScreen() {
     },
   });
 
-  const terminate = useSubmit<{ reason: string }, ContractRecord>({
-    mutationFn: ({ reason }) =>
-      terminateContract(id as string, new Date().toISOString().slice(0, 10), reason),
+  const terminate = useSubmit<{ reason: string; date: string }, ContractRecord>({
+    mutationFn: ({ reason, date }) => terminateContract(id as string, date, reason),
     invalidate: [contractKeys.all],
     onSuccess: () => setDialog(null),
   });
@@ -304,7 +316,7 @@ export function ContractDetailScreen() {
     },
   });
 
-  const renew = useSubmit<{ start_date: string; end_date: string }, ContractRecord>({
+  const renew = useSubmit<RenewBody, ContractRecord>({
     mutationFn: (body) => renewContract(id as string, body),
     invalidate: [contractKeys.all],
     onSuccess: (successor) => {
@@ -359,6 +371,23 @@ export function ContractDetailScreen() {
   const daysToEnd = daysUntil(contract.end_date);
   const reminder = reminderDate(contract);
   const proposal = proposedRenewal(contract);
+  const actions = contractActions(contract.status, role);
+  const countdown = endCountdown(contract.status, daysToEnd);
+
+  function openRenew() {
+    setRenewal({
+      start: proposal?.start ?? "",
+      end: proposal?.end ?? "",
+      carryElevators: true,
+      copyTerms: true,
+    });
+    setDialog("renew");
+  }
+
+  function openTerminate() {
+    setTerminationDate(todayIso());
+    setDialog("terminate");
+  }
 
   // The server omits the money for roles that may not see it, so its absence
   // is the permission. The role checks below decide layout, not access.
@@ -449,6 +478,17 @@ export function ContractDetailScreen() {
             <Row label={t("contract.fields.previousContract")} value={contract.previous_contract_number} />
           </>
         )}
+        {/* Why and when it ended early: what this record is opened for a year
+            later. Shown to accounting too — it is when the billing stopped. */}
+        {contract.status === "terminated" && (
+          <>
+            <Row
+              label={t("contract.fields.terminatedAt")}
+              value={formatDate(contract.terminated_at ?? "")}
+            />
+            <Row label={t("contract.fields.terminationReason")} value={contract.termination_reason} />
+          </>
+        )}
       </div>
     </Card>
   );
@@ -536,7 +576,7 @@ export function ContractDetailScreen() {
         </>
       }
       action={
-        canWrite && (
+        actions.elevators && (
           <Button
             size="xs"
             variant="secondary"
@@ -551,7 +591,7 @@ export function ContractDetailScreen() {
         )
       }
     >
-      {adding && canWrite && (
+      {adding && actions.elevators && (
         <div className="mb-3 flex flex-col gap-3 rounded-md border border-border-subtle bg-muted p-3">
           <div className="flex items-center justify-between gap-3">
             <span className="text-label">{t("contractDetail.addPanelTitle")}</span>
@@ -673,7 +713,7 @@ export function ContractDetailScreen() {
                   {t("contract.fields.unitPrice")}
                 </th>
               )}
-              {canWrite && (
+              {actions.elevators && (
                 <th
                   scope="col"
                   className="h-8 px-2 text-right text-colhead uppercase text-muted-foreground whitespace-nowrap"
@@ -736,7 +776,7 @@ export function ContractDetailScreen() {
                     {formatMoney(elevator.unit_price)}
                   </td>
                 )}
-                {canWrite && (
+                {actions.elevators && (
                   <td className="px-2 text-right whitespace-nowrap">
                     {/* Offered per row, because "remove an elevator" is a
                         question about one elevator and a header button cannot
@@ -922,7 +962,7 @@ export function ContractDetailScreen() {
 
         {canWrite && (
           <div className="flex items-center gap-2">
-            {canActivate(contract.status, role) && (
+            {actions.activate && (
               <Button
                 size="sm"
                 disabled={activate.state.pending}
@@ -932,21 +972,24 @@ export function ContractDetailScreen() {
                 {activate.state.pending ? t("common.saving") : t("contractDetail.activate")}
               </Button>
             )}
-            <Button variant="secondary" size="sm" onClick={() => setDialog("renew")}>
-              <RefreshCw />
-              {t("contract.actions.renew")}
-            </Button>
-            {/* The form screen and its route already exist; this was the only
-                thing missing. A link rather than a button so the address is
-                real: middle-click, bookmark and back all work. */}
-            <Link
-              to="/contracts/$id/edit"
-              params={{ id: contract.id }}
-              className={buttonVariants({ variant: "secondary", size: "sm" })}
-            >
-              <Pencil />
-              {t("common.edit")}
-            </Link>
+            {actions.renew && (
+              <Button variant="secondary" size="sm" onClick={openRenew}>
+                <RefreshCw />
+                {t("contract.actions.renew")}
+              </Button>
+            )}
+            {/* A link rather than a button so the address is real:
+                middle-click, bookmark and back all work. */}
+            {actions.edit && (
+              <Link
+                to="/contracts/$id/edit"
+                params={{ id: contract.id }}
+                className={buttonVariants({ variant: "secondary", size: "sm" })}
+              >
+                <Pencil />
+                {t("common.edit")}
+              </Link>
+            )}
           </div>
         )}
       </div>
@@ -997,9 +1040,21 @@ export function ContractDetailScreen() {
                   })}
                 </span>
               )}
-              <span className="text-help text-muted-foreground">
-                {t("contractDetail.daysToEnd", { count: daysToEnd ?? 0 })}
-              </span>
+              {countdown && (
+                <span
+                  className={cn(
+                    "text-help",
+                    countdown.key === "daysToEnd" ? "text-muted-foreground" : "font-medium text-warning",
+                  )}
+                >
+                  {t(`contractDetail.${countdown.key}`, { count: countdown.count })}
+                </span>
+              )}
+              {contract.status === "terminated" && contract.terminated_at && (
+                <span className="text-help text-muted-foreground">
+                  {t("contractDetail.terminatedOn", { date: formatDate(contract.terminated_at) })}
+                </span>
+              )}
               {contract.auto_renew && (
                 <span className="text-help text-muted-foreground">
                   {t("contractDetail.autoRenewOn")} ·{" "}
@@ -1008,9 +1063,11 @@ export function ContractDetailScreen() {
               )}
             </div>
             {canWrite ? (
-              <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={() => setDialog("renew")}>
-                {t("contractDetail.renewNow")}
-              </Button>
+              actions.renew && (
+                <Button size="sm" variant="secondary" className="mt-3 w-full" onClick={openRenew}>
+                  {t("contractDetail.renewNow")}
+                </Button>
+              )
             ) : (
               <p className="mt-3 flex items-start gap-2 text-help text-subtle">
                 <Lock className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
@@ -1019,7 +1076,7 @@ export function ContractDetailScreen() {
             )}
           </section>
 
-          {canWrite && (
+          {actions.terminate && (
             <section className="rounded-lg border-l-[3px] border-destructive bg-destructive-bg p-4">
               <p className="text-label text-destructive">
                 {t("contractDetail.terminateIrreversible")}
@@ -1031,7 +1088,7 @@ export function ContractDetailScreen() {
                 variant="destructive"
                 size="sm"
                 className="mt-3 w-full"
-                onClick={() => setDialog("terminate")}
+                onClick={openTerminate}
               >
                 <Ban />
                 {t("contract.actions.terminate")}
@@ -1120,9 +1177,10 @@ export function ContractDetailScreen() {
 
           <div className="grid gap-4 sm:grid-cols-2">
             <Field label={t("contractDetail.terminationDate")} htmlFor="tr-date">
-              {/* Today, read from the reader's own clock. The date it used to
-                  open on was the day this dialogue was written. */}
-              <DatePicker defaultValue={todayIso()} />
+              {/* Opens on today, read from the reader's own clock, and is what
+                  the request carries: a contract ended by a letter dated last
+                  week ends last week. */}
+              <DatePicker value={terminationDate} onChange={setTerminationDate} />
             </Field>
             <Field
               label={t("contractDetail.terminationReason")}
@@ -1163,9 +1221,10 @@ export function ContractDetailScreen() {
               disabled={
                 typed.trim() !== contract.contract_number ||
                 !reason.trim() ||
+                !terminationDate ||
                 terminate.state.pending
               }
-              onClick={() => terminate.submit({ reason: reason.trim() })}
+              onClick={() => terminate.submit({ reason: reason.trim(), date: terminationDate })}
             >
               {terminate.state.pending ? t("common.saving") : t("contract.actions.terminate")}
             </Button>
@@ -1175,7 +1234,7 @@ export function ContractDetailScreen() {
 
       {/* Renewal uses none of that: no red, no counted consequences, no
           type-to-confirm. Its result is a draft, so it is reversible. */}
-      {dialog === "renew" && (
+      {dialog === "renew" && renewal && (
         <Modal
           open
           onClose={() => setDialog(null)}
@@ -1189,36 +1248,67 @@ export function ContractDetailScreen() {
             </p>
           </div>
 
-          <div className="flex flex-col">
-            <Row
-              label={t("contractDetail.renewNewNumber")}
-              value={
-                <span className="inline-flex items-center gap-2">
-                  <span className="font-mono tnum">{t("contractDetail.numberOnRenewal")}</span>
-                  <ContractStatusChip value="draft" />
-                </span>
+          <Row
+            label={t("contractDetail.renewNewNumber")}
+            value={
+              <span className="inline-flex items-center gap-2">
+                <span className="font-mono tnum">{t("contractDetail.numberOnRenewal")}</span>
+                <ContractStatusChip value="draft" />
+              </span>
+            }
+          />
+
+          {/* Proposed, not decided: the day after the old term for as long as
+              the old term ran. A firm that renews for two years, or from the
+              first of the month, says so here. */}
+          <div className="grid gap-4 sm:grid-cols-2">
+            <Field label={t("contractDetail.renewNewStart")} htmlFor="renew-start" bindChild={false}>
+              <DatePicker
+                value={renewal.start}
+                onChange={(start) => setRenewal({ ...renewal, start })}
+              />
+            </Field>
+            <Field
+              label={t("contractDetail.renewNewEnd")}
+              htmlFor="renew-end"
+              bindChild={false}
+              error={
+                renewal.start && renewal.end && !renewalDatesValid(renewal.start, renewal.end)
+                  ? t("contractDetail.renewDatesInvalid")
+                  : undefined
               }
-            />
-            <Row
-              label={t("contractDetail.renewNewStart")}
-              value={formatDate(proposal?.start ?? "")}
-            />
-            <Row label={t("contractDetail.renewNewEnd")} value={formatDate(proposal?.end ?? "")} />
+            >
+              <DatePicker value={renewal.end} onChange={(end) => setRenewal({ ...renewal, end })} />
+            </Field>
           </div>
 
           <div className="flex flex-col gap-2">
             <label className="flex min-h-10 items-center gap-2 text-body">
-              <input type="checkbox" defaultChecked className="checkbox" />
+              <input
+                type="checkbox"
+                className="checkbox"
+                checked={renewal.carryElevators}
+                onChange={(event) => setRenewal({ ...renewal, carryElevators: event.target.checked })}
+              />
               {t("contractDetail.renewCarryElevators", { count: lines.length })}
             </label>
             <label className="flex min-h-10 items-center gap-2 text-body">
-              <input type="checkbox" defaultChecked className="checkbox" />
+              <input
+                type="checkbox"
+                className="checkbox"
+                checked={renewal.copyTerms}
+                onChange={(event) => setRenewal({ ...renewal, copyTerms: event.target.checked })}
+              />
               {t("contractDetail.renewCopyTerms")}
             </label>
           </div>
 
-          <p className="text-help text-muted-foreground">{t("contractDetail.renewReversible")}</p>
-
+          {/* Said plainly, because it is the part that surprises: the old
+              contract closes now, and its lifts wait for the new one. */}
+          <p className="flex items-start gap-1.5 text-help text-warning">
+            <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+            {t("contractDetail.renewReversible")}
+          </p>
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setDialog(null)}>
@@ -1226,9 +1316,14 @@ export function ContractDetailScreen() {
             </Button>
             <Button
               size="sm"
-              disabled={!proposal || renew.state.pending}
+              disabled={!renewalDatesValid(renewal.start, renewal.end) || renew.state.pending}
               onClick={() =>
-                proposal && renew.submit({ start_date: proposal.start, end_date: proposal.end })
+                renew.submit({
+                  start_date: renewal.start,
+                  end_date: renewal.end,
+                  carry_elevators: renewal.carryElevators,
+                  copy_terms: renewal.copyTerms,
+                })
               }
             >
               {renew.state.pending ? t("common.saving") : t("contractDetail.renewCreateDraft")}

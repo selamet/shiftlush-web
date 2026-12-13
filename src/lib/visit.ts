@@ -173,15 +173,19 @@ export function submitBlocker(
  * Why a lift cannot have a visit recorded against it right now, or null.
  *
  * "none": no contract covers it. "draft": the covering contract has not been
- * activated, and the server refuses visits against a draft. Said before the
- * form opens rather than after sixteen rows.
+ * activated. "ended": it is expired, terminated or renewed. The server refuses
+ * a visit against anything but an active contract; said before the form opens
+ * rather than after every row is answered.
  */
 export function visitBlocker(elevator: {
   current_contract?: { status?: string | null } | null;
-}): "none" | "draft" | null {
+}): "none" | "draft" | "ended" | null {
   const contract = elevator.current_contract;
   if (!contract) return "none";
-  return contract.status === "draft" ? "draft" : null;
+  if (contract.status === "draft") return "draft";
+  // A response that does not say is not a refusal: the server still decides.
+  if (!contract.status || contract.status === "active") return null;
+  return "ended";
 }
 
 /** Who may record a visit at all — the server's matrix, mirrored to hide what it would refuse. */

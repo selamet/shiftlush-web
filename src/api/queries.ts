@@ -559,7 +559,15 @@ export function activateContract(id: string) {
   return api.post<Contract>(`/contracts/${id}/activate/`, {});
 }
 
-export function renewContract(id: string, body: { start_date: string; end_date: string }) {
+export type RenewBody = Schemas["RenewRequest"];
+
+/**
+ * Opens the next term as a draft and closes this one.
+ *
+ * Both choices are sent, not left to the server's defaults: they are boxes on
+ * the screen, and a box that is unticked has to mean something.
+ */
+export function renewContract(id: string, body: RenewBody) {
   return api.post<Contract>(`/contracts/${id}/renew/`, body);
 }
 

@@ -331,6 +331,16 @@ describe("visitBlocker", () => {
   it("names a lift with no contract", () => {
     expect(visitBlocker({ current_contract: null })).toBe("none");
   });
+
+  it("does not block on a contract whose status it was not told", () => {
+    expect(visitBlocker({ current_contract: {} })).toBeNull();
+  });
+
+  it("names a contract that is over, however it ended", () => {
+    for (const status of ["expired", "terminated", "renewed"]) {
+      expect(visitBlocker({ current_contract: { status } })).toBe("ended");
+    }
+  });
 });
 
 describe("answering the rest of a section yes", () => {

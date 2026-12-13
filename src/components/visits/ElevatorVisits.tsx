@@ -51,7 +51,13 @@ export function RecordVisitAction({
   const { role } = useSession();
   const blocker = visitBlocker(elevator);
 
-  if (blocker === "draft" && elevator.current_contract) {
+  if ((blocker === "draft" || blocker === "ended") && elevator.current_contract) {
+    const message =
+      blocker === "ended"
+        ? "visit.contractEnded"
+        : canWriteContracts(role)
+          ? "visit.contractDraft"
+          : "visit.contractDraftAskOffice";
     return (
       <div className={cn("flex flex-col gap-2", className)}>
         <p
@@ -61,9 +67,9 @@ export function RecordVisitAction({
           )}
         >
           <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-          {t(canWriteContracts(role) ? "visit.contractDraft" : "visit.contractDraftAskOffice")}
+          {t(message)}
         </p>
-        {/* Only for roles that can act on it; a technician cannot activate. */}
+        {/* Only for roles that can act on it; a technician cannot activate or renew. */}
         {canWriteContracts(role) && (
           <Link
             to="/contracts/$id"

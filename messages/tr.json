@@ -300,7 +300,8 @@
       "pending": "İmza yükleniyor",
       "none": "İmza yok",
       "imageAlt": "{{name}} imzası (bakım yapan yetkili)"
-    }
+    },
+    "contractEnded": "Bu asansörün sözleşmesi sona ermiş — bakım kaydı girilemez. Sözleşmenin yenilenmesi gerekiyor."
   },
   "outbox": {
     "title": "Gönderilmeyi bekleyenler",
@@ -1046,10 +1047,9 @@
     "viewAllHistory": "Tüm geçmişi gör",
     "hiddenForRole": "Bu alan rolünüzde görünmüyor",
     "openedViaQr": "QR ile açıldı",
-    "weakConnection": "Zayıf bağlantı",
     "yourRole": "Rolünüz",
     "scanAnother": "Başka asansör okut",
-    "readOnlyNotice": "Faz 1'de kayıtlar salt okunurdur.",
+    "readOnlyNotice": "Bu ekranda kayıtlar salt okunurdur.",
     "labelSuffix": "etiket",
     "notMeasured": "Ölçülmedi",
     "capacity": "Kapasite",
@@ -1058,7 +1058,8 @@
     "moreAttachments": "+{{count}}",
     "recordOnlyNotice": "Asansör künyesi buradan düzenlenemez; bakım kaydı girebilirsiniz.",
     "missing": "Bu kayıt bulunamadı ya da görme yetkiniz yok.",
-    "loadFailed": "Kayıt yüklenemedi"
+    "loadFailed": "Kayıt yüklenemedi",
+    "endedContract": "Sözleşme (sona ermiş)"
   },
   "addressPicker": {
     "title": "Adres",
@@ -1145,18 +1146,18 @@
     "terminateEffectHistory": "Geçmiş kayıtlar silinmez, kapatılır ve denetim kaydına yazılır",
     "terminationDate": "Fesih tarihi",
     "terminationReason": "Fesih gerekçesi",
-    "terminationReasonPlaceholder": "Seçiniz",
+    "terminationReasonPlaceholder": "Örneğin: müşteri başka firmayla anlaştı",
     "terminationReasonRequired": "Gerekçe zorunlu — denetim kaydına yazılır",
     "typeNumberToConfirm": "Onaylamak için sözleşme numarasını yazın",
     "renewTitle": "Sözleşmeyi yenile",
-    "renewBody": "{{number}} “Yenilenmiş” durumuna geçer, geçmiş korunur.",
+    "renewBody": "{{number}} hemen “Yenilenmiş” durumuna geçer ve kapanır; geçmişi korunur.",
     "renewNewNumber": "Yeni sözleşme",
     "renewNewStart": "Yeni başlangıç",
     "renewNewEnd": "Yeni bitiş",
     "renewCarryElevators": "{{count}} asansörü yeni sözleşmeye taşı",
     "renewCopyTerms": "Mali koşulları aynen kopyala",
     "renewCreateDraft": "Taslağı oluştur",
-    "renewReversible": "Sonuç bir taslak olduğu için geri dönülebilir.",
+    "renewReversible": "Yeni sözleşme taslak olarak açılır. Aktifleştirilene kadar bu asansörlere bakım kaydı girilemez.",
     "moreElevators": "{{count}} asansör daha",
     "seeAll": "tümünü gör",
     "numberOnRenewal": "Yenilemede atanır",
@@ -1179,7 +1180,11 @@
     "unitPriceHint": "Boş bırakılırsa sözleşmenin kendi fiyatlandırması uygulanır",
     "exportNote": "Dışa aktarılan dosyada kapatılmış satırlar da yer alır.",
     "exportFileSuffix": "kalemler",
-    "lineStatus": "Satır durumu"
+    "lineStatus": "Satır durumu",
+    "endsToday": "Bugün bitiyor",
+    "endedDaysAgo": "{{count}} gün önce bitti",
+    "renewDatesInvalid": "Bitiş tarihi başlangıçtan sonra olmalı.",
+    "terminatedOn": "{{date}} tarihinde feshedildi"
   },
   "qrLabels": {
     "title": "QR etiket yazdır",
