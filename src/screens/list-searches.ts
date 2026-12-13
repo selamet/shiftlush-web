@@ -261,6 +261,13 @@ export const visitFilters: ListFilter[] = [
     labelKey: "visit.fields.attention",
     options: [{ value: "true", labelKey: "visit.attentionFilter" }],
   },
+  // Only "no": the office's question is which attention answers nobody has
+  // turned into a fault yet.
+  {
+    param: "has_fault",
+    labelKey: "visit.fields.hasFault",
+    options: [{ value: "false", labelKey: "visit.noFaultOpened" }],
+  },
   // The building's answer; "pending" finds signatures still on their way.
   enumFilter({
     param: "signature",

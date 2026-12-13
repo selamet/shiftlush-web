@@ -108,6 +108,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attention/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description What needs the office today, as counts, for the office's home screen.
+         *
+         *     Each count is what the matching list returns for the filters its card links
+         *     with. A section the role may not read is null. The office's alone: a
+         *     technician's day is `/today`, and their reads are narrowed to their
+         *     customers, which these firm-wide counts are not.
+         */
+        get: operations["attention_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-logs/": {
         parameters: {
             query?: never;
@@ -3611,6 +3635,55 @@ export interface components {
          * @enum {string}
          */
         AttachmentObjectType: "elevator" | "building" | "contract" | "customer" | "company" | "user" | "maintenance_visit" | "fault" | "inspection";
+        Attention: {
+            /** Format: date */
+            today: string;
+            plan: components["schemas"]["AttentionPlan"] | null;
+            faults: components["schemas"]["AttentionFaults"] | null;
+            visits: components["schemas"]["AttentionVisits"] | null;
+            contracts: components["schemas"]["AttentionContracts"] | null;
+            inspections: components["schemas"]["AttentionInspections"] | null;
+            billing: components["schemas"]["AttentionBilling"] | null;
+        };
+        AttentionBilling: {
+            drafts: number;
+            /** @description Drafts with a line still waiting for a price. */
+            needs_price: number;
+        };
+        AttentionContracts: {
+            /** @description Active, ending within 30 days. */
+            ending: number;
+            /** @description Drafts, renewals among them. */
+            drafts: number;
+        };
+        AttentionFaults: {
+            /** @description Open, assigned or on site. */
+            active: number;
+            /** @description Active, with priority emergency. */
+            emergency: number;
+            /** @description Open: nobody sent yet. */
+            unassigned: number;
+        };
+        AttentionInspections: {
+            /** @description GET /inspections/due/?days=30, counted. */
+            due: number;
+            /** @description Of those, already past their date. */
+            overdue: number;
+        };
+        AttentionPlan: {
+            /** @description This month, "YYYY-MM". */
+            period: string;
+            /** @description Planned this month, due before today. */
+            overdue: number;
+            /** @description Planned this month, with nobody named. */
+            unassigned: number;
+        };
+        AttentionVisits: {
+            /** @description Visits since `since` with an attention answer and no fault opened from them. */
+            attention_without_fault: number;
+            /** Format: date */
+            since: string;
+        };
         AuditLog: {
             /** Format: uuid */
             readonly company_id: string;
@@ -7650,6 +7723,25 @@ export interface operations {
             };
         };
     };
+    attention_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attention"];
+                };
+            };
+        };
+    };
     audit_logs_list: {
         parameters: {
             query?: {
@@ -11531,6 +11623,8 @@ export interface operations {
                 attention?: string;
                 customer?: string;
                 elevator?: string;
+                /** @description true: visits a fault was opened from (source_visit); false: none. */
+                has_fault?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -11723,6 +11817,8 @@ export interface operations {
                 attention?: string;
                 customer?: string;
                 elevator?: string;
+                /** @description true: visits a fault was opened from (source_visit); false: none. */
+                has_fault?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /**

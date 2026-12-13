@@ -7,6 +7,8 @@ import { errorMessage, supportReference } from "@/api/errors";
 import { toDisplay, todayIso } from "@/lib/date";
 import { directionsUrl, routeKm } from "@/lib/route";
 import { useSession } from "@/lib/session";
+import { useOutboxEntries } from "@/lib/use-outbox";
+import { Alert } from "@/components/ui/alert";
 import { cn } from "@/lib/utils";
 import {
   canManagePlan,
@@ -63,7 +65,10 @@ function routeOrder(a: PlannedVisit, b: PlannedVisit): number {
  */
 export function TechnicianPlanScreen({ scope }: { scope: Scope }) {
   const { t } = useTranslation();
-  const { role } = useSession();
+  const { role, userId } = useSession();
+  // Refused visits live on this phone only, so the office cannot see them;
+  // the technician is told here, on the screen they open every morning.
+  const refused = useOutboxEntries(userId).filter((entry) => entry.state === "needs-attention").length;
   const today = todayIso();
   const isTechnician = role === "technician";
   const periods = periodsForWeek(today);
@@ -129,6 +134,14 @@ export function TechnicianPlanScreen({ scope }: { scope: Scope }) {
           </p>
         )}
       </div>
+
+      {refused > 0 && (
+        <Alert tone="warning" block title={t("plan.refusedTitle", { count: refused })}>
+          <Link to="/outbox" className="text-primary hover:underline">
+            {t("plan.refusedOpen")}
+          </Link>
+        </Alert>
+      )}
 
       <TechnicianTabs active={scope} />
 

@@ -53,6 +53,7 @@ import {
   visitAttachmentsQuery,
   visitListQuery,
   visitQuery,
+  attentionQuery,
 } from "@/api/queries";
 import { elevatorHistoryParams } from "@/lib/visit";
 import { elevatorPlanParams, homePath, myPlanParams, periodsForWeek } from "@/lib/plan";
@@ -256,6 +257,10 @@ const PlanScreen = lazyRouteComponent(() => import("@/screens/PlanScreen"), "Pla
 const PlanCalendarScreen = lazyRouteComponent(
   () => import("@/screens/PlanCalendarScreen"),
   "PlanCalendarScreen",
+);
+const OfficeHomeScreen = lazyRouteComponent(
+  () => import("@/screens/OfficeHomeScreen"),
+  "OfficeHomeScreen",
 );
 const TodayScreen = lazyRouteComponent(
   () => import("@/screens/TechnicianPlanScreen"),
@@ -1048,6 +1053,8 @@ export const routeTree = rootRoute.addChildren([
       ]);
     }),
     shellChild("/week", WeekScreen),
+    // The office's landing screen, warmed before the first paint like /today.
+    shellChild("/home", OfficeHomeScreen, () => queryClient.ensureQueryData(attentionQuery())),
     // No loader: what it lists lives on this device, not on the server.
     shellChild("/outbox", OutboxScreen),
     shellChild(

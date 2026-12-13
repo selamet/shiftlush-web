@@ -134,12 +134,16 @@ export function canManagePlan(role: Role | null): boolean {
  * Where a person lands after signing in, and where `/` sends them.
  *
  * A technician opens the app to find out what to do today, and an accountant
- * to see what is waiting to be invoiced, so those are their first screens;
- * everybody else starts from the register of lifts.
+ * to see what is waiting to be invoiced, so those are their first screens.
+ * The office (owner, admin, operations) opens it to see what needs it today.
+ * Nobody known yet starts from the register of lifts.
  */
-export function homePath(role: Role | null | undefined): "/today" | "/billing" | "/elevators" {
+export function homePath(
+  role: Role | null | undefined,
+): "/today" | "/billing" | "/home" | "/elevators" {
   if (role === "technician") return "/today";
   if (role === "accountant") return "/billing";
+  if (role === "owner" || role === "admin" || role === "operations") return "/home";
   return "/elevators";
 }
 
