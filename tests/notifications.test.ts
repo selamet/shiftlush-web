@@ -179,6 +179,16 @@ describe("describeNotification", () => {
     ).toContain("Hakan Çelik tarafından çözüldü olarak işaretlendi");
   });
 
+  it("says how long an escalated emergency has waited", () => {
+    const base = { reference: "K7M2QX", elevator_name: "Sol asansör", building_name: "A Blok" };
+    expect(
+      describeNotification(notification("fault_escalated", { ...base, priority: "emergency", minutes: 15 }), t),
+    ).toMatchObject({
+      title: "ACİL: Sol asansör (A Blok) — 15 dakikadır kimse gönderilmedi",
+      known: true,
+    });
+  });
+
   it("words the inspection kinds as their e-mails do", () => {
     const base = { elevator_name: "Sol asansör", building_name: "A Blok" };
     expect(
