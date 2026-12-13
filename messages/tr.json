@@ -1730,7 +1730,10 @@
       "description": "Arıza açıklaması",
       "resolutionNotes": "Yapılan iş",
       "partsUsed": "Kullanılan parçalar",
-      "sourceVisit": "Bakım kaydı"
+      "sourceVisit": "Bakım kaydı",
+      "repairAmount": "Onarım tutarı (KDV hariç)",
+      "labourAmount": "İşçilik (KDV hariç)",
+      "partsAmount": "Parça (KDV hariç)"
     },
     "priority": {
       "emergency": "Acil",
@@ -1755,7 +1758,10 @@
       "note": "Bu arıza bir bakım kaydından açılıyor; kayıtla bağlantılı olacak.",
       "link": "{{date}} tarihli bakım kaydı",
       "open": "Açıldığı bakım kaydı"
-    }
+    },
+    "repairBreakdown": "İşçilik {{labour}} · Parça {{parts}}",
+    "amountInvalid": "Geçerli bir tutar girin, ör. 1.250,50",
+    "closeAmountsHint": "Tutar girerseniz arıza faturaya bu fiyatla gelir; boş bırakırsanız muhasebe fiyatı faturada girer."
   },
   "publicFault": {
     "title": "Asansör arızası bildir",

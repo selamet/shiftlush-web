@@ -56,6 +56,8 @@ function fault(overrides: Partial<Fault> = {}): Fault {
     parts_used: "",
     billable: null,
     billable_overridden: false,
+    labour_amount: null,
+    parts_amount: null,
     response_time_seconds: null,
     resolution_time_seconds: null,
     source_visit: null,

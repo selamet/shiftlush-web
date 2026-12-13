@@ -1382,7 +1382,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The office has checked the work. From `resolved`. */
+        /**
+         * @description The office has checked the work. From `resolved`.
+         *
+         *     With `labour_amount` and/or `parts_amount` (net of VAT) the fault's
+         *     invoice line arrives priced.
+         */
         post: operations["faults_close_create"];
         delete?: never;
         options?: never;
@@ -3891,6 +3896,13 @@ export interface components {
             /** @description With ?elevator: false when the lift has no completed periodic visit, so the suggestion is only the shortest period. */
             periodic_history?: boolean;
         };
+        /** @description What the repair is billed at, net of VAT. Both optional. */
+        CloseRequest: {
+            /** Format: decimal */
+            labour_amount?: string | null;
+            /** Format: decimal */
+            parts_amount?: string | null;
+        };
         CollectionApplication: {
             /** Format: uuid */
             readonly invoice: string;
@@ -4772,6 +4784,10 @@ export interface components {
             readonly parts_used: string;
             readonly billable: boolean | null;
             readonly billable_overridden: boolean;
+            /** Format: decimal */
+            readonly labour_amount: string | null;
+            /** Format: decimal */
+            readonly parts_amount: string | null;
             /** @description Seconds from the report to the technician arriving; null until they arrive. */
             readonly response_time_seconds: number | null;
             /** @description Seconds from the report to its resolution; null until resolved. */
@@ -9832,7 +9848,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CloseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CloseRequest"];
+                "multipart/form-data": components["schemas"]["CloseRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
