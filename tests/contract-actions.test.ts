@@ -6,7 +6,12 @@
  * some and quietly accepts others, which is worse.
  */
 import { describe, expect, it } from "vitest";
-import { contractActions, endCountdown, renewalDatesValid } from "@/lib/contract";
+import {
+  contractActions,
+  endCountdown,
+  renewalCanActivate,
+  renewalDatesValid,
+} from "@/lib/contract";
 
 describe("what is offered on a contract", () => {
   it("offers a draft everything but renewal", () => {
@@ -93,5 +98,20 @@ describe("a renewal's dates", () => {
     expect(renewalDatesValid("2027-06-01", "2027-01-01")).toBe(false);
     expect(renewalDatesValid("", "2027-01-01")).toBe(false);
     expect(renewalDatesValid("2027-01-01", "")).toBe(false);
+  });
+});
+
+describe("renewalCanActivate", () => {
+  it("activates when the lifts and the terms are carried", () => {
+    expect(renewalCanActivate(true, true, 3)).toBe(true);
+  });
+
+  it("cannot activate a successor that would cover nothing", () => {
+    expect(renewalCanActivate(false, true, 3)).toBe(false);
+    expect(renewalCanActivate(true, true, 0)).toBe(false);
+  });
+
+  it("cannot activate a successor that would have no VAT rate", () => {
+    expect(renewalCanActivate(true, false, 3)).toBe(false);
   });
 });

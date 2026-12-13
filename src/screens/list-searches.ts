@@ -28,7 +28,7 @@ import {
   scopeFilter,
   type ListFilter,
 } from "@/lib/list-search";
-import { monthYearLabel, todayIso } from "@/lib/date";
+import { addDays, monthYearLabel, todayIso } from "@/lib/date";
 import { isPeriod, periodOf } from "@/lib/plan";
 
 /**
@@ -114,6 +114,40 @@ export const buildingFilters = [
 
 export const buildingListSearch = listSearchSchema(buildingFilters);
 
+/**
+ * The horizons the contract list offers for "ending within N days".
+ *
+ * Spelled with a unit rather than as a bare number: the router writes a string
+ * that looks like a number into the URL with quotes around it, so `60` would
+ * read `?ending_within=%2260%22` in the address bar.
+ */
+export const ENDING_WITHIN_DAYS = ["30d", "60d", "90d"] as const;
+
+/**
+ * Contracts whose end date falls between today and N days from today.
+ *
+ * One choice in the bar and in the URL (`?ending_within=60d`), two dates for the
+ * endpoint. Worked out when the list is asked for, so the window moves with
+ * the calendar rather than with the day the link was made.
+ */
+export function endingWithinFilter(today: () => string = () => todayIso()): ListFilter {
+  return {
+    param: "ending_within",
+    labelKey: "contract.filters.endingWithin",
+    options: ENDING_WITHIN_DAYS.map((days) => ({
+      value: days,
+      labelKey: `contract.filters.endingWithinDays.${days}`,
+    })),
+    toParams: (value) => {
+      const start = today();
+      return {
+        end_date_after: start,
+        end_date_before: addDays(start, Number.parseInt(value, 10)),
+      };
+    },
+  };
+}
+
 export const contractFilters = [
   enumFilter({
     param: "status",
@@ -127,6 +161,7 @@ export const contractFilters = [
     namespace: "contract.scope",
     values: ["maintenance_only", "maintenance_and_repair", "full_coverage"],
   }),
+  endingWithinFilter(),
 ];
 
 export const contractListSearch = listSearchSchema(contractFilters);

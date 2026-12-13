@@ -609,6 +609,17 @@ export function closeContractLine(contractId: string, elevatorId: string) {
   return api.delete<void>(`/contracts/${contractId}/elevators/${elevatorId}/`);
 }
 
+/** Change what one elevator costs on a draft or active contract, from now on. */
+export function setContractLinePrice(
+  contractId: string,
+  elevatorId: string,
+  unitPrice: string | null,
+) {
+  return api.patch<Contract>(`/contracts/${contractId}/elevators/${elevatorId}/`, {
+    unit_price: unitPrice,
+  });
+}
+
 /** Lines grouped by the building they are in, which is how the screen reads them. */
 export function linesByBuilding(contract: Pick<Contract, "lines">): Map<string, ContractLine[]> {
   const grouped = new Map<string, ContractLine[]>();
