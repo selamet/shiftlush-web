@@ -5,6 +5,12 @@
   "toast": {
     "region": "Bildirimler"
   },
+  "update": {
+    "title": "Yeni sürüm hazır",
+    "body": "Yenilemeden önce yarım kalan formu kaydedin.",
+    "apply": "Yenile",
+    "later": "Sonra"
+  },
   "common": {
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
