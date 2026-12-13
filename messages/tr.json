@@ -946,7 +946,8 @@
     "CHECKLIST_PERIOD_MONTHS_TAKEN": "Bu aralıkta bir bakım türü zaten var",
     "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
     "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın",
-    "FAULT_VISIT_OTHER_ELEVATOR": "Seçilen bakım kaydı bu asansöre ait değil."
+    "FAULT_VISIT_OTHER_ELEVATOR": "Seçilen bakım kaydı bu asansöre ait değil.",
+    "PRICE_INCREASE_WITHOUT_TERMS": "Fiyat artışı için mali koşulların kopyalanması gerekir."
   },
   "nav": {
     "groups": {
