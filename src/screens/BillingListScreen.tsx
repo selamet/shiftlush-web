@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { CircleDollarSign } from "lucide-react";
+import { CircleDollarSign, Wrench } from "lucide-react";
 import { customerListQuery, fetchInvoiceCsv, invoiceDraftListQuery, type InvoiceDraft } from "@/api/queries";
 import { errorMessage, supportReference } from "@/api/errors";
 import { addMonths, monthYearLabel, toDisplay, todayIso } from "@/lib/date";
@@ -98,6 +98,11 @@ export function BillingListScreen() {
           {row.needs_price && (
             <StatusChip weight="outline" icon={CircleDollarSign}>
               {t("billing.needsPrice")}
+            </StatusChip>
+          )}
+          {row.status === "draft" && row.maintenance_pending > 0 && (
+            <StatusChip weight="outline" icon={Wrench}>
+              {t("billing.maintenancePendingChip", { count: row.maintenance_pending })}
             </StatusChip>
           )}
         </span>

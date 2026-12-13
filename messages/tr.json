@@ -2048,7 +2048,10 @@
       "elevator_fee": "Asansör bedeli",
       "fault": "Arıza",
       "manual": "Elle eklenen"
-    }
+    },
+    "maintenancePending": "Bu dönemde {{count}} asansörün bakımı yapılmamış",
+    "maintenancePendingHint": "Planlanan bakım ziyareti kaydedilmemiş. Faturayı kesmeden önce bakım planına bakın; yapılmayan bakımın faturası itiraza yol açar.",
+    "maintenancePendingChip": "{{count}} bakım eksik"
   },
   "report": {
     "title": "Raporlar",
