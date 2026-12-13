@@ -5072,6 +5072,8 @@ export interface components {
             readonly remaining: string;
             /** @description Whether any line still waits for a price; such a draft cannot be issued. */
             readonly needs_price: boolean;
+            /** @description Lifts on the contract whose planned visit due in the period is still not done. Above zero, the invoice bills maintenance that did not happen. */
+            readonly maintenance_pending: number;
             readonly invoice_number: string;
             /** Format: date */
             readonly invoice_date: string | null;

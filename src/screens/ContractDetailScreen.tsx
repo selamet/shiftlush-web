@@ -38,6 +38,8 @@ import {
   contractActions,
   endCountdown,
   renewalDatesValid,
+  increaseValid,
+  normalisePercent,
   renewalCanActivate,
   canWriteContracts,
   closedLines,
@@ -220,6 +222,8 @@ export function ContractDetailScreen() {
     carryElevators: boolean;
     copyTerms: boolean;
     activate: boolean;
+    /** Percent typed for the rise; empty keeps the prices. */
+    increase: string;
   } | null>(null);
 
   /* The open line whose price is being changed, and the text typed for it. */
@@ -406,6 +410,8 @@ export function ContractDetailScreen() {
       // On by default: a renewal that leaves a draft stops the technicians
       // until somebody remembers to activate it.
       activate: true,
+      // The contract's own rate, if it has one: what auto-renewal would apply.
+      increase: contract?.renewal_increase_percent ?? "",
     });
     setDialog("renew");
   }
@@ -1340,6 +1346,22 @@ export function ContractDetailScreen() {
               />
               {t("contractDetail.renewCopyTerms")}
             </label>
+            {renewal.copyTerms && (
+              <Field
+                label={t("contractDetail.renewIncrease")}
+                htmlFor="renew-increase"
+                hint={t("contractDetail.renewIncreaseHint")}
+                error={renew.state.fields.price_increase_percent}
+              >
+                <Input
+                  inputMode="decimal"
+                  className="max-w-32"
+                  value={renewal.increase}
+                  invalid={!increaseValid(renewal.increase)}
+                  onChange={(event) => setRenewal({ ...renewal, increase: event.target.value })}
+                />
+              </Field>
+            )}
             <label className="flex min-h-10 items-center gap-2 text-body">
               <input
                 type="checkbox"
@@ -1373,7 +1395,11 @@ export function ContractDetailScreen() {
             </Button>
             <Button
               size="sm"
-              disabled={!renewalDatesValid(renewal.start, renewal.end) || renew.state.pending}
+              disabled={
+                !renewalDatesValid(renewal.start, renewal.end) ||
+                !increaseValid(renewal.increase) ||
+                renew.state.pending
+              }
               onClick={() =>
                 renew.submit({
                   start_date: renewal.start,
@@ -1381,6 +1407,8 @@ export function ContractDetailScreen() {
                   carry_elevators: renewal.carryElevators,
                   copy_terms: renewal.copyTerms,
                   activate: activateNow,
+                  price_increase_percent:
+                    renewal.copyTerms && renewal.increase.trim() ? normalisePercent(renewal.increase) : null,
                 })
               }
             >

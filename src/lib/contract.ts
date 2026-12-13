@@ -183,6 +183,22 @@ export function renewalCanActivate(carryElevators: boolean, copyTerms: boolean, 
   return carryElevators && copyTerms && lineCount > 0;
 }
 
+/**
+ * A renewal's price rise as the server takes it: "40,5" typed the Turkish way
+ * becomes "40.5". Blank is not a percent; callers treat it as "no rise".
+ */
+export function normalisePercent(text: string): string {
+  return text.trim().replace(",", ".");
+}
+
+/** Blank, or a percent from 0 to 1000 with at most two decimals. */
+export function increaseValid(text: string): boolean {
+  const value = normalisePercent(text);
+  if (value === "") return true;
+  if (!/^\d{1,4}(\.\d{1,2})?$/.test(value)) return false;
+  return Number(value) <= 1000;
+}
+
 export function renewalDatesValid(start: string, end: string): boolean {
   return isIsoDate(start) && isIsoDate(end) && end > start;
 }
