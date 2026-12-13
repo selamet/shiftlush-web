@@ -40,6 +40,7 @@ const REQUIRED: Record<string, readonly string[]> = {
   correction_deadline_near: ["elevator_name", "building_name", "correction_deadline"],
   correction_deadline_passed: ["elevator_name", "building_name", "correction_deadline"],
   inspection_red_label: ["elevator_name", "building_name", "inspected_on", "correction_deadline"],
+  visit_attention: ["elevator_name", "building_name", "visit_date", "count"],
 };
 
 export interface NotificationText {
@@ -189,6 +190,36 @@ export function describeNotification(notification: AppNotification, t: TFunction
         known: true,
       };
     }
+    case "visit_attention": {
+      // Worded as the e-mail: the labels it names, and "and others" when the
+      // server sent only the first few.
+      const count = Number(text(data, "count"));
+      if (!Number.isInteger(count)) {
+        return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+      }
+      const raw = data.items;
+      const items = Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+      const base = {
+        elevator: text(data, "elevator_name"),
+        building: text(data, "building_name"),
+        date: toDisplay(text(data, "visit_date")),
+        technician: text(data, "technician_name"),
+        count,
+      };
+      const parts = [
+        t(base.technician ? "notification.body.visit_attention_byTechnician" : "notification.body.visit_attention", base),
+        items.length > 0 &&
+          t(items.length < count ? "notification.body.visit_attention_itemsMore" : "notification.body.visit_attention_items", {
+            items: items.join(", "),
+          }),
+        t("notification.body.visit_attention_next"),
+      ];
+      return {
+        title: t("notification.subject.visit_attention", base),
+        body: parts.filter(Boolean).join(" "),
+        known: true,
+      };
+    }
     case "visit_assigned": {
       // The month as the e-mail spells it — month name and year — from Intl rather
       // than a list of month names in this file.
@@ -325,7 +356,7 @@ export function notificationTarget(
   notification: Pick<AppNotification, "subject_type" | "subject_id"> & { data?: AppNotification["data"] },
 ):
   | { to: "/contracts/$id" | "/elevators/$id"; params: { id: string } }
-  | { to: "/faults/$id"; params: { id: string } }
+  | { to: "/faults/$id" | "/maintenance-visits/$id"; params: { id: string } }
   | { to: "/today" | "/billing"; params?: undefined }
   | { to: "/reports"; params?: undefined; search: { period?: string } }
   | null {
@@ -342,6 +373,9 @@ export function notificationTarget(
   if (!notification.subject_id) return null;
   if (notification.subject_type === "fault") {
     return { to: "/faults/$id", params: { id: notification.subject_id } };
+  }
+  if (notification.subject_type === "maintenance_visit") {
+    return { to: "/maintenance-visits/$id", params: { id: notification.subject_id } };
   }
   if (notification.subject_type === "contract") {
     return { to: "/contracts/$id", params: { id: notification.subject_id } };

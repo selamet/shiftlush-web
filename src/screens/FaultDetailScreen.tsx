@@ -196,6 +196,13 @@ export function FaultDetailScreen() {
         <Fact label={t("fault.fields.technician")}>
           {fault.technician_name || t("fault.nobodySent")}
         </Fact>
+        {fault.source_visit && (
+          <Fact label={t("fault.fields.sourceVisit")}>
+            <Link to="/maintenance-visits/$id" params={{ id: fault.source_visit }} className="text-primary hover:underline">
+              {t("fault.fromVisit.open")}
+            </Link>
+          </Fact>
+        )}
         <Fact label={t("fault.fields.responseTime")}>
           <ResponseTimer fault={fault} />
         </Fact>

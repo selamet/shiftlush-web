@@ -58,6 +58,7 @@ function fault(overrides: Partial<Fault> = {}): Fault {
     billable_overridden: false,
     response_time_seconds: null,
     resolution_time_seconds: null,
+    source_visit: null,
     created_at: "2026-10-20T08:00:00Z",
     updated_at: "2026-10-20T08:00:00Z",
     ...overrides,

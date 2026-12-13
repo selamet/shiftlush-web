@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearch } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight, TriangleAlert } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import {
   visitAttachmentsQuery,
   visitFormPdf,
@@ -22,6 +22,8 @@ import {
   timeOfDay,
 } from "@/lib/visit";
 import { VisitCorrection } from "@/components/visits/VisitCorrection";
+import { VisitFaults } from "@/components/visits/VisitFaults";
+import { isOffice } from "@/lib/faults";
 import type { Role } from "@/components/layout/nav-config";
 import { AttachmentsPanel } from "@/components/attachments/AttachmentsPanel";
 import { SignatureBlock, TechnicianSignatureBlock } from "@/components/visits/VisitSignature";
@@ -203,12 +205,7 @@ export function VisitDetailScreen() {
       )}
 
       <Section title={t("visit.checklist")}>
-        {attention > 0 && (
-          <p className="mb-2 flex items-center gap-1.5 text-body text-warning">
-            <TriangleAlert className="size-4 shrink-0" aria-hidden="true" />
-            {t("visit.attentionSummary", { count: attention })}
-          </p>
-        )}
+        <VisitFaults visit={visit} attention={attention} canOpen={isOffice(role)} />
         {visit.items.length === 0 ? (
           <p className="text-body text-subtle">{t("visit.checklistEmpty")}</p>
         ) : (

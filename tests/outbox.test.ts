@@ -140,7 +140,7 @@ describe("sending", () => {
     expect((await drainOutbox("user-1", send, NOW)).refused).toBe(1);
     const [entry] = await listEntries("user-1");
     expect(entry.state).toBe("needs-attention");
-    expect(entry.error).toEqual({ code: "VALIDATION_ERROR", status: 400, requestId: "req-9" });
+    expect(entry.error).toEqual({ code: "VALIDATION_ERROR", status: 400, requestId: "req-9", fields: [] });
 
     // Never sent again on its own, however much time passes.
     await drainOutbox("user-1", send, NOW + 24 * 3600_000);

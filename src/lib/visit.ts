@@ -225,6 +225,49 @@ export function picksVisitDate(role: Role | null): boolean {
   return role === "owner" || role === "admin" || role === "operations";
 }
 
+/** The visit fields a refusal may name, as the form labels them. */
+const REFUSED_FIELD_LABELS: Record<string, string> = {
+  visit_date: "visit.fields.visitDate",
+  elevator: "visit.fields.elevator",
+  contract: "visit.fields.contract",
+  technician: "visit.fields.technician",
+  status: "visit.fields.status",
+  status_note: "visit.fields.statusNote",
+  work_notes: "visit.fields.workNotes",
+  parts_replaced: "visit.fields.partsReplaced",
+  items: "visit.fields.checked",
+  checklist_period: "visit.fields.period",
+};
+
+/**
+ * The message keys of the fields a refusal named, once each, in the order
+ * named. `items.3.result` is the checklist; a field this map does not know is
+ * left out rather than shown as the server spells it.
+ */
+export function refusedFieldKeys(fields: readonly string[]): string[] {
+  const keys = fields
+    .map((field) => REFUSED_FIELD_LABELS[field.split(".")[0]])
+    .filter((key): key is string => Boolean(key));
+  return [...new Set(keys)];
+}
+
+/**
+ * The answers a fault opened from a visit is about, one per line: the label,
+ * and the technician's note beside it when there is one.
+ */
+export function flaggedLines(
+  items: readonly { result: string; label?: string; note?: string }[],
+): string[] {
+  return items
+    .filter((item) => item.result === "attention_needed")
+    .map((item) => {
+      const label = (item.label ?? "").trim();
+      const note = (item.note ?? "").trim();
+      return note ? `${label} — ${note}` : label;
+    })
+    .filter(Boolean);
+}
+
 /** The query that asks whether a lift already has a visit on a given day. */
 export function sameDayVisitParams(elevatorId: string, day: string) {
   return { elevator: elevatorId, visit_date_after: day, visit_date_before: day, page_size: 5 };

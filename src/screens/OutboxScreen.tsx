@@ -1,10 +1,12 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link } from "@tanstack/react-router";
-import { CloudUpload, ImageOff, Inbox, Loader2, Trash2, TriangleAlert, X } from "lucide-react";
+import { CloudUpload, ImageOff, Inbox, Loader2, Pencil, Trash2, TriangleAlert, X } from "lucide-react";
 import { ApiError, type ErrorCode } from "@/api/client";
 import { errorMessage } from "@/api/errors";
-import { discardEntry, drainOutbox, type DrainResult, type OutboxEntry } from "@/lib/outbox";
+import { canRequeue, discardEntry, drainOutbox, type DrainResult, type OutboxEntry } from "@/lib/outbox";
+import type { VisitOutboxEntry } from "@/lib/visit-outbox";
+import { OutboxFix } from "@/components/outbox/OutboxFix";
 import { formatDateTime } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { useOutboxEntries } from "@/lib/use-outbox";
@@ -36,9 +38,11 @@ function lastError(entry: OutboxEntry, t: Parameters<typeof errorMessage>[1]): s
  * the network's problem: it will go by itself, and "try now" is for the person
  * who can see the signal is back before the timer can. An entry that needs
  * attention is the server's answer — it read the visit and refused it — and
- * sending it again would get the same answer, so the only thing offered is to
- * discard it, with the server's reason beside it. The record is then entered
- * again from the elevator, where the form can say which field was wrong.
+ * sending it unchanged would get the same answer. It can be corrected — its
+ * day and notes — and sent again, or discarded, with the server's reason
+ * beside it. A refusal about something else (the answers, the lift) is
+ * entered again from the elevator, where the form can say which field was
+ * wrong.
  *
  * A third kind arrived and lost photos on the way: the server refused them.
  * It is a note, not a task — the visit exists — so it links to the visit and
@@ -53,6 +57,7 @@ export function OutboxScreen() {
   const entries = useOutboxEntries(userId);
   const send = useOutboxSender();
   const [pendingDiscard, setPendingDiscard] = useState<OutboxEntry | null>(null);
+  const [fixing, setFixing] = useState<OutboxEntry | null>(null);
   const [draining, setDraining] = useState(false);
   const [result, setResult] = useState<DrainResult | null>(null);
 
@@ -172,19 +177,34 @@ export function OutboxScreen() {
                   )
                 )}
 
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  className="self-start"
-                  onClick={() => setPendingDiscard(entry)}
-                >
-                  <Trash2 aria-hidden="true" />
-                  {t("outbox.discard")}
-                </Button>
+                <div className="flex flex-wrap gap-2">
+                  {canRequeue(entry) && (
+                    <Button size="sm" variant="secondary" onClick={() => setFixing(entry)}>
+                      <Pencil aria-hidden="true" />
+                      {t("outbox.fix.open")}
+                    </Button>
+                  )}
+                  <Button size="sm" variant="ghost" onClick={() => setPendingDiscard(entry)}>
+                    <Trash2 aria-hidden="true" />
+                    {t("outbox.discard")}
+                  </Button>
+                </div>
               </li>
             );
           })}
         </ul>
+      )}
+
+      {fixing && (
+        <OutboxFix
+          entry={fixing as VisitOutboxEntry}
+          reason={lastError(fixing, t)}
+          onClose={() => setFixing(null)}
+          onRequeued={() => {
+            setFixing(null);
+            void tryNow();
+          }}
+        />
       )}
 
       {/* Heavy: this is the only copy. A waiting visit has not reached the

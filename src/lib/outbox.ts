@@ -61,8 +61,12 @@ export interface OutboxEntry<TBody = unknown> {
   attempts: number;
   /** Not sent before this time (ms since epoch). The back-off lives here. */
   nextAttemptAt: number;
-  /** The last failure, for the person reading the list. */
-  error?: { code: string; status: number; requestId: string };
+  /**
+   * The last failure, for the person reading the list. `fields` are the
+   * fields a refusal named, so the outbox can say what to correct; absent on
+   * entries written before it was kept.
+   */
+  error?: { code: string; status: number; requestId: string; fields?: string[] };
   /**
    * What earlier attempts already achieved, so the next one resumes rather
    * than repeats: the record that was created, and how many photos went up.
@@ -150,6 +154,47 @@ export async function listEntries(userId: string): Promise<OutboxEntry[]> {
 async function saveEntry(entry: OutboxEntry) {
   await run("readwrite", (store) => store.put(entry));
   notify();
+}
+
+/**
+ * Whether a refused entry can be corrected and sent again: only while nothing
+ * of it reached the server. Once the record exists, a correction belongs on
+ * the record, not in the outbox.
+ */
+export function canRequeue(entry: OutboxEntry): boolean {
+  return entry.state === "needs-attention" && !entry.progress.recordId;
+}
+
+/**
+ * Put a refused entry back in line, with the person's corrections merged into
+ * its body: waiting, due now, its failures forgotten.
+ *
+ * Under a new id, because the id is the idempotency key and the server keeps
+ * its refusal under the old one: the same key with a different body is
+ * answered 409, not read again. A new key is safe for the same reason a
+ * correction is possible at all — the refusal created nothing. The new entry
+ * is written before the old one goes, so a failure between leaves two copies
+ * rather than none.
+ */
+export async function requeueEntry<TBody>(
+  entry: OutboxEntry<TBody>,
+  changes: Partial<TBody>,
+  now = Date.now(),
+  newId: () => string = () => crypto.randomUUID(),
+): Promise<OutboxEntry<TBody>> {
+  const next: OutboxEntry<TBody> = {
+    ...entry,
+    id: newId(),
+    body: { ...entry.body, ...changes },
+    state: "pending",
+    attempts: 0,
+    nextAttemptAt: now,
+    error: undefined,
+    progress: { photosDone: 0 },
+  };
+  await run("readwrite", (store) => store.put(next));
+  await discardEntry(entry.id);
+  return next;
 }
 
 export async function discardEntry(id: string) {
@@ -292,7 +337,12 @@ export async function attemptEntry(
     entry.attempts += 1;
     entry.error =
       error instanceof ApiError
-        ? { code: error.code, status: error.status, requestId: error.requestId }
+        ? {
+            code: error.code,
+            status: error.status,
+            requestId: error.requestId,
+            fields: [...new Set(error.details.flatMap((detail) => (detail.field ? [detail.field] : [])))],
+          }
         : { code: "UNKNOWN_ERROR", status: 0, requestId: "" };
     const retry = classifyFailure(error) === "retry";
     if (retry) {
