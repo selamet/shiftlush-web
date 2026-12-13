@@ -171,6 +171,18 @@ export function endCountdown(
 }
 
 /** A renewal's dates as typed: both real dates, the end after the start. */
+/**
+ * Whether a renewal can activate its successor in the same step.
+ *
+ * The server activates under the checks of POST /activate: the successor needs
+ * at least one lift and a VAT rate. Not carrying the lifts leaves it empty and
+ * not copying the terms leaves it without a rate, so either choice means the
+ * new contract can only start as a draft.
+ */
+export function renewalCanActivate(carryElevators: boolean, copyTerms: boolean, lineCount: number): boolean {
+  return carryElevators && copyTerms && lineCount > 0;
+}
+
 export function renewalDatesValid(start: string, end: string): boolean {
   return isIsoDate(start) && isIsoDate(end) && end > start;
 }

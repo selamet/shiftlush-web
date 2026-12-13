@@ -73,6 +73,15 @@ export interface ListFilter {
   accepts?: (value: string) => boolean;
   /** How the value reads on its chip, when the raw value is not for people. */
   formatValue?: (value: string) => string;
+  /**
+   * The API parameters for a value, when they are not `{[param]: value}`.
+   *
+   * For a filter people think of as one choice and the endpoint takes as
+   * several parameters: "ending within 60 days" is two dates worked out from
+   * today. The URL keeps the choice, so a link copied next month still means
+   * the next 60 days from when it is opened.
+   */
+  toParams?: (value: string) => Record<string, string>;
 }
 
 /**
@@ -285,7 +294,7 @@ export interface ListSearchSchema {
 /** Builds the `validateSearch` for one list route, and the query behind it. */
 export function listSearchSchema(filters: readonly ListFilter[] = NO_FILTERS): ListSearchSchema {
   const schema = ((raw: Record<string, unknown>) => narrow(raw, filters)) as ListSearchSchema;
-  schema.params = (raw) => listParams(narrow(raw, filters));
+  schema.params = (raw) => listParams(narrow(raw, filters), filters);
   return schema;
 }
 
@@ -296,14 +305,20 @@ export function listSearchSchema(filters: readonly ListFilter[] = NO_FILTERS): L
  * filter on it prefetches the list the visitor asked for rather than warming
  * page one and then fetching again.
  */
-export function listParams(search: ListSearch = {}): ListParams {
+export function listParams(
+  search: ListSearch = {},
+  filters: readonly ListFilter[] = NO_FILTERS,
+): ListParams {
   const params: ListParams = {
     page: search.page ?? 1,
     page_size: search.page_size ?? DEFAULT_PAGE_SIZE,
   };
   for (const [key, value] of Object.entries(search)) {
     if (key === "page" || key === "page_size") continue;
-    if (typeof value === "string" && value) params[key] = value;
+    if (typeof value !== "string" || !value) continue;
+    const expand = filters.find((filter) => filter.param === key)?.toParams;
+    if (expand) Object.assign(params, expand(value));
+    else params[key] = value;
   }
   return params;
 }
@@ -378,7 +393,7 @@ export function useListSearch(filters: readonly ListFilter[] = NO_FILTERS): List
     pageSize: search.page_size ?? DEFAULT_PAGE_SIZE,
     search: search.search ?? "",
     filters: values,
-    params: listParams(search),
+    params: listParams(search, filters),
     setPage: useCallback((page: number) => update({ page }), [update]),
     // Back to the first page: staying on page four of a 25-row list after
     // switching to 100 per page lands past the end and shows nothing. The same

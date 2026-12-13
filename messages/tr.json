@@ -402,7 +402,15 @@
       "zeroRated": "Bu sözleşme %0 KDV ile kayıtlı. Aylık toplam, ara toplama eşit.",
       "unset": "Bu sözleşmede KDV oranı girilmemiş, bu yüzden aylık toplam hesaplanamıyor. Bir oran girip kaydedin; KDV uygulanmıyorsa 0 yazın."
     },
-    "autoRenewHint": "Bitiş tarihinde otomatik yenilenir"
+    "autoRenewHint": "Bitiş tarihinde otomatik yenilenir",
+    "filters": {
+      "endingWithin": "Bitişe kalan",
+      "endingWithinDays": {
+        "30d": "30 gün içinde",
+        "60d": "60 gün içinde",
+        "90d": "90 gün içinde"
+      }
+    }
   },
   "customer": {
     "title": "Müşteriler",
@@ -840,6 +848,12 @@
     "IDEMPOTENCY_KEY_REQUIRED": "İstek eksik gönderildi, lütfen tekrar deneyin",
     "IDEMPOTENCY_KEY_IN_FLIGHT": "Aynı işlem hâlâ sürüyor; birkaç saniye sonra tekrar deneyin",
     "CONTRACT_NOT_DRAFT": "Bu sözleşme taslak değil; yalnızca taslak sözleşmeler aktifleştirilebilir.",
+    "CONTRACT_HAS_NO_ELEVATORS": "Asansörü olmayan bir sözleşme aktifleştirilemez; önce asansör ekleyin.",
+    "CONTRACT_VAT_MISSING": "KDV oranı girilmemiş bir sözleşme aktifleştirilemez; önce sözleşmeyi düzenleyip KDV oranını girin.",
+    "CONTRACT_ALREADY_ENDED": "Bitiş tarihi geçmiş bir sözleşme aktifleştirilemez; tarihleri düzenleyin ya da yenileyin.",
+    "CONTRACT_NOT_RENEWABLE": "Yalnızca aktif ya da süresi dolmuş sözleşmeler yenilenebilir.",
+    "CONTRACT_CLOSED": "Bu sözleşme kapanmış; asansörleri ve fiyatları artık değiştirilemez.",
+    "ELEVATOR_OF_ANOTHER_CUSTOMER": "Bu asansör başka bir müşteriye ait; sözleşmeye yalnızca sözleşmenin müşterisinin asansörleri eklenebilir.",
     "ELEVATOR_ALREADY_CONTRACTED": "Bu asansör zaten aktif bir sözleşmede",
     "NO_ACTIVE_CONTRACT_FOR_ELEVATOR": "Seçilen sözleşme aktif değil ya da bu asansörü kapsamıyor",
     "CONTACT_NOT_OF_CUSTOMER": "Bu kişi bu müşteriye ait değil",
@@ -1185,7 +1199,16 @@
     "endsToday": "Bugün bitiyor",
     "endedDaysAgo": "{{count}} gün önce bitti",
     "renewDatesInvalid": "Bitiş tarihi başlangıçtan sonra olmalı.",
-    "terminatedOn": "{{date}} tarihinde feshedildi"
+    "terminatedOn": "{{date}} tarihinde feshedildi",
+    "renewActivate": "Yeni sözleşmeyi hemen aktifleştir",
+    "renewActivateUnavailable": "Asansörler taşınmadan ya da mali koşullar kopyalanmadan yeni sözleşme taslak olarak açılır; asansör ve KDV oranı eklendikten sonra aktifleştirilebilir.",
+    "renewSeamless": "Eski sözleşme kapanır, yenisi aynı anda aktif olur. Asansörlerin bakımı kesintisiz sürer.",
+    "renewAndActivate": "Yenile ve aktifleştir",
+    "changeUnitPrice": "Fiyatı değiştir",
+    "changeUnitPriceTitle": "Birim fiyatı değiştir",
+    "changeUnitPriceBody": "{{elevator}} için bundan sonraki fiyat. Önceden oluşturulmuş fatura taslakları eski fiyatla kalır.",
+    "unitPriceSaved": "Birim fiyat güncellendi",
+    "unitPriceInvalid": "Geçerli bir tutar girin, örneğin 1.250,00"
   },
   "qrLabels": {
     "title": "QR etiket yazdır",
