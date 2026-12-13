@@ -949,7 +949,11 @@
     "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
     "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın",
     "FAULT_VISIT_OTHER_ELEVATOR": "Seçilen bakım kaydı bu asansöre ait değil.",
-    "PRICE_INCREASE_WITHOUT_TERMS": "Fiyat artışı için mali koşulların kopyalanması gerekir."
+    "PRICE_INCREASE_WITHOUT_TERMS": "Fiyat artışı için mali koşulların kopyalanması gerekir.",
+    "QUOTE_TRANSITION_NOT_ALLOWED": "Teklif bu durumdayken bu işlem yapılamaz.",
+    "QUOTE_EXPIRED": "Teklifin geçerlilik süresi doldu.",
+    "QUOTE_EMPTY": "İşçilik ya da parça tutarı olmayan bir teklif gönderilemez.",
+    "QUOTE_NONCONFORMITY_OTHER_ELEVATOR": "Uygunsuzluk başka bir asansöre ait."
   },
   "nav": {
     "groups": {
@@ -1868,7 +1872,8 @@
       "days": "Kusurlar {{date}} tarihine kadar giderilmeli ({{from}} tarihinden itibaren {{days}} gün).",
       "sealed": "Süre kaçırılırsa asansör belediye tarafından mühürlenir.",
       "serverDecides": "Kesin tarihi kayıt sırasında sistem belirler."
-    }
+    },
+    "prepareQuote": "Teklif hazırla"
   },
   "portal": {
     "brand": "Müşteri portalı",
@@ -1880,7 +1885,8 @@
     "nav": {
       "lifts": "Asansörlerim",
       "faults": "Arızalar",
-      "reports": "Raporlar"
+      "reports": "Raporlar",
+      "quotes": "Teklifler"
     },
     "fields": {
       "email": "E-posta",
@@ -1963,6 +1969,24 @@
       "empty": "Henüz rapor yok. İlk rapor ayın 1'inde hazırlanır.",
       "download": "İndir",
       "noFile": "Dosya hazırlanıyor"
+    },
+    "quotes": {
+      "title": "Onarım teklifleri",
+      "intro": "Firmanın bu bina için gönderdiği teklifler. Bekleyen bir teklifi buradan onaylayabilir ya da reddedebilirsiniz.",
+      "empty": "Henüz gönderilmiş bir teklif yok.",
+      "breakdown": "İşçilik {{labour}} · Parça {{parts}} · KDV {{vat}}",
+      "validUntil": "{{date}} tarihine kadar geçerli",
+      "expired": "Bu teklifin süresi doldu. Yeni bir teklif için firmayla görüşün.",
+      "approve": "Onayla",
+      "reject": "Reddet",
+      "pdf": "Teklif PDF",
+      "approveTitle": "{{number}} numaralı teklif onaylansın mı?",
+      "approveBody": "{{total}} tutarındaki onarım için firma bir ekip yönlendirecek. Onay sizin adınızla kaydedilir.",
+      "rejectTitle": "{{number}} numaralı teklif reddedilsin mi?",
+      "reason": "Neden (isteğe bağlı)",
+      "reasonHint": "Firmanın teklifi gözden geçirmesine yardımcı olur.",
+      "approved": "Teklif onaylandı.",
+      "rejected": "Teklif reddedildi."
     }
   },
   "portalAccess": {
@@ -2162,6 +2186,68 @@
       "ending": "30 gün içinde biten sözleşme",
       "drafts": "Taslakta bekleyen sözleşme",
       "needsPrice": "Fiyat bekleyen fatura taslağı"
+    }
+  },
+  "quote": {
+    "title": "Teklifler",
+    "restricted": "Teklifleri görme yetkiniz yok.",
+    "empty": "Henüz teklif yok.",
+    "listHint": "Teklif, bir muayene uygunsuzluğundan (asansörün muayene geçmişinde \"Teklif hazırla\") başlatılır.",
+    "add": "Yeni teklif",
+    "singularNumber": "Teklif {{number}}",
+    "startFromDefect": "Teklif, asansörün muayene geçmişindeki bir uygunsuzluktan başlatılır.",
+    "descriptionFromDefect": "Boş bırakılırsa uygunsuzluğun açıklaması kullanılır.",
+    "amountsHint": "Tutarlar KDV hariçtir. Toplam, KDV oranıyla hesaplanır.",
+    "notesHint": "Yalnızca ofis görür; müşteriye gitmez.",
+    "amountInvalid": "Tutarı sayı olarak yazın (ör. 1.250,50).",
+    "emptyWarning": "Gönderilmeden önce işçilik ya da parça tutarı girilmeli.",
+    "fromNonconformity": "Bir muayene uygunsuzluğundan hazırlandı.",
+    "approvedAs": "{{name}} onayladı · {{date}}",
+    "rejectedAs": "{{name}} reddetti · {{date}}",
+    "openedFault": "Açılan arıza: {{reference}}",
+    "pdf": "Teklif PDF",
+    "sendTitle": "{{number}} gönderilsin mi?",
+    "sendBody": "Gönderilen teklif artık düzenlenemez. Müşteri portalda görüp yanıtlayabilir.",
+    "cancelTitle": "{{number}} iptal edilsin mi?",
+    "cancelBody": "İptal edilen teklif onaylanamaz ve geri alınamaz.",
+    "approveTitle": "{{number}} onayı kaydedilsin mi?",
+    "approveBody": "{{total}} tutarında ücretli bir arıza açılır ve fatura taslağına bu tutarla düşer.",
+    "rejectTitle": "{{number}} reddi kaydedilsin mi?",
+    "rejectBody": "Müşterinin yanıtını kimin verdiğini yazın.",
+    "actions": {
+      "send": "Gönder",
+      "approve": "Onayı kaydet",
+      "reject": "Reddi kaydet",
+      "cancel": "Teklifi iptal et"
+    },
+    "fields": {
+      "number": "Teklif no",
+      "customer": "Müşteri",
+      "status": "Durum",
+      "validUntil": "Geçerlilik",
+      "total": "Toplam",
+      "description": "Yapılacak iş",
+      "labour": "İşçilik",
+      "parts": "Parça",
+      "vatRate": "KDV oranı (%)",
+      "subtotal": "Ara toplam",
+      "vat": "KDV ({{rate}})",
+      "sentAt": "Gönderildi",
+      "decidedVia": "Yanıt kanalı",
+      "notes": "Ofis notu",
+      "decidedBy": "Yanıtı veren",
+      "rejectReason": "Ret nedeni"
+    },
+    "status": {
+      "draft": "Taslak",
+      "sent": "Gönderildi",
+      "approved": "Onaylandı",
+      "rejected": "Reddedildi",
+      "cancelled": "İptal"
+    },
+    "decidedVia": {
+      "office": "Ofis",
+      "portal": "Portal"
     }
   }
 }

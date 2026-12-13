@@ -38,6 +38,8 @@ import {
   sessionListQuery,
   invoiceDraftListQuery,
   invoiceDraftQuery,
+  quoteListQuery,
+  quoteQuery,
   customerReportListQuery,
   portalAccountsQuery,
   inspectionDueQuery,
@@ -73,12 +75,14 @@ import {
   portalElevatorsQuery,
   portalFaultsQuery,
   portalInspectionsQuery,
+  portalQuotesQuery,
   portalReportsQuery,
   portalVisitsQuery,
   type PortalMe,
 } from "@/api/portal-queries";
 import { canManagePortal } from "@/lib/portal";
 import { canUseBilling } from "@/lib/billing";
+import { canReadQuotes } from "@/lib/quotes";
 import { canReadReports, customerReportPanelParams } from "@/lib/reports";
 import type { ListSearch } from "@/lib/list-search";
 import type { Role } from "@/components/layout/nav-config";
@@ -91,6 +95,7 @@ import {
   elevatorListSearch,
   userListSearch,
   billingListSearch,
+  quoteListSearch,
   reportListSearch,
   inspectionDueDays,
   inspectionDueSearch,
@@ -338,6 +343,22 @@ const BillingDetailScreen = lazyRouteComponent(
 const ReportListScreen = lazyRouteComponent(
   () => import("@/screens/ReportListScreen"),
   "ReportListScreen",
+);
+const RepairQuoteListScreen = lazyRouteComponent(
+  () => import("@/screens/RepairQuoteListScreen"),
+  "RepairQuoteListScreen",
+);
+const RepairQuoteDetailScreen = lazyRouteComponent(
+  () => import("@/screens/RepairQuoteDetailScreen"),
+  "RepairQuoteDetailScreen",
+);
+const RepairQuoteFormScreen = lazyRouteComponent(
+  () => import("@/screens/RepairQuoteFormScreen"),
+  "RepairQuoteFormScreen",
+);
+const PortalQuotesScreen = lazyRouteComponent(
+  () => import("@/screens/portal/PortalQuotesScreen"),
+  "PortalQuotesScreen",
 );
 const PortalReportsScreen = lazyRouteComponent(
   () => import("@/screens/portal/PortalReportsScreen"),
@@ -735,6 +756,7 @@ const portalTree = portalRoute.addChildren([
       ]);
     }),
     portalChild("/reports", PortalReportsScreen, () => queryClient.ensureQueryData(portalReportsQuery())),
+    portalChild("/quotes", PortalQuotesScreen, () => queryClient.ensureQueryData(portalQuotesQuery())),
     portalChild("/faults", PortalFaultsScreen, async () => {
       await Promise.all([
         queryClient.ensureQueryData(portalElevatorsQuery()),
@@ -975,6 +997,24 @@ export const routeTree = rootRoute.addChildren([
     ),
     shellChild("/billing/$id", BillingDetailScreen, ({ params }) =>
       queryClient.ensureQueryData(invoiceDraftQuery(params.id)),
+    ),
+    shellChild(
+      "/repair-quotes",
+      RepairQuoteListScreen,
+      async ({ deps }) => {
+        const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+        if (!canReadQuotes(role ?? null)) return;
+        await queryClient.ensureQueryData(quoteListQuery(quoteListSearch.params(deps.search)));
+      },
+      quoteListSearch,
+    ),
+    // Opened from the defect it fixes (?nonconformity=) or from a lift (?elevator=).
+    shellChild("/repair-quotes/new", RepairQuoteFormScreen),
+    shellChild("/repair-quotes/$id", RepairQuoteDetailScreen, ({ params }) =>
+      queryClient.ensureQueryData(quoteQuery(params.id)),
+    ),
+    shellChild("/repair-quotes/$id/edit", RepairQuoteFormScreen, ({ params }) =>
+      queryClient.ensureQueryData(quoteQuery(params.id)),
     ),
     shellChild(
       "/inspections",
