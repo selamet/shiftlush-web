@@ -75,6 +75,11 @@ const PATHS = [
   "/customers/c1/contacts/c1-contact-1",
   // A contact with no e-mail: the monthly report box is there, off, and says why.
   "/customers/c1/contacts/c1-contact-2",
+  // The address form on create and on edit, and (through the customer's page)
+  // the card rows; c1 holds a billing address and a second one with a pin.
+  "/customers/c1/addresses/new",
+  "/customers/c1/addresses/c1-address-1",
+  "/customers/c1/addresses/c1-address-2",
   "/customers/c6/edit",
   "/complexes",
   "/complexes/new",
@@ -148,6 +153,7 @@ const PATHS = [
   // renderable here at all: the password form and the session list are the two
   // controls on this screen that can sign somebody out if they are wrong.
   "/settings/profile",
+  "/settings/maintenance-form",
 ];
 
 const ROLES = ["owner", "operations", "technician", "accountant"];
@@ -198,7 +204,12 @@ const EXPECT = {
   // private mode.
   "/outbox": "Gönderilmeyi bekleyen kayıt yok",
   "/customers": "Dadaş",
-  "/customers/c1": "Dadaş",
+  // The card rows: both of c1's saved addresses.
+  "/customers/c1": ["Dadaş", "Fatura adresi", "Depo"],
+  // The saved-address picker is on screen before a customer is chosen, and
+  // says why it is empty instead of being absent.
+  "/buildings/new": ["Kayıtlı adreslerden seç", "önce müşteriyi seçin"],
+  "/complexes/new": ["Kayıtlı adreslerden seç", "önce müşteriyi seçin"],
   // The edit form must arrive with the record already in its inputs; an empty
   // form here would mean the loader or the defaultValue wiring is broken.
   "/customers/c1/edit": "Dadaş",
@@ -211,6 +222,11 @@ const EXPECT = {
     "Aylık raporu alır",
     "Rapor e-postayla gider; işaretlemek için önce bir e-posta adresi girin.",
   ],
+  // The address form: empty on create, and on edit already holding the record
+  // (the label and the note are only there if the record was found).
+  "/customers/c1/addresses/new": ["Yeni adres", "Dadaş"],
+  "/customers/c1/addresses/c1-address-1": ["Adresi düzenle", "Fatura adresi"],
+  "/customers/c1/addresses/c1-address-2": ["Adresi düzenle", "Depo", "Arka kapıdan girin"],
   // An individual customer, so the half of the form only they see is actually
   // rendered rather than only type-checked. The label is the tell: a TC field
   // where an organisation would show a tax office.
@@ -297,6 +313,9 @@ const EXPECT = {
   // label is the tell, because it is derived from the user-agent header rather
   // than copied out of the response; and exactly one row has to be marked as
   // this one.
+  // The form editor read the template: a period with its length and count,
+  // and a row from the longest one.
+  "/settings/maintenance-form": ["Bakım föyü", "1 ayda bir · 5 madde", "Topraklama ölçümü"],
   "/settings/profile": [
     "Mevcut şifreniz",
     "Chrome · macOS",
@@ -587,11 +606,18 @@ const EXPECT_BY_ROLE = {
   },
   "/elevators/e1/visits/new": {
     all: [
-      "Fren sistemi",
-      "Topraklama",
-      "0/16",
+      // The firm's form, on the period the server suggested: the monthly rows
+      // and none of the six-monthly ones.
+      "Bakım türü",
+      "Önerilen: Aylık",
+      "Bu asansör için kayıtlı 6/12 aylık bakım yok",
+      "1. Makine dairesi aydınlatması ve temizliği",
+      "0/5",
+      "Tümü Evet",
+      "Başlama saati",
+      "Risk analizi / ek bilgi",
       "2026-0043",
-      "16 madde daha yanıtlanmalı",
+      "5 madde daha yanıtlanmalı",
       // The building's answer, none of it chosen yet.
       "Bina yetkilisi onayı",
       "İmza al",
@@ -601,7 +627,8 @@ const EXPECT_BY_ROLE = {
     add: {
       owner: ["Teknisyen seçin"],
       operations: ["Teknisyen seçin"],
-      technician: ["Test User"],
+      // Signs their own work; the office typing a visit in does not.
+      technician: ["Test User", "Bakım yapan yetkili"],
     },
     replace: { accountant: [VISITS_RESTRICTED] },
   },
@@ -623,7 +650,12 @@ const EXPECT_BY_ROLE = {
     // The building's signature: its state, who signed and in what role.
     all: [
       "Halatlarda yer yer",
-      "2 madde dikkat gerektiriyor",
+      // The head of the paper form, and the PDF of it.
+      "09:10 – 09:55",
+      "TR-2019-04417",
+      "Makine dairesi kapısı kendiliğinden kapanmıyor.",
+      "Föyü indir (PDF)",
+      "2 madde Hayır olarak işaretlendi",
       "Kabin aydınlatma armatürü",
       "Bina yetkilisi onayı",
       "İmzalı",

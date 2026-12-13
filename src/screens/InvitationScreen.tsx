@@ -15,7 +15,6 @@ import { enumLabel } from "@/lib/i18n";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
 import { homePath } from "@/lib/plan";
 import type { Role } from "@/components/layout/nav-config";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { PublicShell } from "@/screens/PublicShell";
@@ -100,7 +99,6 @@ export function InvitationScreen() {
           {invitation.email}
         </div>
 
-        {state.message && <Alert tone="error" block title={state.message} />}
 
         <Field
           label={t("auth.choosePassword")}

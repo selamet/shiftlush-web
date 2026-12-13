@@ -105,7 +105,10 @@ export const sendVisit: Sender = async (entry, saveProgress) => {
         idempotencyKey: photoIdempotencyKey(entry.id, index),
       });
     } catch (error) {
-      if (!(category === "signature" && signatureAlreadyThere(error))) {
+      // Either signature: a second upload of one that already landed is the
+      // retry of a request whose answer was lost, not a failure.
+      const isSignature = category === "signature" || category === "technician_signature";
+      if (!(isSignature && signatureAlreadyThere(error))) {
         // Thrown before `photosDone` moves, so the next attempt starts here.
         if (photoFailure(error) === "retry") throw asRetryable(error);
         progress = { ...progress, photosSkipped: [...(progress.photosSkipped ?? []), photo.name] };

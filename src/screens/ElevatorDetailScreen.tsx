@@ -50,6 +50,7 @@ import {
   VisitHistoryList,
   useElevatorVisits,
 } from "@/components/visits/ElevatorVisits";
+import { toast } from "@/lib/toast";
 
 type Value = string | number | null | undefined;
 
@@ -292,6 +293,7 @@ export function ElevatorDetailScreen() {
       labelSheet.reset();
       await queryClient.invalidateQueries({ queryKey: elevatorKeys.all });
     },
+    onError: (error) => toast.error(errorMessage(error, t)),
   });
 
   function printLabel(slot: "header" | "rail") {
@@ -637,7 +639,15 @@ export function ElevatorDetailScreen() {
             </div>
           </RailCard>
 
-          <RailCard title={t("detail.activeContract")}>
+          <RailCard
+            title={t(
+              contract?.status === "draft"
+                ? "detail.draftContract"
+                : contract && contract.status !== "active"
+                  ? "detail.endedContract"
+                  : "detail.activeContract",
+            )}
+          >
             {contract ? (
               <div className="flex flex-col">
                 <FieldRow
@@ -732,11 +742,6 @@ export function ElevatorDetailScreen() {
               {regenerate.isSuccess && (
                 <Alert tone="success" block>
                   {t("qrLabels.regenerateDone", { name: elevator.registration_number })}
-                </Alert>
-              )}
-              {regenerate.isError && (
-                <Alert tone="error" block>
-                  {errorMessage(regenerate.error, t)}
                 </Alert>
               )}
             </div>

@@ -2,6 +2,15 @@
   "app": {
     "name": "ShiftLush"
   },
+  "toast": {
+    "region": "Bildirimler"
+  },
+  "update": {
+    "title": "Yeni sürüm hazır",
+    "body": "Yenilemeden önce yarım kalan formu kaydedin.",
+    "apply": "Yenile",
+    "later": "Sonra"
+  },
   "common": {
     "save": "Kaydet",
     "saving": "Kaydediliyor…",
@@ -17,6 +26,7 @@
     "next": "İleri",
     "continue": "Devam",
     "close": "Kapat",
+    "undo": "Geri al",
     "confirm": "Onayla",
     "print": "Yazdır",
     "download": "İndir",
@@ -161,6 +171,9 @@
     "restricted": "Bakım kayıtları rolünüzde görünmüyor",
     "restrictedHint": "Bakım kayıtlarını firma sahibi, yöneticiler, operasyon ekibi ve teknisyenler görebilir.",
     "noContract": "Aktif sözleşme yok — bakım kaydı girilemez.",
+    "contractDraft": "Bu asansörün sözleşmesi henüz taslak — bakım kaydı girilemez. Önce sözleşmeyi aktifleştirin.",
+    "contractDraftAskOffice": "Bu asansörün sözleşmesi taslak. Ziyaret kaydı için ofisin sözleşmeyi aktifleştirmesi gerekiyor.",
+    "openContract": "Sözleşmeye git",
     "backToElevator": "Asansöre dön",
     "maintenance": "Bakım",
     "lastMaintenance": "Son bakım",
@@ -172,12 +185,15 @@
     "checklist": "Kontrol listesi",
     "checklistEmpty": "Kontrol listesi doldurulmamış",
     "answeredCount": "{{answered}}/{{total}}",
+    "markAllOk": "Tümü Evet",
+    "markRestOk": "Kalanlar Evet",
+    "markedRestOk": "{{count}} madde Evet olarak işaretlendi",
     "checklistIncomplete": "Tamamlandı olarak kaydetmek için {{count}} madde daha yanıtlanmalı.",
     "goToFirstUnanswered": "İlk eksik maddeye git",
     "attentionNote": "Ne gözlemlendi?",
     "attentionNotePlaceholder": "Örneğin: fren balatası aşınmış, değişim önerildi",
-    "attentionCount": "{{count}} dikkat",
-    "attentionSummary": "{{count}} madde dikkat gerektiriyor",
+    "attentionCount": "{{count}} Hayır",
+    "attentionSummary": "{{count}} madde Hayır olarak işaretlendi",
     "statusNoteHint": "Bakım neden tamamlanamadı? Neyin eksik kaldığını yazın.",
     "statusNoteHintDenied": "Neden erişilemedi? Örneğin: makine dairesi kilitli, yönetici yerinde değil.",
     "partsReplacedHint": "Değiştirilen parçaları ve adetlerini yazın.",
@@ -199,11 +215,18 @@
       "technician": "Teknisyen",
       "status": "Bakım durumu",
       "statusNote": "Açıklama",
-      "workNotes": "Yapılan işler",
-      "partsReplaced": "Değiştirilen parçalar",
-      "attention": "Dikkat gereken",
+      "workNotes": "Düşünce ve notlar",
+      "partsReplaced": "Değişen parçalar",
+      "attention": "Hayır işaretlenen",
       "checked": "Kontrol edilen",
-      "recordedAt": "Kayıt zamanı"
+      "recordedAt": "Kayıt zamanı",
+      "period": "Bakım türü",
+      "startedAt": "Başlama saati",
+      "finishedAt": "Bitiş saati",
+      "driveType": "Tahrik tipi",
+      "serialNumber": "Asansör seri no",
+      "riskNotes": "Risk analizi / ek bilgi",
+      "times": "Başlama – bitiş"
     },
     "status": {
       "completed": "Tamamlandı",
@@ -211,27 +234,9 @@
       "access_denied": "Erişim sağlanamadı"
     },
     "checklistResult": {
-      "ok": "Tamam",
-      "attention_needed": "Dikkat gerekli",
-      "not_applicable": "Uygulanmaz"
-    },
-    "checklistItem": {
-      "brake_system": "Fren sistemi",
-      "hoisting_ropes": "Halatlar ve kablolar",
-      "landing_doors": "Kat kapıları ve kilitleri",
-      "car_door_safety_edge": "Kabin kapısı ve fotosel/güvenlik kenarı",
-      "limit_switches": "Limit şalterleri",
-      "guide_rail_lubrication": "Ray yağlaması",
-      "car_lighting": "Kabin aydınlatması",
-      "emergency_lighting": "Acil aydınlatma",
-      "emergency_alarm_intercom": "Acil alarm / interkom",
-      "control_panel_buttons": "Kumanda paneli ve çağrı butonları",
-      "leveling_accuracy": "Kat seviyeleme hassasiyeti",
-      "overload_device": "Aşırı yük sensörü",
-      "automatic_rescue_device": "Otomatik kurtarma (ARD) testi",
-      "pit_condition": "Kuyu dibi durumu ve temizliği",
-      "machine_room_condition": "Makine dairesi durumu ve havalandırma",
-      "earthing_grounding": "Topraklama"
+      "ok": "Evet",
+      "attention_needed": "Hayır",
+      "not_applicable": "İlgili yok"
     },
     "queued": "Bağlantı yok — kayıt cihazda saklandı, bağlantı gelince otomatik gönderilecek.",
     "queuedHint": "Uygulamayı kapatabilir ya da başka asansöre geçebilirsiniz. Bekleyen kayıtları üst çubuktaki “Gönderilmeyi bekliyor” bağlantısından görebilirsiniz.",
@@ -275,7 +280,28 @@
       "not_present": "Kimse yoktu",
       "declined": "İmza reddedildi",
       "none": "İmza bilgisi yok"
-    }
+    },
+    "periodSuggested": "Önerilen: {{name}}",
+    "noPeriodicHistory": "Bu asansör için kayıtlı 6/12 aylık bakım yok",
+    "periodMissing": "Tamamlandı olarak kaydetmek için bakım türünü seçin.",
+    "formLoadFailed": "Bakım föyü yüklenemedi",
+    "formEmpty": "Bu bakım türünde madde yok. Maddeler Ayarlar → Bakım föyü ekranından eklenir.",
+    "formPdf": "Föyü indir (PDF)",
+    "formPdfName": "bakim-foyu-{{date}}.pdf",
+    "legacySection": "Bakım",
+    "timesInvalid": "Bitiş saati başlama saatinden önce olamaz.",
+    "riskNotesHint": "Görülen riskleri ve ek açıklamaları yazın.",
+    "finishedAtHint": "Boş bırakılırsa kaydederken şu anki saat yazılır.",
+    "technicianSignature": {
+      "title": "Bakım yapan yetkili",
+      "hint": "Tamamlanan bakımı, bakımı yapan teknisyen de imzalar.",
+      "pad": "Teknisyen imza alanı — parmağınızla imzalayın",
+      "missing": "Bakım yapan yetkilinin imzası atılmadı",
+      "pending": "İmza yükleniyor",
+      "none": "İmza yok",
+      "imageAlt": "{{name}} imzası (bakım yapan yetkili)"
+    },
+    "contractEnded": "Bu asansörün sözleşmesi sona ermiş — bakım kaydı girilemez. Sözleşmenin yenilenmesi gerekiyor."
   },
   "outbox": {
     "title": "Gönderilmeyi bekleyenler",
@@ -412,6 +438,7 @@
     "elevatorCount": "Asansör",
     "primaryContact": "Birincil iletişim",
     "billingAddress": "Fatura adresi",
+    "addressNotSaved": "Müşteri kaydedildi ancak fatura adresi kaydedilemedi. Adresi müşteri sayfasından ekleyebilirsiniz.",
     "identity": "Kimlik bilgileri",
     "individualHint": "Şahıs müşteride TC kimlik no zorunludur; vergi bilgisi girilmez.",
     "organisationHint": "Kurumsal müşteride vergi numarası zorunludur; TC kimlik no girilmez.",
@@ -777,7 +804,8 @@
     "sessionLastSeen": "Son kullanım: {{when}}",
     "endSession": "Oturumu kapat",
     "sessionEnded": "Oturum kapatıldı.",
-    "otherSessionsEnded": "Diğer oturumlar kapatıldı."
+    "otherSessionsEnded": "Diğer oturumlar kapatıldı.",
+    "formTab": "Bakım föyü"
   },
   "errors": {
     "VALIDATION_ERROR": "Girdiğiniz bilgilerde hata var",
@@ -811,6 +839,7 @@
     "IDEMPOTENCY_KEY_REUSED": "Bu işlem farklı bilgilerle tekrarlandı",
     "IDEMPOTENCY_KEY_REQUIRED": "İstek eksik gönderildi, lütfen tekrar deneyin",
     "IDEMPOTENCY_KEY_IN_FLIGHT": "Aynı işlem hâlâ sürüyor; birkaç saniye sonra tekrar deneyin",
+    "CONTRACT_NOT_DRAFT": "Bu sözleşme taslak değil; yalnızca taslak sözleşmeler aktifleştirilebilir.",
     "ELEVATOR_ALREADY_CONTRACTED": "Bu asansör zaten aktif bir sözleşmede",
     "NO_ACTIVE_CONTRACT_FOR_ELEVATOR": "Seçilen sözleşme aktif değil ya da bu asansörü kapsamıyor",
     "CONTACT_NOT_OF_CUSTOMER": "Bu kişi bu müşteriye ait değil",
@@ -861,10 +890,17 @@
     "SIGNATURE_EXISTS": "Bu bakımın imzası zaten kayıtlı",
     "SIGNATURE_NOT_EXPECTED": "Bu bakım imzalı olarak kaydedilmedi; imza eklenemez",
     "SIGNATURE_CANNOT_BE_DELETED": "Bakım imzası kalıcıdır ve silinemez",
+    "ADDRESS_EMPTY": "Adres için mahalle, sokak, numara veya tarif alanlarından en az biri doldurulmalı.",
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
     "REPORT_FILE_CANNOT_BE_DELETED": "Aylık raporun dosyası rapora aittir ve silinemez",
-    "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez"
+    "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez",
+    "FINISHED_BEFORE_STARTED": "Bitiş saati başlama saatinden önce olamaz",
+    "CHECKLIST_INCOMPLETE": "Tamamlanan bakımda föydeki her madde yanıtlanmalı",
+    "CHECKLIST_ITEM_NOT_IN_PERIOD": "Yanıtlanan maddelerden biri seçilen bakım türünde yok. Sayfayı yenileyip tekrar deneyin",
+    "CHECKLIST_PERIOD_MONTHS_TAKEN": "Bu aralıkta bir bakım türü zaten var",
+    "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
+    "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın"
   },
   "nav": {
     "groups": {
@@ -1006,15 +1042,15 @@
     },
     "relatedRecords": "Bağlı olduğu kayıtlar",
     "activeContract": "Aktif sözleşme",
+    "draftContract": "Sözleşme (taslak)",
     "noActiveContract": "Aktif sözleşme yok",
     "qrCode": "QR kodu",
     "viewAllHistory": "Tüm geçmişi gör",
     "hiddenForRole": "Bu alan rolünüzde görünmüyor",
     "openedViaQr": "QR ile açıldı",
-    "weakConnection": "Zayıf bağlantı",
     "yourRole": "Rolünüz",
     "scanAnother": "Başka asansör okut",
-    "readOnlyNotice": "Faz 1'de kayıtlar salt okunurdur.",
+    "readOnlyNotice": "Bu ekranda kayıtlar salt okunurdur.",
     "labelSuffix": "etiket",
     "notMeasured": "Ölçülmedi",
     "capacity": "Kapasite",
@@ -1023,10 +1059,18 @@
     "moreAttachments": "+{{count}}",
     "recordOnlyNotice": "Asansör künyesi buradan düzenlenemez; bakım kaydı girebilirsiniz.",
     "missing": "Bu kayıt bulunamadı ya da görme yetkiniz yok.",
-    "loadFailed": "Kayıt yüklenemedi"
+    "loadFailed": "Kayıt yüklenemedi",
+    "endedContract": "Sözleşme (sona ermiş)"
   },
   "addressPicker": {
     "title": "Adres",
+    "label": "Kayıtlı adreslerden seç",
+    "placeholder": "Adres seçin",
+    "hint": "Seçtiğiniz adres aşağıdaki alanlara kopyalanır; dilediğiniz gibi değiştirebilirsiniz.",
+    "site": "Site adresi",
+    "chooseCustomerFirst": "Kayıtlı adresleri görmek için önce müşteriyi seçin.",
+    "noSavedAddress": "Bu müşterinin kayıtlı adresi yok.",
+    "addForCustomer": "Müşteriye adres ekle",
     "step": "Adım {{current}} / {{total}}",
     "provinceHint": "81 il · tam liste",
     "districtHint": "İl seçilince yüklendi · {{count}} ilçe",
@@ -1087,6 +1131,8 @@
     "autoRenewOn": "Otomatik yenileme açık",
     "reminderOn": "{{date}} hatırlatma",
     "renewNow": "Şimdi yenile",
+    "activate": "Aktifleştir",
+    "activated": "Sözleşme aktifleştirildi; kapsamındaki asansörlere bakım kaydı girilebilir.",
     "hiddenFinancials": "Mali bilgiler bu rolde görünmüyor. Erişim gerekiyorsa firma sahibinize başvurun.",
     "hiddenTechnical": "Asansörlerin teknik künyesi bu rolde görünmüyor. Kalemler kimlik numarasıyla listelenir.",
     "hiddenActions": "Yenileme ve fesih bu rolde yapılamaz. Sözleşme yazma yetkisi firma sahibi, yönetici ve operasyonda.",
@@ -1101,18 +1147,18 @@
     "terminateEffectHistory": "Geçmiş kayıtlar silinmez, kapatılır ve denetim kaydına yazılır",
     "terminationDate": "Fesih tarihi",
     "terminationReason": "Fesih gerekçesi",
-    "terminationReasonPlaceholder": "Seçiniz",
+    "terminationReasonPlaceholder": "Örneğin: müşteri başka firmayla anlaştı",
     "terminationReasonRequired": "Gerekçe zorunlu — denetim kaydına yazılır",
     "typeNumberToConfirm": "Onaylamak için sözleşme numarasını yazın",
     "renewTitle": "Sözleşmeyi yenile",
-    "renewBody": "{{number}} “Yenilenmiş” durumuna geçer, geçmiş korunur.",
+    "renewBody": "{{number}} hemen “Yenilenmiş” durumuna geçer ve kapanır; geçmişi korunur.",
     "renewNewNumber": "Yeni sözleşme",
     "renewNewStart": "Yeni başlangıç",
     "renewNewEnd": "Yeni bitiş",
     "renewCarryElevators": "{{count}} asansörü yeni sözleşmeye taşı",
     "renewCopyTerms": "Mali koşulları aynen kopyala",
     "renewCreateDraft": "Taslağı oluştur",
-    "renewReversible": "Sonuç bir taslak olduğu için geri dönülebilir.",
+    "renewReversible": "Yeni sözleşme taslak olarak açılır. Aktifleştirilene kadar bu asansörlere bakım kaydı girilemez.",
     "moreElevators": "{{count}} asansör daha",
     "seeAll": "tümünü gör",
     "numberOnRenewal": "Yenilemede atanır",
@@ -1135,7 +1181,11 @@
     "unitPriceHint": "Boş bırakılırsa sözleşmenin kendi fiyatlandırması uygulanır",
     "exportNote": "Dışa aktarılan dosyada kapatılmış satırlar da yer alır.",
     "exportFileSuffix": "kalemler",
-    "lineStatus": "Satır durumu"
+    "lineStatus": "Satır durumu",
+    "endsToday": "Bugün bitiyor",
+    "endedDaysAgo": "{{count}} gün önce bitti",
+    "renewDatesInvalid": "Bitiş tarihi başlangıçtan sonra olmalı.",
+    "terminatedOn": "{{date}} tarihinde feshedildi"
   },
   "qrLabels": {
     "title": "QR etiket yazdır",
@@ -1225,9 +1275,23 @@
     "deleteContactTitle": "İletişim kişisi silinsin mi?",
     "deleteContactBody": "{{name}} kaydı silinir; bakım ekibi bu kişiyi müşteri kartında artık göremez.",
     "makePrimary": "Birincil yap",
-    "billingAddress": "Fatura adresi",
-    "noAddress": "Fatura adresi girilmemiş",
+    "addresses": "Adresler",
+    "noAddresses": "Kayıtlı adres yok",
+    "addAddress": "Adres ekle",
+    "billingBadge": "Fatura",
     "receivesReportBadge": "Aylık rapor"
+  },
+  "addressForm": {
+    "newTitle": "Yeni adres",
+    "editTitle": "Adresi düzenle",
+    "fields": {
+      "label": "Adres adı",
+      "addressNote": "Adres tarifi",
+      "isBilling": "Fatura adresi olarak kullan"
+    },
+    "labelHint": "Örn. Merkez ofis, Şantiye girişi",
+    "billingHint": "Bir müşterinin tek fatura adresi olur; işaretlerseniz öncekinin işareti kalkar.",
+    "deleteConfirm": "Bu adres silinsin mi? Bu adresten doldurulmuş site ve binalar değişmez."
   },
   "complexDetail": {
     "buildings": "Site içindeki binalar"
@@ -1961,5 +2025,33 @@
       "enableBody": "Açtığınızda, bir sonraki ayın 1'inden itibaren her müşterinin “Aylık raporu alır” işaretli iletişim kişilerine rapor e-postayla gönderilir.",
       "enableConfirm": "Gönderimi aç"
     }
+  },
+  "formTemplate": {
+    "intro": "Bakım kaydında doldurulan föy: bakım türleri ve her birinin maddeleri. Değişiklikler anında kaydedilir; daha önce girilmiş bakımlar yanıtlandıkları haliyle kalır.",
+    "readOnlyForRole": "Bakım föyünü yalnızca firma sahibi ve yöneticiler düzenleyebilir",
+    "periodMeta": "{{months}} ayda bir · {{count}} madde",
+    "periodName": "Bakım türünün adı",
+    "periodNamePlaceholder": "Örneğin: 3 Aylık",
+    "periodMonths": "Kaç ayda bir",
+    "periodMonthsPlaceholder": "Ay",
+    "renamePeriod": "{{name}} adını değiştir",
+    "archivePeriod": "{{name}} bakım türünü arşivle",
+    "archivePeriodTitle": "{{name}} arşivlensin mi?",
+    "archivePeriodBody": "Bu bakım türü ve maddeleri yeni bakımlarda görünmez. Daha önce girilmiş bakımlar değişmez.",
+    "archive": "Arşivle",
+    "periodArchived": "{{name}} arşivlendi",
+    "itemArchived": "Madde arşivlendi",
+    "noItems": "Bu bakım türünde henüz madde yok.",
+    "newItem": "{{name}} için yeni madde",
+    "newItemPlaceholder": "Yeni madde",
+    "addItem": "Ekle",
+    "itemLabel": "Madde metni",
+    "moveUp": "Yukarı taşı: {{label}}",
+    "moveDown": "Aşağı taşı: {{label}}",
+    "editItem": "Düzenle: {{label}}",
+    "archiveItem": "Arşivle: {{label}}",
+    "addPeriodTitle": "Yeni bakım türü",
+    "addPeriodHint": "Uzun aralıklı bir bakım, kendinden kısa aralıklı türlerin maddelerini de içerir.",
+    "addPeriod": "Bakım türü ekle"
   }
 }

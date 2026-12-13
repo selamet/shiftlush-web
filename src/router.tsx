@@ -24,6 +24,7 @@ import {
   elevatorAttachmentsQuery,
   elevatorByQrQuery,
   elevatorListQuery,
+  checklistTemplateQuery,
   elevatorQuery,
   invitationPreviewQuery,
   buildingQuery,
@@ -54,11 +55,13 @@ import {
   visitQuery,
 } from "@/api/queries";
 import { elevatorHistoryParams } from "@/lib/visit";
-import { elevatorPlanParams, homePath, myPlanParams, periodOf } from "@/lib/plan";
+import { elevatorPlanParams, homePath, myPlanParams, periodsForWeek } from "@/lib/plan";
 import { todayIso } from "@/lib/date";
 import { elevatorInspectionParams } from "@/lib/inspections";
 import { ACTIVE_STATUSES, MY_ACTIVE_STATUSES, boardParams, myFaultParams } from "@/lib/faults";
 import { SessionProvider, ensureSession, type SessionOverride } from "@/lib/session";
+import { Toaster } from "@/components/ui/toaster";
+import { UpdatePrompt } from "@/components/layout/UpdatePrompt";
 import {
   PortalSessionProvider,
   ensurePortalSession,
@@ -156,6 +159,10 @@ const ContactFormScreen = lazyRouteComponent(
   () => import("@/screens/ContactFormScreen"),
   "ContactFormScreen",
 );
+const AddressFormScreen = lazyRouteComponent(
+  () => import("@/screens/AddressFormScreen"),
+  "AddressFormScreen",
+);
 const ComplexListScreen = lazyRouteComponent(
   () => import("@/screens/ComplexListScreen"),
   "ComplexListScreen",
@@ -207,6 +214,10 @@ const AuditLogListScreen = lazyRouteComponent(
 const SettingsScreen = lazyRouteComponent(
   () => import("@/screens/SettingsScreen"),
   "SettingsScreen",
+);
+const MaintenanceFormSettingsScreen = lazyRouteComponent(
+  () => import("@/screens/SettingsScreen"),
+  "MaintenanceFormSettingsScreen",
 );
 const ProfileSettingsScreen = lazyRouteComponent(
   () => import("@/screens/SettingsScreen"),
@@ -391,6 +402,8 @@ function RootProviders() {
           <Outlet />
         </SessionProvider>
       )}
+      <Toaster />
+      <UpdatePrompt />
     </QueryClientProvider>
   );
 }
@@ -778,9 +791,15 @@ export const routeTree = rootRoute.addChildren([
     // The visit form needs the elevator for everything it draws first — its
     // name, its contract, whether it has a contract at all — so it is warmed
     // here, and a technician arriving from the elevator page finds it cached.
-    shellChild("/elevators/$id/visits/new", VisitFormScreen, ({ params }) =>
-      queryClient.ensureQueryData(elevatorQuery(params.id)),
-    ),
+    shellChild("/elevators/$id/visits/new", VisitFormScreen, async ({ params }) => {
+      await Promise.all([
+        queryClient.ensureQueryData(elevatorQuery(params.id)),
+        // The firm's form, read afresh on every arrival: its `loaded_at` is
+        // what the visit echoes. prefetch, not ensure — a role the server
+        // refuses must still reach the screen that tells it so.
+        queryClient.prefetchQuery(checklistTemplateQuery(params.id)),
+      ]);
+    }),
     shellChild("/elevators/$id/faults/new", FaultCreateScreen, ({ params }) =>
       queryClient.ensureQueryData(elevatorQuery(params.id)),
     ),
@@ -809,6 +828,13 @@ export const routeTree = rootRoute.addChildren([
       queryClient.ensureQueryData(customerQuery(params.id)),
     ),
     shellChild("/customers/$id/contacts/$contactId", ContactFormScreen, ({ params }) =>
+      queryClient.ensureQueryData(customerQuery(params.id)),
+    ),
+    // Same shape as the contact routes, for the saved addresses.
+    shellChild("/customers/$id/addresses/new", AddressFormScreen, ({ params }) =>
+      queryClient.ensureQueryData(customerQuery(params.id)),
+    ),
+    shellChild("/customers/$id/addresses/$addressId", AddressFormScreen, ({ params }) =>
       queryClient.ensureQueryData(customerQuery(params.id)),
     ),
     shellChild(
@@ -1010,12 +1036,15 @@ export const routeTree = rootRoute.addChildren([
     shellChild("/plan/calendar", PlanCalendarScreen, undefined, calendarSearch),
     // A technician's landing screen, so it is warmed before the first paint.
     // The week is not: it may be two months, and is one tap away.
-    // Today is the route; this month's list is warmed beside it, as before,
-    // so "Bu hafta" — one tap away — opens without a wait.
+    // Today is the route; the week's month lists are warmed beside it, so
+    // "Bu hafta" — one tap away — opens without a wait. A week that starts in
+    // last month needs both months, or it opens on a skeleton.
     shellChild("/today", TodayScreen, async () => {
       await Promise.all([
         queryClient.ensureQueryData(routeQuery({ technician: "me", date: todayIso() })),
-        queryClient.ensureQueryData(plannedVisitListQuery(myPlanParams(periodOf(todayIso())))),
+        ...periodsForWeek(todayIso()).map((period) =>
+          queryClient.ensureQueryData(plannedVisitListQuery(myPlanParams(period))),
+        ),
       ]);
     }),
     shellChild("/week", WeekScreen),
@@ -1046,6 +1075,11 @@ export const routeTree = rootRoute.addChildren([
     // session list is the evidence that a password change did what it said,
     // and a list that arrives after the form has already been read is a list
     // nobody looks at twice.
+    // The firm's maintenance form. prefetch, not ensure: a refusal belongs on
+    // the screen, not in the router's error boundary.
+    shellChild("/settings/maintenance-form", MaintenanceFormSettingsScreen, () =>
+      queryClient.prefetchQuery(checklistTemplateQuery()),
+    ),
     shellChild("/settings/profile", ProfileSettingsScreen, async () => {
       await Promise.all([
         queryClient.ensureQueryData(currentUserQuery()),
@@ -1070,6 +1104,13 @@ export const routeTree = rootRoute.addChildren([
 // The page scrolls the document now (see AppShell), so the router can do what
 // a browser does: put each page back where it was on back/forward, and start a
 // new page at the top.
+declare module "@tanstack/history" {
+  interface HistoryState {
+    /** Set by the customer create form when the billing address request failed. */
+    addressNotSaved?: boolean;
+  }
+}
+
 export const router = createRouter({ routeTree, scrollRestoration: true });
 
 export { RouterProvider };

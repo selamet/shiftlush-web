@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Moon, Sun, Pencil, Trash2, Printer, Search } from "lucide-react";
 import demoElevators from "@fixtures/demo-elevators.json";
@@ -7,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Alert } from "@/components/ui/alert";
+import { toast } from "@/lib/toast";
+import { ChecklistField } from "@/components/visits/ChecklistField";
+import type { Checklist, FormSection } from "@/lib/visit";
 import { AttachmentsPanel } from "@/components/attachments/AttachmentsPanel";
 import type { Attachment } from "@/api/queries";
 import { InspectionLabel } from "@/components/ui/inspection-label";
@@ -75,7 +79,22 @@ function Section({ title, children }: { title: string; children: React.ReactNode
  * it exists so token and component changes can be reviewed against the design
  * without opening a product screen.
  */
+/** Two periods of a form, so the specimen shows sections the way a six-monthly visit does. */
+const DEMO_SECTIONS: FormSection[] = [
+  {
+    periodId: "monthly",
+    name: "1",
+    items: ["a", "b", "c", "d"].map((id) => ({ id: `m-${id}`, label: `Lorem ipsum ${id}` })),
+  },
+  {
+    periodId: "half",
+    name: "6",
+    items: ["a", "b", "c"].map((id) => ({ id: `h-${id}`, label: `Dolor sit amet ${id}` })),
+  },
+];
+
 export function StyleGuide() {
+  const [checklist, setChecklist] = useState<Checklist>({});
   const { t } = useTranslation();
   const { theme, toggle } = useTheme();
 
@@ -222,6 +241,39 @@ export function StyleGuide() {
             {t("styleguide.labelRule")}
           </p>
         </Section>
+
+        {/* Notices and the checklist: the two pieces with motion and state,
+            which a static specimen cannot show. */}
+        <Section title="Toast">
+          <div className="flex flex-wrap gap-2">
+            <Button variant="secondary" onClick={() => toast.success(t("contractDetail.activated"))}>
+              success
+            </Button>
+            <Button variant="secondary" onClick={() => toast.info(t("elevator.hints.mostFieldsOptional"))}>
+              info
+            </Button>
+            <Button variant="secondary" onClick={() => toast.warning(t("elevator.hints.noCarDoor"))}>
+              warning
+            </Button>
+            <Button
+              variant="secondary"
+              onClick={() =>
+                toast.error(t("errors.NO_ACTIVE_CONTRACT_FOR_ELEVATOR"), {
+                  description: `${t("errors.requestIdLabel")}: 7f3a9c21`,
+                })
+              }
+            >
+              error
+            </Button>
+          </div>
+        </Section>
+
+        <Section title={t("visit.checklist")}>
+          <div className="max-w-3xl">
+            <ChecklistField sections={DEMO_SECTIONS} checklist={checklist} onChange={setChecklist} required />
+          </div>
+        </Section>
+
 
         {/* Here as well as on the elevator, because on the elevator it lives
             behind a tab click and the render check only visits routes — which

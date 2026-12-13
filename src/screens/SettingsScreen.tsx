@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { ChecklistTemplateSettings } from "@/screens/ChecklistTemplateSettings";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -91,6 +92,7 @@ function baseline(record: Company): Record<string, string> {
 const TABS = [
   { key: "company", path: "/settings", labelKey: "settings.companyTab" },
   { key: "profile", path: "/settings/profile", labelKey: "settings.profileTab" },
+  { key: "form", path: "/settings/maintenance-form", labelKey: "settings.formTab" },
 ] as const;
 
 /**
@@ -113,6 +115,11 @@ export function SettingsScreen() {
 /** The profile half, addressed by its own route. */
 export function ProfileSettingsScreen() {
   return <Settings tab="profile" />;
+}
+
+/** The firm's maintenance form, addressed by its own route. */
+export function MaintenanceFormSettingsScreen() {
+  return <Settings tab="form" />;
 }
 
 function Settings({ tab }: { tab: (typeof TABS)[number]["key"] }) {
@@ -139,7 +146,9 @@ function Settings({ tab }: { tab: (typeof TABS)[number]["key"] }) {
         ))}
       </div>
 
-      {tab === "company" ? <CompanyTab /> : <ProfileTab />}
+      {tab === "company" && <CompanyTab />}
+      {tab === "profile" && <ProfileTab />}
+      {tab === "form" && <ChecklistTemplateSettings />}
     </div>
   );
 }
@@ -293,16 +302,6 @@ function CompanyForm({ record }: { record: Company }) {
       >
         {/* Only failures that belong to no field. A field error is already
             shown against its input; repeating it here says it twice. */}
-        {details.state.message && (
-          <Alert tone="error" block title={details.state.message}>
-            {details.state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}:{" "}
-                <span className="font-mono">{details.state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
 
         <Section title={t("settings.identity")}>
           <div className="grid gap-4 sm:grid-cols-2">
@@ -565,7 +564,6 @@ function CompanyForm({ record }: { record: Company }) {
           submit the page. */}
       <Section title={t("settings.branding")}>
         <div className="flex flex-col gap-4">
-          {logo.state.message && <Alert tone="error" block title={logo.state.message} />}
 
           <div className="flex flex-wrap items-center gap-4">
             {record.logo_url && logoIsImage ? (
@@ -625,7 +623,6 @@ function MonthlyReportsSwitch({ record }: { record: Company }) {
     <Section title={t("report.settings.title")}>
       <div className="flex flex-col gap-3">
         <p className="text-help text-muted-foreground">{t("report.settings.hint")}</p>
-        {toggle.state.message && <Alert tone="error" block title={toggle.state.message} />}
         <label className="flex items-center gap-2.5" htmlFor="co-monthly-reports">
           <input
             id="co-monthly-reports"

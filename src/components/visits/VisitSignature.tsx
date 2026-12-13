@@ -83,3 +83,46 @@ export function SignatureBlock({
     </div>
   );
 }
+
+/**
+ * The technician's own signature — the paper's box for whoever did the work.
+ * Always names the technician; the image is there when they signed on their
+ * own phone, and absent when the office typed the visit in for them.
+ */
+export function TechnicianSignatureBlock({
+  visit,
+  image,
+}: {
+  visit: MaintenanceVisit;
+  image: Attachment | undefined;
+}) {
+  const { t } = useTranslation();
+  const url = useQuery({
+    queryKey: ["attachment-url", image?.id],
+    queryFn: () => attachmentDownloadUrl(image?.id ?? ""),
+    enabled: Boolean(image),
+    staleTime: 60_000,
+  });
+  const state = visit.technician_signature_state;
+
+  return (
+    <div className="flex flex-col items-start gap-2">
+      {state === "pending" && (
+        <StatusChip weight="outline" icon={Clock}>
+          {t("visit.technicianSignature.pending")}
+        </StatusChip>
+      )}
+      {url.data && (
+        <img
+          src={url.data.download_url}
+          alt={t("visit.technicianSignature.imageAlt", { name: visit.technician_name })}
+          className="h-28 w-full max-w-sm rounded-md border border-border bg-white object-contain"
+        />
+      )}
+      <p className="text-body">{visit.technician_name || "—"}</p>
+      {state === "none" && (
+        <p className="text-help text-muted-foreground">{t("visit.technicianSignature.none")}</p>
+      )}
+    </div>
+  );
+}

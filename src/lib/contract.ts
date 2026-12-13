@@ -8,6 +8,7 @@
  * Istanbul and rendered in Berlin should say what the reader's calendar says.
  */
 import type { Contract } from "@/api/queries";
+import type { Role } from "@/components/layout/nav-config";
 import { addDays, isIsoDate, toIso } from "@/lib/date";
 
 const MS_PER_DAY = 24 * 60 * 60 * 1000;
@@ -112,4 +113,64 @@ export function closedLines(contract: Pick<Contract, "lines">) {
   return (contract.lines ?? [])
     .filter((line) => line.removed_at !== null)
     .sort((a, b) => (b.removed_at ?? "").localeCompare(a.removed_at ?? ""));
+}
+
+/** Who may write contracts — the server's matrix, mirrored to hide what it would refuse. */
+export function canWriteContracts(role: Role | null): boolean {
+  return role === "owner" || role === "admin" || role === "operations";
+}
+
+/**
+ * Whether the contract can be activated by this role.
+ *
+ * Only a draft can be, and only by the roles that may write contracts; the
+ * server enforces both (`CONTRACT_NOT_DRAFT`, permission), this hides the button.
+ */
+export function canActivate(status: string | null | undefined, role: Role | null): boolean {
+  return status === "draft" && canWriteContracts(role);
+}
+
+/**
+ * What can be done to a contract in the state it is in.
+ *
+ * The server accepts more than this — it will renew a draft and edit a
+ * terminated contract — but a button is an invitation, and none of those is
+ * something anyone means to do. A closed contract (terminated, renewed) is a
+ * record; nothing on it is offered.
+ */
+export function contractActions(status: string | null | undefined, role: Role | null) {
+  const writes = canWriteContracts(role);
+  return {
+    activate: canActivate(status, role),
+    edit: writes && (status === "draft" || status === "active"),
+    // An expired contract is renewed to pick its lifts back up.
+    renew: writes && (status === "active" || status === "expired"),
+    // A draft too: it is the only way to let go of the lifts an abandoned
+    // draft is holding.
+    terminate: writes && (status === "draft" || status === "active"),
+    // Putting a lift on, or taking one off, a contract that is over would
+    // rewrite a record of what was covered.
+    elevators: writes && (status === "draft" || status === "active"),
+  };
+}
+
+/**
+ * How the end of the term reads, as a key and its count.
+ *
+ * "-5 days to the end" is arithmetic, not a sentence. A contract that was
+ * closed early says nothing here: its end date is no longer when it ends.
+ */
+export function endCountdown(
+  status: string | null | undefined,
+  daysToEnd: number | null,
+): { key: "daysToEnd" | "endsToday" | "endedDaysAgo"; count: number } | null {
+  if (daysToEnd === null || status === "terminated" || status === "renewed") return null;
+  if (daysToEnd > 0) return { key: "daysToEnd", count: daysToEnd };
+  if (daysToEnd === 0) return { key: "endsToday", count: 0 };
+  return { key: "endedDaysAgo", count: -daysToEnd };
+}
+
+/** A renewal's dates as typed: both real dates, the end after the start. */
+export function renewalDatesValid(start: string, end: string): boolean {
+  return isIsoDate(start) && isIsoDate(end) && end > start;
 }

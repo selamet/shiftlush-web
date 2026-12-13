@@ -110,15 +110,9 @@ export function FaultCreateScreen() {
           submit(body);
         }}
       >
-        {(state.message || orphaned.length > 0) && (
-          <Alert tone="error" block title={state.message || orphaned[0]}>
-            {state.reference && (
-              <p className="text-help">
-                {t("errors.requestIdLabel")}: <span className="font-mono">{state.reference}</span>
-              </p>
-            )}
-          </Alert>
-        )}
+        {/* A failure that names no field is a toast (see useSubmit). What is
+            left here is the rare field error with no field on screen. */}
+        {orphaned.length > 0 && <Alert tone="error" block title={orphaned[0]} />}
 
         <Field
           label={t("fault.fields.description")}

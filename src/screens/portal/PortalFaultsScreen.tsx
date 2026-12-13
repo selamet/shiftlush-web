@@ -21,6 +21,7 @@ import { Button } from "@/components/ui/button";
 import { Field, Textarea } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { FaultStatusChip } from "@/components/ui/status-chip";
+import { toast } from "@/lib/toast";
 
 /** The emergency services' number — not the firm's. */
 const EMERGENCY_NUMBER = "112";
@@ -110,6 +111,7 @@ function ReportForm({
   const [trapped, setTrapped] = useState(false);
 
   const report = useMutation({
+    onError: (error) => toast.error(errorMessage(error, t)),
     mutationFn: (body: Parameters<typeof portalReportFault>[0]) => portalReportFault(body, idempotencyKey),
     onSuccess: async (fault) => {
       await queryClient.invalidateQueries({ queryKey: portalKeys.all });
@@ -131,7 +133,6 @@ function ReportForm({
         });
       }}
     >
-      {report.isError && <Alert tone="error" block title={errorMessage(report.error, t)} />}
 
       <Field label={t("portal.faults.lift")} htmlFor="portal-fault-lift" required bindChild={false}>
         <SearchableSelect

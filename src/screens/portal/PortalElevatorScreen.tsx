@@ -8,6 +8,7 @@ import {
   portalElevatorQuery,
   portalFileUrl,
   portalInspectionsQuery,
+  portalVisitFormPdf,
   portalVisitsQuery,
   type PortalFile,
   type PortalInspection,
@@ -16,6 +17,7 @@ import {
 import { toDisplay } from "@/lib/date";
 import { enumLabel } from "@/lib/i18n";
 import { openSignedUrl } from "@/lib/open-signed-url";
+import { FileOffer } from "@/components/billing/FileOffer";
 import { cn } from "@/lib/utils";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { Button, buttonVariants } from "@/components/ui/button";
@@ -168,8 +170,8 @@ function VisitCard({ visit }: { visit: PortalVisit }) {
       {attention.length > 0 ? (
         <ul className="flex flex-col gap-1">
           {attention.map((item) => (
-            <li key={item.item} className="flex items-center justify-between gap-2 text-help">
-              <span>{enumLabel("visit.checklistItem", item.item)}</span>
+            <li key={`${item.section}-${item.order}`} className="flex items-center justify-between gap-2 text-help">
+              <span>{item.label}</span>
               <ChecklistResultChip value={item.result} />
             </li>
           ))}
@@ -185,13 +187,21 @@ function VisitCard({ visit }: { visit: PortalVisit }) {
           <summary className="cursor-pointer text-primary">{t("portal.lift.fullChecklist", { count: visit.items.length })}</summary>
           <ul className="mt-2 flex flex-col gap-1">
             {visit.items.map((item) => (
-              <li key={item.item} className="flex items-center justify-between gap-2">
-                <span>{enumLabel("visit.checklistItem", item.item)}</span>
+              <li key={`${item.section}-${item.order}`} className="flex items-center justify-between gap-2">
+                <span>{item.label}</span>
                 <ChecklistResultChip value={item.result} />
               </li>
             ))}
           </ul>
         </details>
+      )}
+      {visit.status === "completed" && (
+        <FileOffer
+          label={t("visit.formPdf")}
+          filename={t("visit.formPdfName", { date: visit.visit_date })}
+          fetchFile={() => portalVisitFormPdf(visit.id)}
+          canOpen
+        />
       )}
       {photos.length > 0 && (
         <div className="flex flex-wrap gap-2">

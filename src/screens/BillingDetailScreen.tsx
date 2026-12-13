@@ -34,13 +34,16 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { InvoiceStatusChip, StatusChip } from "@/components/ui/status-chip";
+import { toast } from "@/lib/toast";
 
 /** Every write here moves the draft's totals, so each one refetches the draft and the lists. */
 function useBillingMutation<TInput, TResult>(run: (input: TInput) => Promise<TResult>) {
   const queryClient = useQueryClient();
+  const { t } = useTranslation();
   return useMutation({
     mutationFn: run,
     onSuccess: () => queryClient.invalidateQueries({ queryKey: invoiceKeys.all }),
+    onError: (error) => toast.error(errorMessage(error, t)),
   });
 }
 
@@ -314,7 +317,7 @@ function ManualLineForm({ draftId, onDone }: { draftId: string; onDone: () => vo
         );
       }}
     >
-      {(error || add.isError) && <Alert tone="error" block title={error || errorMessage(add.error, t)} />}
+      {error && <Alert tone="error" block title={error} />}
       <Field label={t("billing.fields.description")} htmlFor="line-description" required>
         <Input name="description" required maxLength={500} />
       </Field>
@@ -425,7 +428,6 @@ function IssueDialog({ draft, onClose }: { draft: InvoiceDraft; onClose: () => v
         <h2 className="text-cardtitle">{t("billing.issueTitle")}</h2>
         <p className="text-body text-muted-foreground">{t("billing.issueBody")}</p>
         {blocker && <Alert tone="warning" block title={t("billing.needsPriceBlocker", { count: blocker.unpriced })} />}
-        {issue.isError && <Alert tone="error" block title={errorMessage(issue.error, t)} />}
         <Field label={t("billing.fields.invoiceNumber")} htmlFor="issue-number" required>
           <Input name="invoice_number" required maxLength={40} autoComplete="off" />
         </Field>
@@ -459,7 +461,6 @@ function PaidDialog({ draft, onClose }: { draft: InvoiceDraft; onClose: () => vo
         }}
       >
         <h2 className="text-cardtitle">{t("billing.paidTitle")}</h2>
-        {paid.isError && <Alert tone="error" block title={errorMessage(paid.error, t)} />}
         <Field label={t("billing.fields.paidOn")} htmlFor="paid-on" required bindChild={false}>
           <DatePicker id="paid-on" value={date} onChange={setDate} max={todayIso()} required />
         </Field>
@@ -514,7 +515,6 @@ function CancelDialog({ draft, onClose }: { draft: InvoiceDraft; onClose: () => 
         }}
       >
         <h2 className="text-cardtitle">{t("billing.cancelTitle")}</h2>
-        {cancel.isError && <Alert tone="error" block title={errorMessage(cancel.error, t)} />}
         <Field label={t("billing.cancelReason")} htmlFor="cancel-reason" required>
           <Textarea
             name="reason"

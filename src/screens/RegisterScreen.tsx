@@ -4,7 +4,6 @@ import { registerCompany, type TokenResponse } from "@/api/queries";
 import { setAccessToken } from "@/api/client";
 import { formValues, useIdempotencyKey, useSubmit } from "@/lib/form";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { PublicShell } from "@/screens/PublicShell";
@@ -46,7 +45,6 @@ export function RegisterScreen() {
           <p className="text-body text-muted-foreground">{t("auth.registerSubtitle")}</p>
         </div>
 
-        {state.message && <Alert tone="error" block title={state.message} />}
 
         <Field
           label={t("company.fields.legalName")}

@@ -5,7 +5,6 @@ import { MailCheck } from "lucide-react";
 import { confirmPasswordReset, requestPasswordReset } from "@/api/queries";
 import { formValues, useSubmit } from "@/lib/form";
 import { MIN_PASSWORD_LENGTH } from "@/lib/password";
-import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input } from "@/components/ui/field";
 import { PublicShell } from "@/screens/PublicShell";
@@ -52,7 +51,6 @@ export function PasswordResetRequestScreen() {
             <p className="text-body text-muted-foreground">{t("auth.resetSubtitle")}</p>
           </div>
 
-          {state.message && <Alert tone="error" block title={state.message} />}
 
           <Field
             label={t("user.fields.email")}
@@ -111,7 +109,6 @@ export function PasswordResetConfirmScreen() {
         {/* A dead link is the common case here, not an edge one: these expire
             in an hour and are used once. Saying which of the two happened is
             what lets the user decide whether to ask for a new one. */}
-        {state.message && <Alert tone="error" block title={state.message} />}
 
         <Field
           label={t("auth.newPassword")}

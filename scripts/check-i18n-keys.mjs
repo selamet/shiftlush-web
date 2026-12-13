@@ -77,7 +77,6 @@ const RUNTIME_NAMESPACES = [
   "attachment.category",
   "address.type",
   "visit.status",
-  "visit.checklistItem",
   "visit.checklistResult",
   "outbox.kind",
   "notification.kind",

@@ -1,23 +1,20 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Search, Menu, X, Moon, Sun, FlaskConical } from "lucide-react";
+import { Search, Menu, X, Moon, Sun } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { VerificationBanner } from "@/components/layout/VerificationBanner";
 import { useSession } from "@/lib/session";
 import { useTheme } from "@/lib/theme";
-import { enumLabel } from "@/lib/i18n";
-import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select";
 import { Button } from "@/components/ui/button";
 import { Modal } from "@/components/ui/modal";
 import { OutboxDriver, OutboxIndicator } from "@/components/outbox/Outbox";
 import { NotificationBell } from "@/components/notifications/NotificationBell";
 import { UserMenu } from "./UserMenu";
 import { Sidebar, SidebarNav, SidebarSkeleton } from "./Sidebar";
-import { ROLES, type Role } from "./nav-config";
 
 function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
   const { t } = useTranslation();
-  const { fullName, role, setRole, userId } = useSession();
+  const { fullName, role, userId } = useSession();
   const { theme, toggle } = useTheme();
 
   return (
@@ -49,25 +46,6 @@ function Topbar({ onOpenMenu }: { onOpenMenu: () => void }) {
 
       <div className="ml-auto flex items-center gap-2">
         <OutboxIndicator userId={userId} />
-        {/* Dev affordance: the role normally comes from the session. It is
-            exposed here so the role-scoped navigation and the hidden financial
-            fields can be reviewed without five accounts. Remove once the real
-            auth flow lands. */}
-        {role && (
-          <span className="hidden items-center gap-1.5 md:inline-flex">
-            <FlaskConical className="size-3.5 shrink-0 text-subtle" aria-hidden="true" />
-            <SearchableSelect
-              size="sm"
-              className="w-40"
-              aria-label={t("user.fields.role")}
-              value={role}
-              onChange={(next) => {
-                if (next) setRole(next as Role);
-              }}
-              options={enumOptions(ROLES, (value) => enumLabel("user.role", value))}
-            />
-          </span>
-        )}
         {/* Every role has notifications — each person's own — so the bell is
             not role-gated. Only once there is a session to ask under; the
             skeleton topbar during restore has none. */}
