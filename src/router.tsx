@@ -61,6 +61,7 @@ import { elevatorInspectionParams } from "@/lib/inspections";
 import { ACTIVE_STATUSES, MY_ACTIVE_STATUSES, boardParams, myFaultParams } from "@/lib/faults";
 import { SessionProvider, ensureSession, type SessionOverride } from "@/lib/session";
 import { Toaster } from "@/components/ui/toaster";
+import { UpdatePrompt } from "@/components/layout/UpdatePrompt";
 import {
   PortalSessionProvider,
   ensurePortalSession,
@@ -402,6 +403,7 @@ function RootProviders() {
         </SessionProvider>
       )}
       <Toaster />
+      <UpdatePrompt />
     </QueryClientProvider>
   );
 }
