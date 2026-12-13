@@ -1,4 +1,5 @@
 import {
+  House,
   Building2,
   Users,
   LayoutGrid,
@@ -51,6 +52,13 @@ export const NAV_GROUPS: NavGroup[] = [
   {
     labelKey: "nav.groups.records",
     items: [
+      {
+        // The office's first screen: what needs it today.
+        to: "/home",
+        labelKey: "home.title",
+        icon: House,
+        roles: ["owner", "admin", "operations"],
+      },
       {
         to: "/customers",
         labelKey: "customer.title",

@@ -108,9 +108,11 @@ describe("rows that stand out", () => {
 });
 
 describe("homePath", () => {
-  it("sends a technician to today's list, an accountant to billing, and everybody else to the lifts", () => {
+  it("sends a technician to today's list, an accountant to billing, the office home, and nobody known to the lifts", () => {
     expect(homePath("technician")).toBe("/today");
-    expect(homePath("owner")).toBe("/elevators");
+    expect(homePath("owner")).toBe("/home");
+    expect(homePath("admin")).toBe("/home");
+    expect(homePath("operations")).toBe("/home");
     expect(homePath("accountant")).toBe("/billing");
     expect(homePath(null)).toBe("/elevators");
   });

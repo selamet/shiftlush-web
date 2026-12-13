@@ -1552,6 +1552,18 @@ export type InspectionEdit = Schemas["PatchedInspectionEditRequest"];
 /** A defect's status, fix date and description. */
 export type NonConformityEdit = Schemas["PatchedNonConformityEditRequest"];
 
+export type Attention = Schemas["Attention"];
+
+export const attentionKeys = { all: ["attention"] as const } as const;
+
+/** What needs the office today, as counts (`GET /attention/`). */
+export function attentionQuery() {
+  return queryOptions({
+    queryKey: attentionKeys.all,
+    queryFn: ({ signal }) => api.get<Attention>("/attention/", { signal }),
+  });
+}
+
 export const inspectionKeys = {
   all: ["inspections"] as const,
   list: (params: ListParams) => ["inspections", "list", params] as const,

@@ -227,7 +227,8 @@
       "serialNumber": "Asansör seri no",
       "riskNotes": "Risk analizi / ek bilgi",
       "times": "Başlama – bitiş",
-      "customer": "Müşteri"
+      "customer": "Müşteri",
+      "hasFault": "Arıza"
     },
     "status": {
       "completed": "Tamamlandı",
@@ -322,7 +323,8 @@
     "faults": {
       "open": "Arıza aç",
       "openAnother": "Bir arıza daha aç"
-    }
+    },
+    "noFaultOpened": "Arıza açılmamış"
   },
   "outbox": {
     "title": "Gönderilmeyi bekleyenler",
@@ -944,7 +946,8 @@
     "CHECKLIST_PERIOD_MONTHS_TAKEN": "Bu aralıkta bir bakım türü zaten var",
     "CHECKLIST_LAST_PERIOD": "Son bakım türü arşivlenemez",
     "CHECKLIST_REORDER_MISMATCH": "Maddeler bu arada değişmiş. Sayfayı yenileyip tekrar sıralayın",
-    "FAULT_VISIT_OTHER_ELEVATOR": "Seçilen bakım kaydı bu asansöre ait değil."
+    "FAULT_VISIT_OTHER_ELEVATOR": "Seçilen bakım kaydı bu asansöre ait değil.",
+    "PRICE_INCREASE_WITHOUT_TERMS": "Fiyat artışı için mali koşulların kopyalanması gerekir."
   },
   "nav": {
     "groups": {
@@ -1635,7 +1638,9 @@
       "map": "Günün durakları haritada",
       "empty": "Bu gün için planlanmış bakım yok.",
       "fromStart": "Firmanın başlangıç noktasından"
-    }
+    },
+    "refusedTitle": "{{count}} bakım kaydı sunucu tarafından kabul edilmedi",
+    "refusedOpen": "Düzeltmek için bekleyen kayıtlara gidin"
   },
   "fault": {
     "title": "Arızalar",
@@ -2120,5 +2125,27 @@
     "addPeriodTitle": "Yeni bakım türü",
     "addPeriodHint": "Uzun aralıklı bir bakım, kendinden kısa aralıklı türlerin maddelerini de içerir.",
     "addPeriod": "Bakım türü ekle"
+  },
+  "home": {
+    "title": "Ana sayfa",
+    "intro": "Bugün ilgilenilmesi gerekenler",
+    "allClear": "Şu an bekleyen bir iş yok.",
+    "groups": {
+      "faults": "Arızalar",
+      "work": "Bakım ve muayene",
+      "money": "Sözleşme ve fatura"
+    },
+    "cards": {
+      "emergency": "Acil arıza (mahsur kalan)",
+      "unassignedFaults": "Kimse gönderilmemiş arıza",
+      "activeFaults": "Açık arıza",
+      "overdue": "Bu ay gecikmiş bakım",
+      "unassigned": "Bu ay teknisyen atanmamış bakım",
+      "attention": "\"Hayır\" cevabı olup arıza açılmamış bakım (son 30 gün)",
+      "inspections": "30 gün içinde muayene veya düzeltme süresi",
+      "ending": "30 gün içinde biten sözleşme",
+      "drafts": "Taslakta bekleyen sözleşme",
+      "needsPrice": "Fiyat bekleyen fatura taslağı"
+    }
   }
 }

@@ -108,6 +108,30 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/attention/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description What needs the office today, as counts, for the office's home screen.
+         *
+         *     Each count is what the matching list returns for the filters its card links
+         *     with. A section the role may not read is null. The office's alone: a
+         *     technician's day is `/today`, and their reads are narrowed to their
+         *     customers, which these firm-wide counts are not.
+         */
+        get: operations["attention_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/audit-logs/": {
         parameters: {
             query?: never;
@@ -3611,6 +3635,55 @@ export interface components {
          * @enum {string}
          */
         AttachmentObjectType: "elevator" | "building" | "contract" | "customer" | "company" | "user" | "maintenance_visit" | "fault" | "inspection";
+        Attention: {
+            /** Format: date */
+            today: string;
+            plan: components["schemas"]["AttentionPlan"] | null;
+            faults: components["schemas"]["AttentionFaults"] | null;
+            visits: components["schemas"]["AttentionVisits"] | null;
+            contracts: components["schemas"]["AttentionContracts"] | null;
+            inspections: components["schemas"]["AttentionInspections"] | null;
+            billing: components["schemas"]["AttentionBilling"] | null;
+        };
+        AttentionBilling: {
+            drafts: number;
+            /** @description Drafts with a line still waiting for a price. */
+            needs_price: number;
+        };
+        AttentionContracts: {
+            /** @description Active, ending within 30 days. */
+            ending: number;
+            /** @description Drafts, renewals among them. */
+            drafts: number;
+        };
+        AttentionFaults: {
+            /** @description Open, assigned or on site. */
+            active: number;
+            /** @description Active, with priority emergency. */
+            emergency: number;
+            /** @description Open: nobody sent yet. */
+            unassigned: number;
+        };
+        AttentionInspections: {
+            /** @description GET /inspections/due/?days=30, counted. */
+            due: number;
+            /** @description Of those, already past their date. */
+            overdue: number;
+        };
+        AttentionPlan: {
+            /** @description This month, "YYYY-MM". */
+            period: string;
+            /** @description Planned this month, due before today. */
+            overdue: number;
+            /** @description Planned this month, with nobody named. */
+            unassigned: number;
+        };
+        AttentionVisits: {
+            /** @description Visits since `since` with an attention answer and no fault opened from them. */
+            attention_without_fault: number;
+            /** Format: date */
+            since: string;
+        };
         AuditLog: {
             /** Format: uuid */
             readonly company_id: string;
@@ -4010,6 +4083,8 @@ export interface components {
             readonly billing_period: components["schemas"]["BillingPeriodEnum"];
             readonly auto_renew: boolean;
             readonly renewal_notice_days: number;
+            /** Format: decimal */
+            readonly renewal_increase_percent: string | null;
             /** Format: uuid */
             readonly previous_contract_id: string | null;
             /** Format: date */
@@ -4068,6 +4143,8 @@ export interface components {
             auto_renew?: boolean;
             /** Format: int64 */
             renewal_notice_days?: number;
+            /** Format: decimal */
+            renewal_increase_percent?: string | null;
             notes?: string;
         };
         /**
@@ -6157,6 +6234,8 @@ export interface components {
             auto_renew?: boolean;
             /** Format: int64 */
             renewal_notice_days?: number;
+            /** Format: decimal */
+            renewal_increase_percent?: string | null;
             notes?: string;
         };
         /**
@@ -6903,6 +6982,8 @@ export interface components {
             copy_terms: boolean;
             /** @default false */
             activate: boolean;
+            /** Format: decimal */
+            price_increase_percent?: string | null;
         };
         ReorderRequest: {
             item_ids: string[];
@@ -7430,6 +7511,7 @@ export interface components {
          *     * `REPORT_FILE_CANNOT_BE_DELETED` - A monthly report's file belongs to the report and cannot be deleted
          *     * `CATEGORY_NOT_UPLOADABLE` - Files of this category are made by the server and cannot be uploaded
          *     * `DUPLICATE_INVOICE_NUMBER` - Another issued invoice of this company already has this number
+         *     * `PRICE_INCREASE_WITHOUT_TERMS` - A price increase needs the terms copied: without them there are no prices
          *     * `FAULT_VISIT_OTHER_ELEVATOR` - The visit named as the fault's source is of another elevator
          *     * `FAULT_TRANSITION_NOT_ALLOWED` - The fault is not in a state this action can be taken from
          *     * `PLAN_ROW_CLOSED` - The planned visit is done or cancelled; its day can no longer change
@@ -7461,7 +7543,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "FAULT_VISIT_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -7646,6 +7728,25 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UploadUrlResponse"];
+                };
+            };
+        };
+    };
+    attention_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Attention"];
                 };
             };
         };
@@ -11531,6 +11632,8 @@ export interface operations {
                 attention?: string;
                 customer?: string;
                 elevator?: string;
+                /** @description true: visits a fault was opened from (source_visit); false: none. */
+                has_fault?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -11723,6 +11826,8 @@ export interface operations {
                 attention?: string;
                 customer?: string;
                 elevator?: string;
+                /** @description true: visits a fault was opened from (source_visit); false: none. */
+                has_fault?: boolean;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /**
