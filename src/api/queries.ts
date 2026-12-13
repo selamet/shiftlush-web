@@ -1508,8 +1508,11 @@ export function resolveFault(id: string, body: Schemas["ResolveRequest"]) {
   return api.post<Fault>(`/faults/${id}/resolve/`, body);
 }
 
-export function closeFault(id: string) {
-  return api.post<Fault>(`/faults/${id}/close/`);
+export type FaultCloseBody = Schemas["CloseRequest"];
+
+/** With labour and/or parts (net of VAT), the invoice line arrives priced. */
+export function closeFault(id: string, body: FaultCloseBody = {}) {
+  return api.post<Fault>(`/faults/${id}/close/`, body);
 }
 
 export function cancelFault(id: string, reason: string) {

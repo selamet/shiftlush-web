@@ -1382,7 +1382,12 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** @description The office has checked the work. From `resolved`. */
+        /**
+         * @description The office has checked the work. From `resolved`.
+         *
+         *     With `labour_amount` and/or `parts_amount` (net of VAT) the fault's
+         *     invoice line arrives priced.
+         */
         post: operations["faults_close_create"];
         delete?: never;
         options?: never;
@@ -3891,6 +3896,13 @@ export interface components {
             /** @description With ?elevator: false when the lift has no completed periodic visit, so the suggestion is only the shortest period. */
             periodic_history?: boolean;
         };
+        /** @description What the repair is billed at, net of VAT. Both optional. */
+        CloseRequest: {
+            /** Format: decimal */
+            labour_amount?: string | null;
+            /** Format: decimal */
+            parts_amount?: string | null;
+        };
         CollectionApplication: {
             /** Format: uuid */
             readonly invoice: string;
@@ -4772,6 +4784,10 @@ export interface components {
             readonly parts_used: string;
             readonly billable: boolean | null;
             readonly billable_overridden: boolean;
+            /** Format: decimal */
+            readonly labour_amount: string | null;
+            /** Format: decimal */
+            readonly parts_amount: string | null;
             /** @description Seconds from the report to the technician arriving; null until they arrive. */
             readonly response_time_seconds: number | null;
             /** @description Seconds from the report to its resolution; null until resolved. */
@@ -5571,6 +5587,7 @@ export interface components {
          *     * `visit_assigned` - Planned visits assigned
          *     * `fault_reported` - Fault reported
          *     * `fault_emergency` - Emergency fault reported
+         *     * `fault_escalated` - Emergency fault still unassigned
          *     * `fault_assigned` - Fault assigned
          *     * `fault_resolved` - Fault resolved
          *     * `inspection_due` - Periodic inspection due
@@ -5583,7 +5600,7 @@ export interface components {
          *     * `visit_attention` - Visit recorded with attention answers
          * @enum {string}
          */
-        NotificationKind: "contract_renewal_due" | "contract_expired" | "contract_auto_renewed" | "contract_auto_renewal_blocked" | "maintenance_overdue" | "visit_assigned" | "fault_reported" | "fault_emergency" | "fault_assigned" | "fault_resolved" | "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label" | "billing_vat_missing" | "invoice_drafts_ready" | "monthly_reports_ready" | "visit_attention";
+        NotificationKind: "contract_renewal_due" | "contract_expired" | "contract_auto_renewed" | "contract_auto_renewal_blocked" | "maintenance_overdue" | "visit_assigned" | "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved" | "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label" | "billing_vat_missing" | "invoice_drafts_ready" | "monthly_reports_ready" | "visit_attention";
         NotificationPreference: {
             kind: components["schemas"]["NotificationKind"];
             email: boolean;
@@ -9832,7 +9849,13 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["CloseRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CloseRequest"];
+                "multipart/form-data": components["schemas"]["CloseRequest"];
+            };
+        };
         responses: {
             200: {
                 headers: {
@@ -12180,6 +12203,7 @@ export interface operations {
                  *     * `visit_assigned` - Planned visits assigned
                  *     * `fault_reported` - Fault reported
                  *     * `fault_emergency` - Emergency fault reported
+                 *     * `fault_escalated` - Emergency fault still unassigned
                  *     * `fault_assigned` - Fault assigned
                  *     * `fault_resolved` - Fault resolved
                  *     * `inspection_due` - Periodic inspection due
@@ -12191,7 +12215,7 @@ export interface operations {
                  *     * `monthly_reports_ready` - Monthly reports ready
                  *     * `visit_attention` - Visit recorded with attention answers
                  */
-                kind?: "billing_vat_missing" | "contract_auto_renewal_blocked" | "contract_auto_renewed" | "contract_expired" | "contract_renewal_due" | "correction_deadline_near" | "correction_deadline_passed" | "fault_assigned" | "fault_emergency" | "fault_reported" | "fault_resolved" | "inspection_due" | "inspection_red_label" | "invoice_drafts_ready" | "maintenance_overdue" | "monthly_reports_ready" | "visit_assigned" | "visit_attention";
+                kind?: "billing_vat_missing" | "contract_auto_renewal_blocked" | "contract_auto_renewed" | "contract_expired" | "contract_renewal_due" | "correction_deadline_near" | "correction_deadline_passed" | "fault_assigned" | "fault_emergency" | "fault_escalated" | "fault_reported" | "fault_resolved" | "inspection_due" | "inspection_red_label" | "invoice_drafts_ready" | "maintenance_overdue" | "monthly_reports_ready" | "visit_assigned" | "visit_attention";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */

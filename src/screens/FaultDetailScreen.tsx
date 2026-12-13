@@ -17,6 +17,7 @@ import {
   assignFault,
   cancelFault,
   closeFault,
+  type FaultCloseBody,
   elevatorKeys,
   faultAttachmentsQuery,
   faultKeys,
@@ -28,7 +29,8 @@ import {
 } from "@/api/queries";
 import type { FaultPriority } from "@/api/enums";
 import { errorMessage } from "@/api/errors";
-import { formatDateTime, formatPhone, telHref } from "@/lib/format";
+import { formatDateTime, formatMoney, formatPhone, telHref } from "@/lib/format";
+import { parseMoneyInput, sumMoney } from "@/lib/money";
 import { enumLabel } from "@/lib/i18n";
 import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select";
 import { useSession } from "@/lib/session";
@@ -48,8 +50,7 @@ import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
-import { ConfirmDialog } from "@/components/ui/confirm-dialog";
-import { Field, Textarea } from "@/components/ui/field";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { FaultPriorityChip, FaultStatusChip } from "@/components/ui/status-chip";
 import { toast } from "@/lib/toast";
@@ -110,7 +111,7 @@ export function FaultDetailScreen() {
 
   const arrive = useFaultMutation(() => arriveAtFault(faultId));
   const assign = useFaultMutation((who: string) => assignFault(faultId, who));
-  const close = useFaultMutation(() => closeFault(faultId));
+  const close = useFaultMutation((body: FaultCloseBody) => closeFault(faultId, body));
   const resolve = useFaultMutation((body: Parameters<typeof resolveFault>[1]) =>
     resolveFault(faultId, body),
   );
@@ -214,6 +215,17 @@ export function FaultDetailScreen() {
         <Fact label={t("fault.fields.billable")}>
           <BillableValue fault={fault} />
         </Fact>
+        {(fault.labour_amount !== null || fault.parts_amount !== null) && (
+          <Fact label={t("fault.fields.repairAmount")}>
+            {formatMoney(sumMoney([fault.labour_amount, fault.parts_amount]))}
+            <span className="block text-help text-muted-foreground">
+              {t("fault.repairBreakdown", {
+                labour: formatMoney(fault.labour_amount ?? "0"),
+                parts: formatMoney(fault.parts_amount ?? "0"),
+              })}
+            </span>
+          </Fact>
+        )}
       </section>
 
       <Section title={t("fault.fields.description")}>
@@ -414,17 +426,14 @@ export function FaultDetailScreen() {
           onSubmit={(reason) => cancel.mutate(reason, { onSuccess: () => setDialog(null) })}
         />
       )}
-      <ConfirmDialog
-        open={dialog === "close"}
-        title={t("fault.closeTitle", { reference: fault.reference })}
-        body={t("fault.closeBody")}
-        confirmLabel={t("fault.actions.close")}
-        onConfirm={() => {
-          close.mutate(undefined);
-          setDialog(null);
-        }}
-        onCancel={() => setDialog(null)}
-      />
+      {dialog === "close" && (
+        <CloseDialog
+          fault={fault}
+          pending={close.isPending}
+          onCancel={() => setDialog(null)}
+          onSubmit={(body) => close.mutate(body, { onSuccess: () => setDialog(null) })}
+        />
+      )}
     </div>
   );
 }
@@ -518,6 +527,75 @@ function ResolveDialog({
 }
 
 /** Cancelling needs a reason: the fault stays on the record, and so does why it was dropped. */
+/**
+ * Closing, with what the repair is billed at when the fault is billable. Both
+ * amounts are optional and net of VAT; either one prices the invoice line.
+ */
+function CloseDialog({
+  fault,
+  pending,
+  onCancel,
+  onSubmit,
+}: {
+  fault: Fault;
+  pending: boolean;
+  onCancel: () => void;
+  onSubmit: (body: FaultCloseBody) => void;
+}) {
+  const { t } = useTranslation();
+  const [labour, setLabour] = useState(fault.labour_amount ?? "");
+  const [parts, setParts] = useState(fault.parts_amount ?? "");
+  // Not billable: there is nothing to price, so the dialog only confirms.
+  const priced = fault.billable !== false;
+  const labourValue = labour.trim() ? parseMoneyInput(labour) : null;
+  const partsValue = parts.trim() ? parseMoneyInput(parts) : null;
+  const invalid = (labour.trim() !== "" && labourValue === null) || (parts.trim() !== "" && partsValue === null);
+  return (
+    <Modal open onClose={onCancel} label={t("fault.closeTitle", { reference: fault.reference })} className="max-w-lg">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          if (invalid) return;
+          onSubmit(priced ? { labour_amount: labourValue, parts_amount: partsValue } : {});
+        }}
+      >
+        <h2 className="text-cardtitle">{t("fault.closeTitle", { reference: fault.reference })}</h2>
+        <p className="text-body text-muted-foreground">{t("fault.closeBody")}</p>
+        {priced && (
+          <>
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+              <Field
+                label={t("fault.fields.labourAmount")}
+                htmlFor="fault-close-labour"
+                error={labour.trim() && labourValue === null ? t("fault.amountInvalid") : undefined}
+              >
+                <Input inputMode="decimal" value={labour} onChange={(event) => setLabour(event.target.value)} />
+              </Field>
+              <Field
+                label={t("fault.fields.partsAmount")}
+                htmlFor="fault-close-parts"
+                error={parts.trim() && partsValue === null ? t("fault.amountInvalid") : undefined}
+              >
+                <Input inputMode="decimal" value={parts} onChange={(event) => setParts(event.target.value)} />
+              </Field>
+            </div>
+            <p className="text-help text-muted-foreground">{t("fault.closeAmountsHint")}</p>
+          </>
+        )}
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" size="lg" onClick={onCancel}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" size="lg" disabled={pending || invalid} className="min-w-32">
+            {pending ? t("common.saving") : t("fault.actions.close")}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}
+
 function CancelDialog({
   pending,
   onCancel,

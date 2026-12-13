@@ -3031,7 +3031,11 @@ paths:
   /api/v1/faults/{id}/close/:
     post:
       operationId: faults_close_create
-      description: The office has checked the work. From `resolved`.
+      description: |-
+        The office has checked the work. From `resolved`.
+
+        With `labour_amount` and/or `parts_amount` (net of VAT) the fault's
+        invoice line arrives priced.
       parameters:
       - in: path
         name: id
@@ -3042,6 +3046,17 @@ paths:
         required: true
       tags:
       - faults
+      requestBody:
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CloseRequest'
+          application/x-www-form-urlencoded:
+            schema:
+              $ref: '#/components/schemas/CloseRequest'
+          multipart/form-data:
+            schema:
+              $ref: '#/components/schemas/CloseRequest'
       security:
       - jwtAuth: []
       responses:
@@ -6158,6 +6173,7 @@ paths:
           - correction_deadline_passed
           - fault_assigned
           - fault_emergency
+          - fault_escalated
           - fault_reported
           - fault_resolved
           - inspection_due
@@ -6176,6 +6192,7 @@ paths:
           * `visit_assigned` - Planned visits assigned
           * `fault_reported` - Fault reported
           * `fault_emergency` - Emergency fault reported
+          * `fault_escalated` - Emergency fault still unassigned
           * `fault_assigned` - Fault assigned
           * `fault_resolved` - Fault resolved
           * `inspection_due` - Periodic inspection due
@@ -8438,6 +8455,20 @@ components:
       - loaded_at
       - name
       - periods
+    CloseRequest:
+      type: object
+      description: What the repair is billed at, net of VAT. Both optional.
+      properties:
+        labour_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
+        parts_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          nullable: true
     CollectionApplication:
       type: object
       properties:
@@ -10674,6 +10705,18 @@ components:
         billable_overridden:
           type: boolean
           readOnly: true
+        labour_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
+        parts_amount:
+          type: string
+          format: decimal
+          pattern: ^-?\d{0,10}(?:\.\d{0,2})?$
+          readOnly: true
+          nullable: true
         response_time_seconds:
           type: integer
           nullable: true
@@ -10716,7 +10759,9 @@ components:
       - elevator
       - elevator_name
       - id
+      - labour_amount
       - on_site_at
+      - parts_amount
       - parts_used
       - priority
       - reference
@@ -12421,6 +12466,7 @@ components:
       - visit_assigned
       - fault_reported
       - fault_emergency
+      - fault_escalated
       - fault_assigned
       - fault_resolved
       - inspection_due
@@ -12441,6 +12487,7 @@ components:
         * `visit_assigned` - Planned visits assigned
         * `fault_reported` - Fault reported
         * `fault_emergency` - Emergency fault reported
+        * `fault_escalated` - Emergency fault still unassigned
         * `fault_assigned` - Fault assigned
         * `fault_resolved` - Fault resolved
         * `inspection_due` - Periodic inspection due
