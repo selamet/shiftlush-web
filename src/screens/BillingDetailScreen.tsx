@@ -126,6 +126,16 @@ export function BillingDetailScreen() {
       {editable && blocker && (
         <Alert tone="warning" title={t("billing.needsPriceBlocker", { count: blocker.unpriced })} />
       )}
+      {/* Not a blocker: the firm may still bill, e.g. when the building
+          refused access. It is said before issuing, where it can be acted on. */}
+      {editable && draft.maintenance_pending > 0 && (
+        <Alert
+          tone="warning"
+          title={t("billing.maintenancePending", { count: draft.maintenance_pending })}
+        >
+          {t("billing.maintenancePendingHint")}
+        </Alert>
+      )}
 
       <LinesTable draft={draft} editable={editable} />
 
@@ -428,6 +438,9 @@ function IssueDialog({ draft, onClose }: { draft: InvoiceDraft; onClose: () => v
         <h2 className="text-cardtitle">{t("billing.issueTitle")}</h2>
         <p className="text-body text-muted-foreground">{t("billing.issueBody")}</p>
         {blocker && <Alert tone="warning" block title={t("billing.needsPriceBlocker", { count: blocker.unpriced })} />}
+        {draft.maintenance_pending > 0 && (
+          <Alert tone="warning" block title={t("billing.maintenancePending", { count: draft.maintenance_pending })} />
+        )}
         <Field label={t("billing.fields.invoiceNumber")} htmlFor="issue-number" required>
           <Input name="invoice_number" required maxLength={40} autoComplete="off" />
         </Field>
