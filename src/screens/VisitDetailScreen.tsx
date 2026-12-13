@@ -14,7 +14,14 @@ import { formatDateTime } from "@/lib/format";
 import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { cn } from "@/lib/utils";
-import { attentionCount, canReadVisits, groupAnswers, timeOfDay } from "@/lib/visit";
+import {
+  attentionCount,
+  canCorrectVisits,
+  canReadVisits,
+  groupAnswers,
+  timeOfDay,
+} from "@/lib/visit";
+import { VisitCorrection } from "@/components/visits/VisitCorrection";
 import type { Role } from "@/components/layout/nav-config";
 import { AttachmentsPanel } from "@/components/attachments/AttachmentsPanel";
 import { SignatureBlock, TechnicianSignatureBlock } from "@/components/visits/VisitSignature";
@@ -148,6 +155,11 @@ export function VisitDetailScreen() {
         {/* The visit as the paper it replaces, for the file or the building.
             Only a completed visit has one: the form is a statement that the
             work was done. */}
+        {canCorrectVisits(role) && (
+          <div className="mt-1">
+            <VisitCorrection key={visit.updated_at} visit={visit} />
+          </div>
+        )}
         {visit.status === "completed" && (
           <div className="mt-1">
             <FileOffer

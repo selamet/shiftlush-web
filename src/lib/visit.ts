@@ -206,6 +206,30 @@ export function canReadVisits(role: Role | null): boolean {
   );
 }
 
+/**
+ * Owner and admin, the roles the server lets correct a recorded visit
+ * (`maintenance_visit_edit`): change its day or its notes, or delete it.
+ */
+export function canCorrectVisits(role: Role | null): boolean {
+  return role === "owner" || role === "admin";
+}
+
+/**
+ * Whether the person filling in the form may choose the visit's day.
+ *
+ * The office types in paper forms after the fact, so every role that names the
+ * technician picks the day, up to today. A technician records the visit they
+ * are standing at, which happens today: the day is fixed, as it always was.
+ */
+export function picksVisitDate(role: Role | null): boolean {
+  return role === "owner" || role === "admin" || role === "operations";
+}
+
+/** The query that asks whether a lift already has a visit on a given day. */
+export function sameDayVisitParams(elevatorId: string, day: string) {
+  return { elevator: elevatorId, visit_date_after: day, visit_date_before: day, page_size: 5 };
+}
+
 export interface VisitFormState {
   elevatorId: string;
   contractId: string;

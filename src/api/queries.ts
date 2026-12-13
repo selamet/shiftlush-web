@@ -771,6 +771,20 @@ export function createVisit(body: MaintenanceVisitWrite, idempotencyKey: string)
   >("/maintenance-visits/", body, { idempotencyKey });
 }
 
+/** The parts of a recorded visit the office may correct: its day and its notes. */
+export type VisitCorrection = Pick<
+  Schemas["PatchedMaintenanceVisitWriteRequest"],
+  "visit_date" | "work_notes" | "status_note"
+>;
+
+export function updateVisit(id: string, body: VisitCorrection) {
+  return api.patch<MaintenanceVisit>(`/maintenance-visits/${id}/`, body);
+}
+
+export function deleteVisit(id: string) {
+  return api.delete<void>(`/maintenance-visits/${id}/`);
+}
+
 /** The visit as its A4 form: what the paper pad used to be, for the file or the building. */
 export function visitFormPdf(id: string): Promise<Blob> {
   return requestFile(`/maintenance-visits/${id}/form.pdf/`);
