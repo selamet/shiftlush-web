@@ -492,3 +492,15 @@ export const reportFilters: ListFilter[] = [
 ];
 
 export const reportListSearch = listSearchSchema(reportFilters);
+
+/** What `GET /repair-quotes/` narrows by: its state, the one question asked of the list. */
+export const quoteFilters: ListFilter[] = [
+  enumFilter({
+    param: "status",
+    labelKey: "quote.fields.status",
+    namespace: "quote.status",
+    values: ["draft", "sent", "approved", "rejected", "cancelled"],
+  }),
+];
+
+export const quoteListSearch = listSearchSchema(quoteFilters);

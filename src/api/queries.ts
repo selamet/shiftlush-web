@@ -1794,3 +1794,63 @@ export function customerReportDownloadUrl(id: string) {
 export function previewCustomerReport(body: Schemas["ReportPreviewRequest"]) {
   return api.postFile("/customer-reports/preview/", body);
 }
+
+// --------------------------------------------------------------------------
+// Repair quotes
+//
+// What the firm offers to fix (usually an inspection's nonconformity) and the
+// customer's answer. Approval opens a billable fault priced at the quote.
+// --------------------------------------------------------------------------
+
+export type RepairQuote = Schemas["RepairQuoteRead"];
+export type RepairQuoteWrite = Schemas["RepairQuoteWriteRequest"];
+export type RepairQuoteDecision = Schemas["DecisionRequest"];
+
+export const quoteKeys = {
+  all: ["repair-quotes"] as const,
+  list: (params: ListParams) => ["repair-quotes", "list", params] as const,
+  detail: (id: string) => ["repair-quotes", "detail", id] as const,
+} as const;
+
+export function quoteListQuery(params: ListParams = {}) {
+  return queryOptions({
+    queryKey: quoteKeys.list(params),
+    queryFn: ({ signal }) => api.get<Paginated<RepairQuote>>("/repair-quotes/", { query: params, signal }),
+    placeholderData: (previous) => previous,
+  });
+}
+
+export function quoteQuery(id: string) {
+  return queryOptions({
+    queryKey: quoteKeys.detail(id),
+    queryFn: ({ signal }) => api.get<RepairQuote>(`/repair-quotes/${id}/`, { signal }),
+  });
+}
+
+export function createQuote(body: RepairQuoteWrite) {
+  return api.post<RepairQuote>("/repair-quotes/", body);
+}
+
+export function updateQuote(id: string, body: Partial<RepairQuoteWrite>) {
+  return api.patch<RepairQuote>(`/repair-quotes/${id}/`, body);
+}
+
+export function sendQuote(id: string) {
+  return api.post<RepairQuote>(`/repair-quotes/${id}/send/`);
+}
+
+export function approveQuote(id: string, body: RepairQuoteDecision) {
+  return api.post<RepairQuote>(`/repair-quotes/${id}/approve/`, body);
+}
+
+export function rejectQuote(id: string, body: RepairQuoteDecision) {
+  return api.post<RepairQuote>(`/repair-quotes/${id}/reject/`, body);
+}
+
+export function cancelQuote(id: string) {
+  return api.post<RepairQuote>(`/repair-quotes/${id}/cancel/`);
+}
+
+export function fetchQuotePdf(id: string) {
+  return api.getFile(`/repair-quotes/${id}/pdf/`);
+}

@@ -22,6 +22,7 @@ export type PortalInspection = Schemas["PortalInspection"];
 export type PortalFault = Schemas["PortalFault"];
 export type PortalFaultReport = Schemas["PortalFaultReportRequest"];
 export type PortalReport = Schemas["PortalReport"];
+export type PortalRepairQuote = Schemas["PortalRepairQuote"];
 
 /** A file a visit carries, as the portal describes it: enough to name it and fetch it. */
 export interface PortalFile {
@@ -38,6 +39,7 @@ export const portalKeys = {
   elevator: (id: string) => ["portal", "elevators", id] as const,
   visits: (params: ListParams) => ["portal", "visits", params] as const,
   inspections: (params: ListParams) => ["portal", "inspections", params] as const,
+  quotes: ["portal", "repair-quotes"] as const,
   faults: (params: ListParams) => ["portal", "faults", params] as const,
   reports: ["portal", "reports"] as const,
 } as const;
@@ -140,4 +142,26 @@ export function portalFileUrl(id: string) {
 /** The visit as its A4 form, for the building's own file. */
 export function portalVisitFormPdf(id: string): Promise<Blob> {
   return portalRequestFile(`/portal/visits/${id}/form.pdf/`);
+}
+
+/** The customer's repair quotes once sent, newest first. A handful a year: one page. */
+export function portalQuotesQuery() {
+  return queryOptions({
+    queryKey: portalKeys.quotes,
+    queryFn: ({ signal }) =>
+      portal.api.get<Paginated<PortalRepairQuote>>("/portal/repair-quotes/", { query: ALL, signal }),
+  });
+}
+
+export function portalApproveQuote(id: string) {
+  return portal.api.post<PortalRepairQuote>(`/portal/repair-quotes/${id}/approve/`);
+}
+
+export function portalRejectQuote(id: string, reason: string) {
+  return portal.api.post<PortalRepairQuote>(`/portal/repair-quotes/${id}/reject/`, { reason });
+}
+
+/** The quote as its A4 page, for the building's file. */
+export function portalQuotePdf(id: string): Promise<Blob> {
+  return portalRequestFile(`/portal/repair-quotes/${id}/pdf/`);
 }

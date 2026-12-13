@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { CheckCircle2, FileDown, ShieldAlert, Wrench } from "lucide-react";
+import { CheckCircle2, FileDown, FileSignature, ShieldAlert, Wrench } from "lucide-react";
 import {
   attachmentDownloadUrl,
   elevatorKeys,
@@ -234,6 +234,16 @@ function NonConformityRow({ item, canWrite }: { item: NonConformity; canWrite: b
                 <Wrench aria-hidden="true" />
                 {t("inspection.openFault")}
               </Button>
+            )}
+            {!item.fault && (
+              <Link
+                to="/repair-quotes/new"
+                search={{ nonconformity: item.id }}
+                className={buttonVariants({ size: "xs", variant: "ghost" })}
+              >
+                <FileSignature aria-hidden="true" />
+                {t("inspection.prepareQuote")}
+              </Link>
             )}
           </span>
         )}

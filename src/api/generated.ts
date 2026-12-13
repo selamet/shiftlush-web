@@ -3229,6 +3229,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/portal/repair-quotes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer's quotes, once sent, and their answer to them. */
+        get: operations["portal_repair_quotes_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/repair-quotes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer's quotes, once sent, and their answer to them. */
+        get: operations["portal_repair_quotes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/repair-quotes/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Approve the quote: the firm schedules the work. */
+        post: operations["portal_repair_quotes_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/repair-quotes/{id}/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The customer's quotes, once sent, and their answer to them. */
+        get: operations["portal_repair_quotes_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/portal/repair-quotes/{id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Decline the quote, optionally saying why. */
+        post: operations["portal_repair_quotes_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/portal/reports/": {
         parameters: {
             query?: never;
@@ -3357,6 +3442,133 @@ export interface paths {
          * @description Answers 202 with a reference and nothing else. A report on a lift that already has an open public report from the last 30 minutes is added to it, and that report's reference is returned. `someone_trapped` makes it an emergency and `elevator_stopped` makes it high priority; there is no other way to set a priority here. Throttled per sticker and per address.
          */
         post: operations["public_elevators_faults_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The office's quotes: prepare, send, record the answer, cancel. */
+        get: operations["repair_quotes_list"];
+        put?: never;
+        /**
+         * @description A draft for one lift: from `nonconformity` (the lift it was found on,
+         *     its description by default) or for `elevator` with a `description`.
+         */
+        post: operations["repair_quotes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The office's quotes: prepare, send, record the answer, cancel. */
+        get: operations["repair_quotes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description A draft's terms. Refused (409) once sent. */
+        patch: operations["repair_quotes_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/{id}/approve/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * @description Record the customer's signed approval: a billable fault is opened,
+         *     priced at the quote's amounts.
+         */
+        post: operations["repair_quotes_approve_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Withdraw a draft or a sent quote. */
+        post: operations["repair_quotes_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/{id}/pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The quote on one A4 page, with a place for the customer's signature. */
+        get: operations["repair_quotes_pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/{id}/reject/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Record that the customer declined. */
+        post: operations["repair_quotes_reject_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/repair-quotes/{id}/send/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Mark it sent to the customer; its terms are fixed from here. */
+        post: operations["repair_quotes_send_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4423,6 +4635,12 @@ export interface components {
             email?: string;
             notes?: string;
             is_active?: boolean;
+        };
+        /** @description The office recording the customer's answer, from a signed PDF. */
+        DecisionRequest: {
+            decided_by_name: string;
+            /** @default  */
+            reason: string;
         };
         /**
          * @description * `pending` - Pending
@@ -6063,6 +6281,19 @@ export interface components {
                 total_pages: number;
             };
         };
+        PaginatedPortalRepairQuoteList: {
+            results: components["schemas"]["PortalRepairQuote"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
         PaginatedPortalReportList: {
             results: components["schemas"]["PortalReport"][];
             pagination: {
@@ -6078,6 +6309,19 @@ export interface components {
         };
         PaginatedPortalVisitList: {
             results: components["schemas"]["PortalVisit"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
+        PaginatedRepairQuoteReadList: {
+            results: components["schemas"]["RepairQuoteRead"][];
             pagination: {
                 /** @example 1 */
                 page: number;
@@ -6496,6 +6740,23 @@ export interface components {
             /** Format: date */
             planned_date?: string | null;
         };
+        /** @description A draft's terms. One of `elevator` or `nonconformity` on create. */
+        PatchedRepairQuoteWriteRequest: {
+            /** Format: uuid */
+            elevator?: string | null;
+            /** Format: uuid */
+            nonconformity?: string | null;
+            description?: string;
+            /** Format: decimal */
+            labour_amount?: string;
+            /** Format: decimal */
+            parts_amount?: string;
+            /** Format: decimal */
+            vat_rate?: string;
+            /** Format: date */
+            valid_until?: string | null;
+            notes?: string;
+        };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
          *
@@ -6707,6 +6968,10 @@ export interface components {
          * @enum {string}
          */
         PortalAccountStatus: "invited" | "active" | "inactive";
+        PortalDecisionRequest: {
+            /** @default  */
+            reason: string;
+        };
         /**
          * @description The lift's open correction deadline, for every elevator read.
          *
@@ -6872,6 +7137,41 @@ export interface components {
             /** Format: email */
             email: string;
         };
+        /**
+         * @description What the customer reads: the offer and its state, none of the firm's
+         *     notes or the work it opened.
+         */
+        PortalRepairQuote: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: string;
+            readonly status: components["schemas"]["QuoteStatus"];
+            /** Format: uuid */
+            readonly elevator: string;
+            readonly elevator_name: string;
+            readonly building_name: string;
+            readonly description: string;
+            /** Format: decimal */
+            readonly labour_amount: string;
+            /** Format: decimal */
+            readonly parts_amount: string;
+            /** Format: decimal */
+            readonly vat_rate: string;
+            readonly currency: string;
+            /** Format: decimal */
+            readonly subtotal: string;
+            /** Format: decimal */
+            readonly vat_amount: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** Format: date */
+            readonly valid_until: string | null;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+            /** Format: date-time */
+            readonly decided_at: string | null;
+            readonly decided_via: components["schemas"]["QuoteDecisionChannel"];
+        };
         /** @description The contact's view: no delivery state, recipients or errors, which are the office's. */
         PortalReport: {
             /** Format: uuid */
@@ -6975,6 +7275,21 @@ export interface components {
             website: string;
         };
         /**
+         * @description * `office` - Office
+         *     * `portal` - Portal
+         * @enum {string}
+         */
+        QuoteDecisionChannel: "office" | "portal";
+        /**
+         * @description * `draft` - Draft
+         *     * `sent` - Sent
+         *     * `approved` - Approved
+         *     * `rejected` - Rejected
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        QuoteStatus: "draft" | "sent" | "approved" | "rejected" | "cancelled";
+        /**
          * @description Rejects fields it does not know about.
          *
          *     DRF ignores unknown keys by default, which silently swallows a typo: the
@@ -7006,6 +7321,69 @@ export interface components {
         };
         ReorderRequest: {
             item_ids: string[];
+        };
+        RepairQuoteRead: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: string;
+            readonly status: components["schemas"]["QuoteStatus"];
+            /** Format: uuid */
+            readonly customer: string;
+            readonly customer_name: string;
+            /** Format: uuid */
+            readonly elevator: string;
+            readonly elevator_name: string;
+            readonly building_name: string;
+            /** Format: uuid */
+            readonly nonconformity: string | null;
+            readonly description: string;
+            /** Format: decimal */
+            readonly labour_amount: string;
+            /** Format: decimal */
+            readonly parts_amount: string;
+            /** Format: decimal */
+            readonly vat_rate: string;
+            readonly currency: string;
+            /** Format: decimal */
+            readonly subtotal: string;
+            /** Format: decimal */
+            readonly vat_amount: string;
+            /** Format: decimal */
+            readonly total: string;
+            /** Format: date */
+            readonly valid_until: string | null;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+            /** Format: date-time */
+            readonly decided_at: string | null;
+            readonly decided_via: components["schemas"]["QuoteDecisionChannel"];
+            readonly decided_by_name: string;
+            readonly reject_reason: string;
+            /** Format: uuid */
+            readonly fault: string | null;
+            readonly fault_reference: string | null;
+            readonly notes: string;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly updated_at: string;
+        };
+        /** @description A draft's terms. One of `elevator` or `nonconformity` on create. */
+        RepairQuoteWriteRequest: {
+            /** Format: uuid */
+            elevator?: string | null;
+            /** Format: uuid */
+            nonconformity?: string | null;
+            description?: string;
+            /** Format: decimal */
+            labour_amount?: string;
+            /** Format: decimal */
+            parts_amount?: string;
+            /** Format: decimal */
+            vat_rate?: string;
+            /** Format: date */
+            valid_until?: string | null;
+            notes?: string;
         };
         /**
          * @description Rejects fields it does not know about.
@@ -7532,6 +7910,10 @@ export interface components {
          *     * `DUPLICATE_INVOICE_NUMBER` - Another issued invoice of this company already has this number
          *     * `PRICE_INCREASE_WITHOUT_TERMS` - A price increase needs the terms copied: without them there are no prices
          *     * `FAULT_VISIT_OTHER_ELEVATOR` - The visit named as the fault's source is of another elevator
+         *     * `QUOTE_TRANSITION_NOT_ALLOWED` - The quote is not in a state this action can be taken from
+         *     * `QUOTE_EXPIRED` - The quote's validity has passed; prepare a new one
+         *     * `QUOTE_EMPTY` - A quote needs an amount before it is sent
+         *     * `QUOTE_NONCONFORMITY_OTHER_ELEVATOR` - The nonconformity was found on another lift
          *     * `FAULT_TRANSITION_NOT_ALLOWED` - The fault is not in a state this action can be taken from
          *     * `PLAN_ROW_CLOSED` - The planned visit is done or cancelled; its day can no longer change
          *     * `NOTIFICATION_EMAIL_LOCKED` - This notification is always e-mailed and cannot be turned off
@@ -7562,7 +7944,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -12889,6 +13271,126 @@ export interface operations {
             };
         };
     };
+    portal_repair_quotes_list: {
+        parameters: {
+            query?: {
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedPortalRepairQuoteList"];
+                };
+            };
+        };
+    };
+    portal_repair_quotes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRepairQuote"];
+                };
+            };
+        };
+    };
+    portal_repair_quotes_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRepairQuote"];
+                };
+            };
+        };
+    };
+    portal_repair_quotes_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    portal_repair_quotes_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PortalDecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PortalDecisionRequest"];
+                "multipart/form-data": components["schemas"]["PortalDecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PortalRepairQuote"];
+                };
+            };
+        };
+    };
     portal_reports_list: {
         parameters: {
             query?: {
@@ -13061,6 +13563,240 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
+            };
+        };
+    };
+    repair_quotes_list: {
+        parameters: {
+            query?: {
+                customer?: string;
+                elevator?: string;
+                nonconformity?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `draft` - Draft
+                 *     * `sent` - Sent
+                 *     * `approved` - Approved
+                 *     * `rejected` - Rejected
+                 *     * `cancelled` - Cancelled
+                 */
+                status?: ("approved" | "cancelled" | "draft" | "rejected" | "sent")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedRepairQuoteReadList"];
+                };
+            };
+        };
+    };
+    repair_quotes_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["RepairQuoteWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["RepairQuoteWriteRequest"];
+                "multipart/form-data": components["schemas"]["RepairQuoteWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
+            };
+        };
+    };
+    repair_quotes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
+            };
+        };
+    };
+    repair_quotes_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedRepairQuoteWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedRepairQuoteWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedRepairQuoteWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
+            };
+        };
+    };
+    repair_quotes_approve_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
+            };
+        };
+    };
+    repair_quotes_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
+            };
+        };
+    };
+    repair_quotes_pdf_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    repair_quotes_reject_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DecisionRequest"];
+                "multipart/form-data": components["schemas"]["DecisionRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
+            };
+        };
+    };
+    repair_quotes_send_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this repair quote. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RepairQuoteRead"];
+                };
             };
         };
     };

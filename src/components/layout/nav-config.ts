@@ -16,6 +16,7 @@ import {
   QrCode,
   UserCog,
   ScrollText,
+  FileSignature,
   type LucideIcon,
 } from "lucide-react";
 
@@ -153,6 +154,13 @@ export const NAV_GROUPS: NavGroup[] = [
         labelKey: "billing.title",
         icon: Receipt,
         roles: ["owner", "admin", "accountant"],
+      },
+      {
+        // What the firm offered to fix and the customer's answer.
+        to: "/repair-quotes",
+        labelKey: "quote.title",
+        icon: FileSignature,
+        roles: ["owner", "admin", "operations", "accountant"],
       },
       {
         // What each customer was told about their month. The accountant reads

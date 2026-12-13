@@ -312,3 +312,20 @@ export function UnknownEnumChip({ value }: { value: string }) {
     </span>
   );
 }
+
+/**
+ * A repair quote's state. A draft is still the firm's; sent waits on the
+ * customer and is outlined; approved earns a tick; rejected is final (ink);
+ * cancelled recedes.
+ */
+const QUOTE_STATUS: Record<string, { weight: ChipWeight; icon?: typeof Pause }> = {
+  draft: { weight: "dashed" },
+  sent: { weight: "outline" },
+  approved: { weight: "outline", icon: Check },
+  rejected: { weight: "ink" },
+  cancelled: { weight: "recessed" },
+};
+
+export function QuoteStatusChip({ value }: { value: string }) {
+  return <EnumChip namespace="quote.status" value={value} map={QUOTE_STATUS} />;
+}

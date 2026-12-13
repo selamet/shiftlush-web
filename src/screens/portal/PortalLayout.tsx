@@ -45,6 +45,7 @@ export function PortalLayout() {
         <nav className="mx-auto flex w-full max-w-3xl items-center gap-1 px-4 pb-2">
           <PortalNavLink to="/portal" label={t("portal.nav.lifts")} exact />
           <PortalNavLink to="/portal/faults" label={t("portal.nav.faults")} />
+          <PortalNavLink to="/portal/quotes" label={t("portal.nav.quotes")} />
           <PortalNavLink to="/portal/reports" label={t("portal.nav.reports")} />
           <button
             type="button"
