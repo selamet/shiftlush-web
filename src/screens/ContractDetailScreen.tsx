@@ -20,6 +20,7 @@ import {
   activateContract,
   addContractElevators,
   closeContractLine,
+  setContractLinePrice,
   contractKeys,
   contractQuery,
   elevatorKeys,
@@ -37,6 +38,7 @@ import {
   contractActions,
   endCountdown,
   renewalDatesValid,
+  renewalCanActivate,
   canWriteContracts,
   closedLines,
   daysUntil,
@@ -50,6 +52,7 @@ import { cn } from "@/lib/utils";
 import { todayIso } from "@/lib/date";
 import { enumLabel } from "@/lib/i18n";
 import { formatDate, formatMoney, formatPercent } from "@/lib/format";
+import { parseMoneyInput } from "@/lib/money";
 import { elevatorLabel } from "@/lib/elevator";
 import { useSession } from "@/lib/session";
 import { canUseBilling } from "@/lib/billing";
@@ -216,7 +219,12 @@ export function ContractDetailScreen() {
     end: string;
     carryElevators: boolean;
     copyTerms: boolean;
+    activate: boolean;
   } | null>(null);
+
+  /* The open line whose price is being changed, and the text typed for it. */
+  const [repricing, setRepricing] = useState<ContractLine | null>(null);
+  const [newPrice, setNewPrice] = useState("");
 
   /* Closed lines are collapsed by default and their count is stated whether or
      not they are showing, so the record never looks shorter than it is. */
@@ -318,10 +326,21 @@ export function ContractDetailScreen() {
 
   const renew = useSubmit<RenewBody, ContractRecord>({
     mutationFn: (body) => renewContract(id as string, body),
-    invalidate: [contractKeys.all],
+    // Elevators too: an activated renewal moves their current contract.
+    invalidate: [contractKeys.all, elevatorKeys.all],
     onSuccess: (successor) => {
       setDialog(null);
       void navigate({ to: "/contracts/$id", params: { id: successor.id } });
+    },
+  });
+
+  const reprice = useSubmit<{ elevatorId: string; unitPrice: string | null }, ContractRecord>({
+    mutationFn: ({ elevatorId, unitPrice }) =>
+      setContractLinePrice(id as string, elevatorId, unitPrice),
+    invalidate: [contractKeys.all],
+    onSuccess: () => {
+      setRepricing(null);
+      toast.success(t("contractDetail.unitPriceSaved"));
     },
   });
 
@@ -373,6 +392,10 @@ export function ContractDetailScreen() {
   const proposal = proposedRenewal(contract);
   const actions = contractActions(contract.status, role);
   const countdown = endCountdown(contract.status, daysToEnd);
+  const activationPossible = renewal
+    ? renewalCanActivate(renewal.carryElevators, renewal.copyTerms, lines.length)
+    : false;
+  const activateNow = Boolean(renewal?.activate) && activationPossible;
 
   function openRenew() {
     setRenewal({
@@ -380,6 +403,9 @@ export function ContractDetailScreen() {
       end: proposal?.end ?? "",
       carryElevators: true,
       copyTerms: true,
+      // On by default: a renewal that leaves a draft stops the technicians
+      // until somebody remembers to activate it.
+      activate: true,
     });
     setDialog("renew");
   }
@@ -785,6 +811,19 @@ export function ContractDetailScreen() {
                         Ghost, not destructive, and an unlink rather than a bin:
                         the icon is the first thing read and a bin would say the
                         record is about to be thrown away. */}
+                    {!elevator.removed_at && canSeeFinancials && (
+                      <Button
+                        size="xs"
+                        variant="ghost"
+                        onClick={() => {
+                          setNewPrice(elevator.unit_price ? decimalComma(elevator.unit_price) : "");
+                          setRepricing(elevator);
+                        }}
+                      >
+                        <Pencil />
+                        {t("contractDetail.changeUnitPrice")}
+                      </Button>
+                    )}
                     {!elevator.removed_at && (
                       <Button
                         size="xs"
@@ -1301,14 +1340,32 @@ export function ContractDetailScreen() {
               />
               {t("contractDetail.renewCopyTerms")}
             </label>
+            <label className="flex min-h-10 items-center gap-2 text-body">
+              <input
+                type="checkbox"
+                className="checkbox"
+                disabled={!activationPossible}
+                checked={activateNow}
+                onChange={(event) => setRenewal({ ...renewal, activate: event.target.checked })}
+              />
+              {t("contractDetail.renewActivate")}
+            </label>
+            {!activationPossible && (
+              <p className="text-help text-muted-foreground">{t("contractDetail.renewActivateUnavailable")}</p>
+            )}
           </div>
 
           {/* Said plainly, because it is the part that surprises: the old
-              contract closes now, and its lifts wait for the new one. */}
-          <p className="flex items-start gap-1.5 text-help text-warning">
-            <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
-            {t("contractDetail.renewReversible")}
-          </p>
+              contract closes now. Activated at once, the lifts carry straight
+              on; left as a draft, they wait for it. */}
+          {activateNow ? (
+            <p className="text-help text-muted-foreground">{t("contractDetail.renewSeamless")}</p>
+          ) : (
+            <p className="flex items-start gap-1.5 text-help text-warning">
+              <TriangleAlert className="mt-0.5 size-3.5 shrink-0" aria-hidden="true" />
+              {t("contractDetail.renewReversible")}
+            </p>
+          )}
 
           <div className="flex justify-end gap-2">
             <Button variant="ghost" size="sm" onClick={() => setDialog(null)}>
@@ -1323,12 +1380,78 @@ export function ContractDetailScreen() {
                   end_date: renewal.end,
                   carry_elevators: renewal.carryElevators,
                   copy_terms: renewal.copyTerms,
+                  activate: activateNow,
                 })
               }
             >
-              {renew.state.pending ? t("common.saving") : t("contractDetail.renewCreateDraft")}
+              {renew.state.pending
+                ? t("common.saving")
+                : activateNow
+                  ? t("contractDetail.renewAndActivate")
+                  : t("contractDetail.renewCreateDraft")}
             </Button>
           </div>
+        </Modal>
+      )}
+
+      {repricing && (
+        <Modal
+          open
+          onClose={() => setRepricing(null)}
+          label={t("contractDetail.changeUnitPriceTitle")}
+          className="max-w-md"
+        >
+          <form
+            className="flex flex-col gap-4"
+            onSubmit={(event) => {
+              event.preventDefault();
+              const parsed = parseMoneyInput(newPrice);
+              if (newPrice.trim() && parsed === null) return;
+              reprice.submit({ elevatorId: repricing.elevator_id, unitPrice: parsed });
+            }}
+          >
+            <div className="flex flex-col gap-1">
+              <h2 className="text-cardtitle">{t("contractDetail.changeUnitPriceTitle")}</h2>
+              <p className="text-help text-muted-foreground">
+                {t("contractDetail.changeUnitPriceBody", {
+                  elevator: elevatorLabel(repricing) ?? repricing.elevator_name,
+                })}
+              </p>
+            </div>
+            <Field
+              label={t("contract.fields.unitPrice")}
+              htmlFor="reprice"
+              error={
+                reprice.state.fields.unit_price ||
+                (newPrice.trim() && parseMoneyInput(newPrice) === null
+                  ? t("contractDetail.unitPriceInvalid")
+                  : undefined)
+              }
+            >
+              <Input
+                id="reprice"
+                inputMode="decimal"
+                autoFocus
+                value={newPrice}
+                onChange={(event) => setNewPrice(event.target.value)}
+              />
+            </Field>
+            <div className="flex justify-end gap-2">
+              <Button type="button" variant="ghost" size="sm" onClick={() => setRepricing(null)}>
+                {t("common.cancel")}
+              </Button>
+              <Button
+                type="submit"
+                size="sm"
+                disabled={
+                  reprice.state.pending ||
+                  (Boolean(newPrice.trim()) && parseMoneyInput(newPrice) === null)
+                }
+              >
+                {reprice.state.pending ? t("common.saving") : t("common.save")}
+              </Button>
+            </div>
+          </form>
         </Modal>
       )}
     </div>
