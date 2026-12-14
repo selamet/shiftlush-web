@@ -11,6 +11,7 @@ import {
   ShieldCheck,
   Siren,
   Wrench,
+  Package,
   FileText,
   Receipt,
   FileChartColumn,
@@ -25,9 +26,16 @@ import {
   type LucideIcon,
 } from "lucide-react";
 
-export type Role = "owner" | "admin" | "operations" | "technician" | "accountant";
+export type Role =
+  "owner" | "admin" | "operations" | "technician" | "accountant";
 
-export const ROLES: Role[] = ["owner", "admin", "operations", "technician", "accountant"];
+export const ROLES: Role[] = [
+  "owner",
+  "admin",
+  "operations",
+  "technician",
+  "accountant",
+];
 
 export interface NavItem {
   to: string;
@@ -213,6 +221,13 @@ export const NAV_GROUPS: NavGroup[] = [
         icon: Truck,
         roles: ["owner", "admin", "accountant"],
       },
+      {
+        // F4: everyone reads stock; a technician sees what is in their van.
+        to: "/stock",
+        labelKey: "stock.title",
+        icon: Package,
+        roles: ["owner", "admin", "operations", "technician", "accountant"],
+      },
     ],
   },
   {
@@ -265,10 +280,14 @@ export function itemBadgeKey(item: NavItem, role: Role): string | undefined {
  * segment boundary. "/finance/accounts/1" is "Cariler", not also "Finans",
  * and "/plans" would not count as "/plan".
  */
-export function activeNavTo(pathname: string, items: readonly { to: string }[]): string | null {
+export function activeNavTo(
+  pathname: string,
+  items: readonly { to: string }[],
+): string | null {
   let best: string | null = null;
   for (const { to } of items) {
-    const under = pathname === to || pathname.startsWith(to.endsWith("/") ? to : `${to}/`);
+    const under =
+      pathname === to || pathname.startsWith(to.endsWith("/") ? to : `${to}/`);
     if (under && (best === null || to.length > best.length)) best = to;
   }
   return best;

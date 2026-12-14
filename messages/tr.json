@@ -964,7 +964,9 @@
     "QUOTE_EXPIRED": "Teklifin geçerlilik süresi doldu.",
     "QUOTE_EMPTY": "İşçilik ya da parça tutarı olmayan bir teklif gönderilemez.",
     "QUOTE_NONCONFORMITY_OTHER_ELEVATOR": "Uygunsuzluk başka bir asansöre ait.",
-    "CHECKLIST_NOTE_REQUIRED": "\"Hayır\" denen bazı maddeler açıklama istiyor."
+    "CHECKLIST_NOTE_REQUIRED": "\"Hayır\" denen bazı maddeler açıklama istiyor.",
+    "STOCK_INSUFFICIENT": "Depoda bu parçadan o kadar yok.",
+    "PART_USE_CLOSED": "Bu işe artık parça eklenemez ya da çıkarılamaz."
   },
   "nav": {
     "groups": {
@@ -1487,7 +1489,8 @@
       "billing_vat_missing": "KDV oranı eksik: {{number}} numaralı sözleşmenin faturası hazırlanamadı",
       "monthly_reports_ready": "{{month}} raporları hazır",
       "visit_attention": "Bakımda \"Hayır\" işaretlendi: {{elevator}} ({{building}})",
-      "fault_escalated": "ACİL: {{elevator}} ({{building}}) — {{minutes}} dakikadır kimse gönderilmedi"
+      "fault_escalated": "ACİL: {{elevator}} ({{building}}) — {{minutes}} dakikadır kimse gönderilmedi",
+      "stock_critical": "Kritik stok: {{name}} ({{code}})"
     },
     "body": {
       "contract_renewal_due": "{{contract}} sözleşmenin süresi {{date}} tarihinde doluyor.",
@@ -1519,7 +1522,8 @@
       "visit_attention_items": "Maddeler: {{items}}.",
       "visit_attention_itemsMore": "Maddeler: {{items}} ve diğerleri.",
       "visit_attention_next": "Gerekiyorsa bakım kaydından arıza açabilirsiniz.",
-      "fault_escalated": "{{building}} binasındaki {{elevator}} asansöründe mahsur kalan bildirimi ({{reference}}) {{minutes}} dakikadır açık ve henüz bir teknisyen atanmadı. Lütfen hemen birini gönderin."
+      "fault_escalated": "{{building}} binasındaki {{elevator}} asansöründe mahsur kalan bildirimi ({{reference}}) {{minutes}} dakikadır açık ve henüz bir teknisyen atanmadı. Lütfen hemen birini gönderin.",
+      "stock_critical": "{{code}} · {{name}} kritik seviyeye indi: tüm depolarda {{quantity}} kaldı (kritik seviye {{level}})."
     },
     "unknown": {
       "title": "Yeni bildirim",
@@ -1544,7 +1548,8 @@
       "billing_vat_missing": "KDV oranı eksik, fatura hazırlanamadı",
       "monthly_reports_ready": "Aylık müşteri raporları hazır",
       "visit_attention": "Bakımda \"Hayır\" işaretlendi",
-      "fault_escalated": "Acil arıza hâlâ atanmadı"
+      "fault_escalated": "Acil arıza hâlâ atanmadı",
+      "stock_critical": "Parça kritik seviyede"
     },
     "preferences": {
       "title": "Bildirimler",
@@ -2409,7 +2414,8 @@
       "manual": "Manuel kayıt",
       "transfer": "Virman",
       "opening": "Açılış",
-      "reversal": "İptal"
+      "reversal": "İptal",
+      "purchase": "Parça alışı"
     },
     "direction": {
       "debit": "Borç (bize borçlanır)",
@@ -2596,5 +2602,90 @@
     "testLeft": "Sol",
     "testRight": "Sağ",
     "testQr": "Bu QR okunuyorsa yazıcı hazır."
+  },
+  "stock": {
+    "title": "Stok",
+    "intro": "Parçalar, ana depo ve araç stokları, alışlar ve stok raporu.",
+    "critical": "Kritik seviyede",
+    "tabs": {
+      "parts": "Parçalar",
+      "stores": "Depolar",
+      "purchases": "Alışlar",
+      "report": "Rapor"
+    },
+    "unit": {
+      "piece": "adet",
+      "metre": "metre",
+      "kilogram": "kg",
+      "litre": "litre",
+      "set": "takım"
+    },
+    "storeKind": {
+      "main": "Ana depo",
+      "van": "Araç stoğu"
+    },
+    "fields": {
+      "code": "Kod",
+      "name": "Ad",
+      "unit": "Birim",
+      "salePrice": "Satış fiyatı (KDV hariç)",
+      "vatRate": "KDV %",
+      "criticalLevel": "Kritik seviye",
+      "notes": "Not",
+      "part": "Parça",
+      "quantity": "Miktar",
+      "technician": "Teknisyen",
+      "from": "Nereden",
+      "to": "Nereye",
+      "counted": "Sayılan miktar",
+      "supplier": "Tedarikçi",
+      "store": "Depo",
+      "date": "Tarih",
+      "documentNo": "Belge no",
+      "unitCost": "Birim maliyet"
+    },
+    "parts": {
+      "add": "Parça ekle",
+      "search": "Kod ya da ad ara",
+      "empty": "Henüz parça yok.",
+      "inactive": "pasif",
+      "active": "Kullanımda",
+      "salePrice": "Satış {{price}}",
+      "costPrice": "Maliyet {{price}}"
+    },
+    "stores": {
+      "openVan": "Araç stoğu aç",
+      "transfer": "Transfer",
+      "count": "Sayım",
+      "countIn": "Sayım: {{store}}",
+      "countHint": "Depoda saydığınız miktar; fark kayda geçer.",
+      "empty": "Bu depoda parça yok."
+    },
+    "purchases": {
+      "add": "Alış ekle",
+      "intro": "Alınan parçalar depoya girer, tutar KDV dahil tedarikçinin carisine borç yazılır.",
+      "storeHint": "Boş bırakılırsa ana depo.",
+      "lines": "Kalemler",
+      "addLine": "Kalem ekle",
+      "empty": "Henüz alış yok.",
+      "cancel": "İptal et",
+      "cancelled": "İptal edildi",
+      "cancelTitle": "Alış iptal edilsin mi?",
+      "cancelBody": "Parçalar depodan çıkar ve tedarikçi borcu geri alınır."
+    },
+    "report": {
+      "value": "Stok değeri (maliyet)",
+      "critical": "Kritik seviyedeki parça",
+      "onHand": "Toplam",
+      "byStore": "Depolara göre",
+      "valueColumn": "Değer"
+    },
+    "used": {
+      "title": "Kullanılan parçalar",
+      "add": "Parça ekle",
+      "empty": "Parça kullanılmadı.",
+      "pickPart": "Parça seçin",
+      "takeBack": "Geri al: {{part}}"
+    }
   }
 }
