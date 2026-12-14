@@ -957,6 +957,8 @@
     "ADDRESS_EMPTY": "Adres için mahalle, sokak, numara veya tarif alanlarından en az biri doldurulmalı.",
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
     "CHECK_IN_EXISTS": "Bu iş için konum onayı zaten alınmış",
+    "PROJECT_CLOSED": "Bu proje teslim edilmiş veya iptal edilmiş; artık değiştirilemez",
+    "PROJECT_STAGE_NOT_ALLOWED": "Proje yalnızca sırayla ileri gider ve en son teslim edilir",
     "SMS_NOT_SET_UP": "SMS hesabı henüz girilmemiş; önce SMS ayarlarını tamamlayın",
     "SMS_OPT_OUT_MISSING": "Ticari mesaj için SMS ayarlarında İYS ret satırı gerekli",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
@@ -2991,6 +2993,80 @@
     "subjects": {
       "visit": "Bakım",
       "fault": "Arızaya varış"
+    }
+  },
+  "projects": {
+    "title": "Montaj projeleri",
+    "intro": "Yeni asansör montajları ve modernizasyonlar, tekliften teslime. Taksitler vadesi geldiği gün müşterinin carisine işlenir.",
+    "restricted": "Montaj projeleri",
+    "add": "Yeni proje",
+    "show": "Göster",
+    "empty": "Bu durumda proje yok.",
+    "saved": "Proje kaydedildi",
+    "status": {
+      "active": "Devam eden",
+      "handed_over": "Teslim edilen",
+      "cancelled": "İptal edilen"
+    },
+    "kinds": {
+      "installation": "Yeni montaj",
+      "modernisation": "Modernizasyon"
+    },
+    "stages": {
+      "quote": "Teklif",
+      "contract": "Sözleşme",
+      "design": "Proje ve ruhsat",
+      "manufacture": "Üretim ve sipariş",
+      "installation": "Montaj",
+      "testing": "Test ve CE",
+      "handover": "Teslim"
+    },
+    "stageOf": "{{stage}} ({{n}}/{{total}})",
+    "advance": "{{stage}} aşamasına geç",
+    "handover": "Teslim et",
+    "handoverSubmit": "Teslimi kaydet",
+    "handoverHintCreate": "Teslimde binada QR etiketli yeni bir asansör kaydı açılır. Asansör sözleşmesiz başlar; bakım sözleşmesi teklif edebilirsiniz.",
+    "handoverHintUpdate": "Teslimde projedeki mevcut asansörün bilgileri güncellenir.",
+    "handoverFields": {
+      "name": "Asansör adı",
+      "registration_number": "Tescil numarası",
+      "brand": "Marka",
+      "serial_number": "Seri numarası",
+      "ce_certificate_number": "CE belge numarası",
+      "commissioning_date": "Hizmete alma tarihi"
+    },
+    "cancel": "Projeyi iptal et",
+    "cancelTitle": "{{title}} iptal edilsin mi?",
+    "cancelHint": "Cariye işlenmiş taksitler geri alınır. Bu işlem geri alınamaz.",
+    "cancelSubmit": "İptal et",
+    "cancelledBecause": "İptal nedeni: {{reason}}",
+    "editStep": "Aşamayı düzenle",
+    "instalments": "Taksitler",
+    "instalmentsHint": "Taksitlerin toplamı anlaşılan tutara eşit olmalı.",
+    "addInstalment": "Taksit ekle",
+    "removeInstalment": "Taksiti kaldır",
+    "unbalanced": "Taksitlerin toplamı tutara eşit değil.",
+    "posted": "cariye işlendi",
+    "notPosted": "bekliyor",
+    "lift": "Teslim edilen asansör: {{name}}",
+    "fields": {
+      "kind": "Tür",
+      "customer": "Müşteri",
+      "building": "Bina",
+      "title": "Proje adı",
+      "manager": "Proje sorumlusu",
+      "amount": "Tutar",
+      "amountHint": "KDV dahil anlaşılan toplam",
+      "plannedHandover": "Planlanan teslim",
+      "notes": "Notlar",
+      "stage": "Aşama",
+      "plannedOn": "Planlanan",
+      "doneOn": "Tamamlanan",
+      "responsible": "Sorumlu",
+      "note": "Not",
+      "instalmentLabel": "Açıklama",
+      "dueDate": "Vade",
+      "cancelReason": "İptal nedeni"
     }
   }
 }

@@ -74,3 +74,12 @@ export function allocate(
   }
   return applies;
 }
+
+/** `projects` (F11): the office runs them; the accountant reads them. */
+export function canReadProjects(role: Role | null): boolean {
+  return role === "owner" || role === "admin" || role === "operations" || role === "accountant";
+}
+
+export function canWriteProjects(role: Role | null): boolean {
+  return role === "owner" || role === "admin" || role === "operations";
+}

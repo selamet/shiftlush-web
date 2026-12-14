@@ -26,6 +26,7 @@ import {
   Landmark,
   Truck,
   MapPin,
+  Hammer,
   type LucideIcon,
 } from "lucide-react";
 
@@ -165,6 +166,14 @@ export const NAV_GROUPS: NavGroup[] = [
         labelKey: "checkIns.title",
         icon: MapPin,
         roles: ["owner", "admin", "operations"],
+      },
+      {
+        // F11: new lifts and modernisations, quote to handover. The
+        // accountant reads them for the instalments they post.
+        to: "/projects",
+        labelKey: "projects.title",
+        icon: Hammer,
+        roles: ["owner", "admin", "operations", "accountant"],
       },
     ],
   },
