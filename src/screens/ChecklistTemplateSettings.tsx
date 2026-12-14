@@ -1,7 +1,16 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Archive, ArrowDown, ArrowUp, Check, Pencil, Plus, X } from "lucide-react";
+import {
+  Archive,
+  ArrowDown,
+  ArrowUp,
+  Check,
+  Pencil,
+  Plus,
+  SlidersHorizontal,
+  X,
+} from "lucide-react";
 import {
   archiveTemplateItem,
   archiveTemplatePeriod,
@@ -16,8 +25,17 @@ import {
   type TemplatePeriod,
 } from "@/api/queries";
 import { errorMessage } from "@/api/errors";
-import { canEditChecklistTemplate, parseMonths, reorderIds } from "@/lib/checklist-template";
+import {
+  canEditChecklistTemplate,
+  parseMonths,
+  reorderIds,
+} from "@/lib/checklist-template";
 import { useSession } from "@/lib/session";
+import { enumLabel } from "@/lib/i18n";
+import {
+  ItemRulesDialog,
+  type ItemRules,
+} from "@/components/checklist/ItemRulesDialog";
 import { toast } from "@/lib/toast";
 import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
@@ -44,24 +62,45 @@ export function ChecklistTemplateSettings() {
     return (
       <Alert tone="error" block title={t("visit.formLoadFailed")}>
         <p>{errorMessage(template.error, t)}</p>
-        <Button type="button" variant="secondary" size="sm" className="mt-2" onClick={() => void template.refetch()}>
+        <Button
+          type="button"
+          variant="secondary"
+          size="sm"
+          className="mt-2"
+          onClick={() => void template.refetch()}
+        >
           {t("common.retry")}
         </Button>
       </Alert>
     );
   }
 
-  const periods = [...template.data.periods].sort((one, other) => one.months - other.months);
+  const periods = [...template.data.periods].sort(
+    (one, other) => one.months - other.months,
+  );
+  // F5: the areas already used anywhere on the form, offered when an item is given one.
+  const areas = [
+    ...new Set(
+      periods
+        .flatMap((period) => period.items.map((item) => item.category ?? ""))
+        .filter(Boolean),
+    ),
+  ];
 
   return (
     <div className="flex max-w-3xl flex-col gap-4">
-      <p className="text-body text-muted-foreground">{t("formTemplate.intro")}</p>
-      {!canEdit && <Alert tone="info" title={t("formTemplate.readOnlyForRole")} />}
+      <p className="text-body text-muted-foreground">
+        {t("formTemplate.intro")}
+      </p>
+      {!canEdit && (
+        <Alert tone="info" title={t("formTemplate.readOnlyForRole")} />
+      )}
 
       {periods.map((period) => (
         <PeriodCard
           key={period.id}
           period={period}
+          areas={areas}
           canEdit={canEdit}
           // The last period cannot go: a firm with no form cannot record a visit.
           canArchive={periods.length > 1}
@@ -74,7 +113,10 @@ export function ChecklistTemplateSettings() {
 }
 
 /** Every write here ends the same way: the form is read again, a refusal is said. */
-function useTemplateWrite<Input>(write: (input: Input) => Promise<unknown>, done?: () => void) {
+function useTemplateWrite<Input>(
+  write: (input: Input) => Promise<unknown>,
+  done?: () => void,
+) {
   const { t } = useTranslation();
   const client = useQueryClient();
   return useMutation({
@@ -89,10 +131,12 @@ function useTemplateWrite<Input>(write: (input: Input) => Promise<unknown>, done
 
 function PeriodCard({
   period,
+  areas,
   canEdit,
   canArchive,
 }: {
   period: TemplatePeriod;
+  areas: readonly string[];
   canEdit: boolean;
   canArchive: boolean;
 }) {
@@ -117,7 +161,9 @@ function PeriodCard({
     (label: string) => createTemplateItem({ period: period.id, label }),
     () => setNewLabel(""),
   );
-  const reorder = useTemplateWrite((ids: string[]) => reorderTemplateItems(period.id, ids));
+  const reorder = useTemplateWrite((ids: string[]) =>
+    reorderTemplateItems(period.id, ids),
+  );
 
   function move(index: number, by: -1 | 1) {
     const ids = reorderIds(items, index, index + by);
@@ -141,7 +187,10 @@ function PeriodCard({
             <h2 className="flex flex-wrap items-baseline gap-x-2 text-cardtitle">
               {period.name}
               <span className="tnum text-help font-normal text-muted-foreground">
-                {t("formTemplate.periodMeta", { months: period.months, count: items.length })}
+                {t("formTemplate.periodMeta", {
+                  months: period.months,
+                  count: items.length,
+                })}
               </span>
             </h2>
             {canEdit && (
@@ -150,7 +199,9 @@ function PeriodCard({
                   type="button"
                   variant="ghost"
                   size="xs"
-                  aria-label={t("formTemplate.renamePeriod", { name: period.name })}
+                  aria-label={t("formTemplate.renamePeriod", {
+                    name: period.name,
+                  })}
                   onClick={() => setRenaming(true)}
                 >
                   <Pencil />
@@ -160,7 +211,9 @@ function PeriodCard({
                     type="button"
                     variant="ghost"
                     size="xs"
-                    aria-label={t("formTemplate.archivePeriod", { name: period.name })}
+                    aria-label={t("formTemplate.archivePeriod", {
+                      name: period.name,
+                    })}
                     onClick={() => setConfirming(true)}
                   >
                     <Archive />
@@ -173,7 +226,9 @@ function PeriodCard({
       </header>
 
       {items.length === 0 ? (
-        <p className="px-3 py-3 text-body text-subtle">{t("formTemplate.noItems")}</p>
+        <p className="px-3 py-3 text-body text-subtle">
+          {t("formTemplate.noItems")}
+        </p>
       ) : (
         <ol className="flex flex-col divide-y divide-border-subtle">
           {items.map((item, index) => (
@@ -186,6 +241,7 @@ function PeriodCard({
               isLast={index === items.length - 1}
               moving={reorder.isPending}
               onMove={(by) => move(index, by)}
+              areas={areas}
             />
           ))}
         </ol>
@@ -207,7 +263,12 @@ function PeriodCard({
             maxLength={300}
             onChange={(event) => setNewLabel(event.target.value)}
           />
-          <Button type="submit" variant="secondary" size="sm" disabled={!newLabel.trim() || add.isPending}>
+          <Button
+            type="submit"
+            variant="secondary"
+            size="sm"
+            disabled={!newLabel.trim() || add.isPending}
+          >
             <Plus />
             {t("formTemplate.addItem")}
           </Button>
@@ -234,7 +295,9 @@ function ItemRow({
   isLast,
   moving,
   onMove,
+  areas,
 }: {
+  areas: readonly string[];
   item: TemplateItem;
   number: number;
   canEdit: boolean;
@@ -245,6 +308,11 @@ function ItemRow({
 }) {
   const { t } = useTranslation();
   const [editing, setEditing] = useState(false);
+  const [rulesOpen, setRulesOpen] = useState(false);
+  const saveRules = useTemplateWrite(
+    (rules: ItemRules) => updateTemplateItem(item.id, rules),
+    () => setRulesOpen(false),
+  );
   const rename = useTemplateWrite(
     (label: string) => updateTemplateItem(item.id, { label }),
     () => setEditing(false),
@@ -273,8 +341,37 @@ function ItemRow({
 
   return (
     <li className="flex items-center gap-2 px-3 py-2">
-      <span className="tnum w-6 shrink-0 text-help text-muted-foreground">{number}.</span>
-      <span className="min-w-0 flex-1 break-words text-cell">{item.label}</span>
+      <span className="tnum w-6 shrink-0 text-help text-muted-foreground">
+        {number}.
+      </span>
+      <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+        <span className="break-words text-cell">{item.label}</span>
+        {/* F5: the rules, said in a line rather than hidden behind the button. */}
+        {(item.category ||
+          item.requires_note ||
+          (item.drive_types ?? []).length > 0) && (
+          <span className="text-help text-muted-foreground">
+            {[
+              item.category,
+              item.requires_note ? t("formTemplate.rules.noteShort") : "",
+              (item.drive_types ?? [])
+                .map((value) => enumLabel("elevator.driveType", value))
+                .join(", "),
+            ]
+              .filter(Boolean)
+              .join(" · ")}
+          </span>
+        )}
+      </span>
+      {rulesOpen && (
+        <ItemRulesDialog
+          item={item}
+          areas={areas}
+          pending={saveRules.isPending}
+          onSave={(rules) => saveRules.mutate(rules)}
+          onClose={() => setRulesOpen(false)}
+        />
+      )}
       {canEdit && (
         <div className="flex shrink-0 items-center">
           <Button
@@ -305,6 +402,15 @@ function ItemRow({
             onClick={() => setEditing(true)}
           >
             <Pencil />
+          </Button>
+          <Button
+            type="button"
+            variant="ghost"
+            size="xs"
+            aria-label={t("formTemplate.rules.open", { label: item.label })}
+            onClick={() => setRulesOpen(true)}
+          >
+            <SlidersHorizontal />
           </Button>
           <Button
             type="button"
@@ -362,10 +468,22 @@ function InlineEdit({
         autoFocus
         onChange={(event) => setValue(event.target.value)}
       />
-      <Button type="submit" variant="secondary" size="sm" disabled={!trimmed || pending} aria-label={t("common.save")}>
+      <Button
+        type="submit"
+        variant="secondary"
+        size="sm"
+        disabled={!trimmed || pending}
+        aria-label={t("common.save")}
+      >
         <Check />
       </Button>
-      <Button type="button" variant="ghost" size="sm" aria-label={t("common.cancel")} onClick={onCancel}>
+      <Button
+        type="button"
+        variant="ghost"
+        size="sm"
+        aria-label={t("common.cancel")}
+        onClick={onCancel}
+      >
         <X />
       </Button>
     </form>
@@ -395,7 +513,9 @@ function AddPeriod() {
       }}
     >
       <h2 className="text-cardtitle">{t("formTemplate.addPeriodTitle")}</h2>
-      <p className="text-help text-muted-foreground">{t("formTemplate.addPeriodHint")}</p>
+      <p className="text-help text-muted-foreground">
+        {t("formTemplate.addPeriodHint")}
+      </p>
       <div className="flex flex-wrap items-center gap-2">
         <div className="min-w-48 flex-1">
           <Input

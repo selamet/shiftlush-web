@@ -47,6 +47,7 @@ import {
   canRecordVisits,
   firstUnanswered,
   formSections,
+  missingNotes,
   nowTimeOfDay,
   picksVisitDate,
   sameDayVisitParams,
@@ -62,9 +63,15 @@ import { DatePicker } from "@/components/ui/date-picker";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Segmented } from "@/components/ui/segmented";
-import { ChecklistField, checklistInputId } from "@/components/visits/ChecklistField";
+import {
+  ChecklistField,
+  checklistInputId,
+} from "@/components/visits/ChecklistField";
 import { VisitsRestricted } from "@/components/visits/VisitsRestricted";
-import { SignatureStep, TechnicianSignatureStep } from "@/components/visits/SignatureStep";
+import {
+  SignatureStep,
+  TechnicianSignatureStep,
+} from "@/components/visits/SignatureStep";
 import { PeriodPicker } from "@/components/visits/PeriodPicker";
 import type { SignaturePadHandle } from "@/components/visits/SignaturePad";
 import {
@@ -154,13 +161,20 @@ export function VisitFormScreen() {
   const elevatorId = id ?? "";
   const allowed = canRecordVisits(role);
 
-  const query = useQuery({ ...elevatorQuery(elevatorId), enabled: allowed && Boolean(elevatorId) });
+  const query = useQuery({
+    ...elevatorQuery(elevatorId),
+    enabled: allowed && Boolean(elevatorId),
+  });
 
   if (!allowed) return <VisitsRestricted />;
   if (query.isPending) return <DetailSkeleton />;
   if (query.isError || !query.data) {
     return (
-      <DetailError error={query.error} onRetry={() => void query.refetch()} back={{ to: "/elevators", labelKey: "elevator.title" }} />
+      <DetailError
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        back={{ to: "/elevators", labelKey: "elevator.title" }}
+      />
     );
   }
 
@@ -174,7 +188,11 @@ export function VisitFormScreen() {
             {t("elevator.title")}
           </Link>
           <ChevronRight className="size-3" aria-hidden="true" />
-          <Link to="/elevators/$id" params={{ id: elevator.id }} className="hover:underline">
+          <Link
+            to="/elevators/$id"
+            params={{ id: elevator.id }}
+            className="hover:underline"
+          >
             {elevator.name}
           </Link>
           <ChevronRight className="size-3" aria-hidden="true" />
@@ -190,7 +208,10 @@ export function VisitFormScreen() {
       </div>
 
       {visitBlocker(elevator) === null && elevator.current_contract ? (
-        <VisitForm elevator={elevator} contractId={elevator.current_contract.id} />
+        <VisitForm
+          elevator={elevator}
+          contractId={elevator.current_contract.id}
+        />
       ) : (
         // Reached by a stale link or a contract that ended since the elevator
         // page was opened. Said plainly, with the way back, instead of a form
@@ -198,11 +219,13 @@ export function VisitFormScreen() {
         <div className="flex flex-col gap-3">
           <Alert
             tone="warning"
-            title={t(visitBlocker(elevator) === "draft"
+            title={t(
+              visitBlocker(elevator) === "draft"
                 ? canWriteContracts(role)
                   ? "visit.contractDraft"
                   : "visit.contractDraftAskOffice"
-                : "visit.noContract")}
+                : "visit.noContract",
+            )}
           />
           {visitBlocker(elevator) === "draft" &&
             elevator.current_contract &&
@@ -218,7 +241,10 @@ export function VisitFormScreen() {
           <Link
             to="/elevators/$id"
             params={{ id: elevator.id }}
-            className={cn(buttonVariants({ variant: "secondary", size: "lg" }), "self-start")}
+            className={cn(
+              buttonVariants({ variant: "secondary", size: "lg" }),
+              "self-start",
+            )}
           >
             {t("visit.backToElevator")}
           </Link>
@@ -228,7 +254,13 @@ export function VisitFormScreen() {
   );
 }
 
-function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: string }) {
+function VisitForm({
+  elevator,
+  contractId,
+}: {
+  elevator: Elevator;
+  contractId: string;
+}) {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const { role, fullName, userId } = useSession();
@@ -264,9 +296,12 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
   // technician who agrees with it never touches the picker.
   const [chosenPeriod, setChosenPeriod] = useState<string | null>(null);
   const periodId = chosenPeriod ?? template.data?.suggested_period ?? null;
+  const [driveType, setDriveType] = useState<string>(elevator.drive_type ?? "");
+  // F5: grouped by area, and only the rows for this lift's drive type.
   const sections = useMemo(
-    () => (template.data ? formSections(template.data, periodId) : []),
-    [template.data, periodId],
+    () =>
+      template.data ? formSections(template.data, periodId, driveType) : [],
+    [template.data, periodId, driveType],
   );
   const rowIds = useMemo(() => sectionItemIds(sections), [sections]);
   // When the form opened is when the work started, near enough, and it is one
@@ -276,7 +311,6 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
   // The end time an empty field was given at the first press of save, kept so
   // a second press sends the same body under the same idempotency key.
   const stampedFinish = useRef("");
-  const [driveType, setDriveType] = useState<string>(elevator.drive_type ?? "");
   const technicianPad = useRef<SignaturePadHandle>(null);
   const technicianImage = useRef<Blob | null>(null);
   const [technicianInk, setTechnicianInk] = useState(false);
@@ -313,7 +347,10 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
   // The list is not asked for on their phone, where it would be a request for
   // a picker that is never drawn.
   const namesTechnician = role !== "technician";
-  const technicians = useQuery({ ...visitTechniciansQuery(), enabled: namesTechnician });
+  const technicians = useQuery({
+    ...visitTechniciansQuery(),
+    enabled: namesTechnician,
+  });
 
   /**
    * Saved first, sent second.
@@ -346,7 +383,14 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         // Last, after the photos: the visit and its evidence first, then what
         // the building said about it.
         ...(signatureImage.current
-          ? [{ name: "imza.png", type: "image/png", blob: signatureImage.current, category: "signature" as const }]
+          ? [
+              {
+                name: "imza.png",
+                type: "image/png",
+                blob: signatureImage.current,
+                category: "signature" as const,
+              },
+            ]
           : []),
         ...(technicianImage.current
           ? [
@@ -381,17 +425,16 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
 
     // No outbox on this browser: a direct send. The visit's answers are taken
     // afresh each press until it exists; after that only its photos are left.
-    const held: VisitOutboxEntry =
-      memoryEntry.current?.progress.recordId
-        ? memoryEntry.current
-        : {
-            ...draft,
-            createdAt: Date.now(),
-            state: "pending",
-            attempts: 0,
-            nextAttemptAt: 0,
-            progress: { photosDone: 0 },
-          };
+    const held: VisitOutboxEntry = memoryEntry.current?.progress.recordId
+      ? memoryEntry.current
+      : {
+          ...draft,
+          createdAt: Date.now(),
+          state: "pending",
+          attempts: 0,
+          nextAttemptAt: 0,
+          progress: { photosDone: 0 },
+        };
     memoryEntry.current = held;
     await sendVisit(held, async (progress) => {
       held.progress = progress;
@@ -416,7 +459,10 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         // Said on arrival, by name. A photo the server would not take is not
         // retried — it would be refused again — so this is the one moment the
         // person can find out and add a better one.
-        search: result.photosSkipped.length > 0 ? { photosSkipped: result.photosSkipped } : {},
+        search:
+          result.photosSkipped.length > 0
+            ? { photosSkipped: result.photosSkipped }
+            : {},
       });
     },
   });
@@ -464,16 +510,31 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
     // Focus moves the keyboard and the screen reader there; the scroll is for
     // the sighted thumb, centred so the row is not hidden under the sticky bar.
     input?.focus({ preventScroll: true });
-    input?.closest("li")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    input
+      ?.closest("li")
+      ?.scrollIntoView({ behavior: "smooth", block: "center" });
   }
 
   if (queued) return <QueuedState elevatorId={elevator.id} />;
 
-  const blocker = submitBlocker(status, periodId, rowIds, checklist);
+  const blocker = submitBlocker(
+    status,
+    periodId,
+    rowIds,
+    checklist,
+    missingNotes(sections, checklist),
+  );
   const signatureMissing = signatureBlocker(status, signature);
   const signsOwnWork = role === "technician" && Boolean(periodId);
-  const technicianSignatureMissing = technicianSignatureBlocker(status, role, periodId, technicianInk);
-  const timesInvalid = Boolean(startedAt && finishedAt && finishedAt < startedAt);
+  const technicianSignatureMissing = technicianSignatureBlocker(
+    status,
+    role,
+    periodId,
+    technicianInk,
+  );
+  const timesInvalid = Boolean(
+    startedAt && finishedAt && finishedAt < startedAt,
+  );
   // The server's refusal wins; failing that, a list that never arrived is said
   // where the empty picker is rather than left to look like a firm with no
   // technicians.
@@ -485,7 +546,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
   // date, or the technician when a technician is signed in. Left to the field
   // map they would be shown nowhere and the form would simply refuse.
   const orphaned = Object.entries(state.fields)
-    .filter(([field]) => !DRAWN_FIELDS.has(field) || (field === "technician" && !namesTechnician))
+    .filter(
+      ([field]) =>
+        !DRAWN_FIELDS.has(field) ||
+        (field === "technician" && !namesTechnician),
+    )
     .map(([, message]) => message);
 
   return (
@@ -493,12 +558,20 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
       className="flex flex-col gap-6"
       onSubmit={async (event) => {
         event.preventDefault();
-        if (blocker || signatureMissing || technicianSignatureMissing || timesInvalid || state.pending) {
+        if (
+          blocker ||
+          signatureMissing ||
+          technicianSignatureMissing ||
+          timesInvalid ||
+          state.pending
+        ) {
           return;
         }
         const values = formValues(event.currentTarget);
         signatureImage.current =
-          signature.choice === "signed" ? ((await pad.current?.toBlob()) ?? null) : null;
+          signature.choice === "signed"
+            ? ((await pad.current?.toBlob()) ?? null)
+            : null;
         const technicianSigned = signsOwnWork && technicianInk;
         technicianImage.current = technicianSigned
           ? ((await technicianPad.current?.toBlob()) ?? null)
@@ -507,7 +580,8 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
           // Never before the start: a form opened at 09:10 with the start typed
           // back to 09:30 by mistake must not produce an end the server refuses.
           const now = nowTimeOfDay();
-          stampedFinish.current = startedAt && now < startedAt ? startedAt : now;
+          stampedFinish.current =
+            startedAt && now < startedAt ? startedAt : now;
         }
         submit({
           ...buildVisitBody({
@@ -528,7 +602,8 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
             finishedAt: finishedAt || stampedFinish.current,
             driveType,
             serialNumber: values.serial_number,
-            technicianSigned: technicianSigned && Boolean(technicianImage.current),
+            technicianSigned:
+              technicianSigned && Boolean(technicianImage.current),
             checklist,
           }),
           ...signatureFields(signature, new Date().toISOString()),
@@ -548,7 +623,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
       <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle">
         <div className="flex flex-col gap-0.5 bg-card p-3">
           <dt className="text-help text-muted-foreground">
-            {choosesDate ? <label htmlFor="visit-date">{t("visit.fields.visitDate")}</label> : t("visit.fields.visitDate")}
+            {choosesDate ? (
+              <label htmlFor="visit-date">{t("visit.fields.visitDate")}</label>
+            ) : (
+              t("visit.fields.visitDate")
+            )}
           </dt>
           <dd className="tnum text-body">
             {choosesDate ? (
@@ -564,14 +643,18 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
           </dd>
         </div>
         <div className="flex flex-col gap-0.5 bg-card p-3">
-          <dt className="text-help text-muted-foreground">{t("visit.fields.contract")}</dt>
+          <dt className="text-help text-muted-foreground">
+            {t("visit.fields.contract")}
+          </dt>
           <dd className="font-mono tnum text-body">
             {elevator.current_contract?.contract_number}
           </dd>
         </div>
         {!namesTechnician && (
           <div className="col-span-2 flex flex-col gap-0.5 bg-card p-3">
-            <dt className="text-help text-muted-foreground">{t("visit.fields.technician")}</dt>
+            <dt className="text-help text-muted-foreground">
+              {t("visit.fields.technician")}
+            </dt>
             <dd className="text-body">{fullName}</dd>
           </div>
         )}
@@ -607,7 +690,9 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
             disabled={technicians.isPending}
             invalid={Boolean(technicianError)}
             placeholder={t("visit.selectTechnician")}
-            aria-describedby={technicianError ? "visit-technician-error" : undefined}
+            aria-describedby={
+              technicianError ? "visit-technician-error" : undefined
+            }
             options={(technicians.data ?? []).map((technician) => ({
               value: technician.id,
               label: technician.name,
@@ -627,7 +712,9 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
           value={status}
           onChange={setStatus}
         />
-        {state.fields.status && <p className="text-help text-destructive">{state.fields.status}</p>}
+        {state.fields.status && (
+          <p className="text-help text-destructive">{state.fields.status}</p>
+        )}
       </div>
 
       {needsReason && (
@@ -653,7 +740,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
 
       {/* The head of the paper form: when, and which lift by its own plate. */}
       <div className="grid grid-cols-2 gap-3">
-        <Field label={t("visit.fields.startedAt")} htmlFor="visit-started-at" error={state.fields.started_at}>
+        <Field
+          label={t("visit.fields.startedAt")}
+          htmlFor="visit-started-at"
+          error={state.fields.started_at}
+        >
           <Input
             id="visit-started-at"
             type="time"
@@ -665,7 +756,10 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         <Field
           label={t("visit.fields.finishedAt")}
           htmlFor="visit-finished-at"
-          error={state.fields.finished_at ?? (timesInvalid ? t("visit.timesInvalid") : undefined)}
+          error={
+            state.fields.finished_at ??
+            (timesInvalid ? t("visit.timesInvalid") : undefined)
+          }
         >
           <Input
             id="visit-finished-at"
@@ -675,7 +769,9 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
             onChange={(event) => setFinishedAt(event.target.value)}
           />
         </Field>
-        <p className="col-span-2 -mt-1 text-help text-muted-foreground">{t("visit.finishedAtHint")}</p>
+        <p className="col-span-2 -mt-1 text-help text-muted-foreground">
+          {t("visit.finishedAtHint")}
+        </p>
       </div>
 
       <div className="flex flex-col gap-3">
@@ -687,11 +783,16 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
               value,
               label: enumLabel("elevator.driveType", value),
             }))}
-            value={(driveType || undefined) as (typeof DRIVE_TYPES)[number] | undefined}
+            value={
+              (driveType || undefined) as
+                (typeof DRIVE_TYPES)[number] | undefined
+            }
             onChange={setDriveType}
           />
           {state.fields.drive_type && (
-            <p className="text-help text-destructive">{state.fields.drive_type}</p>
+            <p className="text-help text-destructive">
+              {state.fields.drive_type}
+            </p>
           )}
         </div>
         <Field
@@ -711,7 +812,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
       </div>
 
       {template.isPending && (
-        <div className="h-24 animate-pulse rounded-lg bg-muted" role="status" aria-label={t("common.loading")} />
+        <div
+          className="h-24 animate-pulse rounded-lg bg-muted"
+          role="status"
+          aria-label={t("common.loading")}
+        />
       )}
       {/* Standing, with its retry: without the form there is nothing to fill
           in, and a notice that faded would leave a page that just stops. */}
@@ -756,7 +861,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         hint={t("visit.riskNotesHint")}
         error={state.fields.risk_notes}
       >
-        <Textarea name="risk_notes" rows={3} invalid={Boolean(state.fields.risk_notes)} />
+        <Textarea
+          name="risk_notes"
+          rows={3}
+          invalid={Boolean(state.fields.risk_notes)}
+        />
       </Field>
 
       <Field
@@ -765,14 +874,29 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         hint={t("visit.partsReplacedHint")}
         error={state.fields.parts_replaced}
       >
-        <Textarea name="parts_replaced" rows={2} invalid={Boolean(state.fields.parts_replaced)} />
+        <Textarea
+          name="parts_replaced"
+          rows={2}
+          invalid={Boolean(state.fields.parts_replaced)}
+        />
       </Field>
 
-      <Field label={t("visit.fields.workNotes")} htmlFor="visit-work-notes" error={state.fields.work_notes}>
-        <Textarea name="work_notes" rows={3} invalid={Boolean(state.fields.work_notes)} />
+      <Field
+        label={t("visit.fields.workNotes")}
+        htmlFor="visit-work-notes"
+        error={state.fields.work_notes}
+      >
+        <Textarea
+          name="work_notes"
+          rows={3}
+          invalid={Boolean(state.fields.work_notes)}
+        />
       </Field>
 
-      <section className="flex flex-col gap-2" aria-labelledby="visit-photos-title">
+      <section
+        className="flex flex-col gap-2"
+        aria-labelledby="visit-photos-title"
+      >
         <div className="flex items-baseline justify-between gap-3">
           <h2 id="visit-photos-title" className="text-cardtitle">
             {t("visit.photos")}
@@ -803,7 +927,10 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
         {photos.length > 0 && (
           <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {photos.map((photo, index) => (
-              <li key={photo.id} className="relative overflow-hidden rounded-md border border-border">
+              <li
+                key={photo.id}
+                className="relative overflow-hidden rounded-md border border-border"
+              >
                 <img
                   src={photo.preview}
                   alt={t("visit.photoAlt", { index: index + 1 })}
@@ -840,7 +967,9 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
             {notice}
           </p>
         ))}
-        <p className="text-help text-muted-foreground">{t("visit.photosHint")}</p>
+        <p className="text-help text-muted-foreground">
+          {t("visit.photosHint")}
+        </p>
       </section>
 
       {signsOwnWork && status === "completed" && (
@@ -862,28 +991,56 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
       <div className="sticky bottom-0 z-10 -mx-4 flex flex-col gap-2 border-t border-border bg-card p-3 md:bottom-4 md:mx-0 md:flex-row md:items-center md:justify-end md:gap-4 md:rounded-lg md:border md:shadow-md">
         {blocker?.reason === "period" && (
           <p className="flex items-center gap-2 text-help text-muted-foreground md:mr-auto">
-            <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+            <TriangleAlert
+              className="size-3.5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
             {t("visit.periodMissing")}
           </p>
         )}
         {blocker?.reason === "missing" && (
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-help text-muted-foreground md:mr-auto">
-            <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
-            <span>{t("visit.checklistIncomplete", { count: blocker.missing })}</span>
-            <Button type="button" variant="link" size="xs" onClick={goToFirstUnanswered}>
+            <TriangleAlert
+              className="size-3.5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
+            <span>
+              {t("visit.checklistIncomplete", { count: blocker.missing })}
+            </span>
+            <Button
+              type="button"
+              variant="link"
+              size="xs"
+              onClick={goToFirstUnanswered}
+            >
               {t("visit.goToFirstUnanswered")}
             </Button>
           </p>
         )}
+        {blocker?.reason === "note" && (
+          <p className="flex items-center gap-2 text-help text-muted-foreground md:mr-auto">
+            <TriangleAlert
+              className="size-3.5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
+            {t("visit.noteRequiredMissing", { count: blocker.missing })}
+          </p>
+        )}
         {!blocker && technicianSignatureMissing && (
           <p className="flex items-center gap-2 text-help text-muted-foreground md:mr-auto">
-            <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+            <TriangleAlert
+              className="size-3.5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
             {t("visit.technicianSignature.missing")}
           </p>
         )}
         {!blocker && !technicianSignatureMissing && signatureMissing && (
           <p className="flex items-center gap-2 text-help text-muted-foreground md:mr-auto">
-            <TriangleAlert className="size-3.5 shrink-0 text-warning" aria-hidden="true" />
+            <TriangleAlert
+              className="size-3.5 shrink-0 text-warning"
+              aria-hidden="true"
+            />
             {t(`visit.signature.missing.${signatureMissing}`)}
           </p>
         )}
@@ -900,7 +1057,11 @@ function VisitForm({ elevator, contractId }: { elevator: Elevator; contractId: s
             state.pending
           }
         >
-          {state.pending ? <Loader2 className="animate-spin" /> : <CheckCircle2 />}
+          {state.pending ? (
+            <Loader2 className="animate-spin" />
+          ) : (
+            <CheckCircle2 />
+          )}
           {state.pending ? t("common.saving") : t("visit.save")}
         </Button>
       </div>
@@ -921,12 +1082,17 @@ function QueuedState({ elevatorId }: { elevatorId: string }) {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-start gap-3 rounded-lg border border-border-subtle bg-card p-4">
-        <CloudOff className="mt-0.5 size-5 shrink-0 text-muted-foreground" aria-hidden="true" />
+        <CloudOff
+          className="mt-0.5 size-5 shrink-0 text-muted-foreground"
+          aria-hidden="true"
+        />
         <div className="flex flex-col gap-1">
           <p role="status" className="text-body font-medium">
             {t("visit.queued")}
           </p>
-          <p className="text-help text-muted-foreground">{t("visit.queuedHint")}</p>
+          <p className="text-help text-muted-foreground">
+            {t("visit.queuedHint")}
+          </p>
         </div>
       </div>
       <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap">
@@ -941,7 +1107,10 @@ function QueuedState({ elevatorId }: { elevatorId: string }) {
         >
           {t("visit.backToElevator")}
         </Link>
-        <Link to="/outbox" className={buttonVariants({ variant: "ghost", size: "lg" })}>
+        <Link
+          to="/outbox"
+          className={buttonVariants({ variant: "ghost", size: "lg" })}
+        >
           {t("visit.openOutbox")}
         </Link>
       </div>

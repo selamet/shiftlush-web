@@ -48,11 +48,11 @@ export interface ChecklistAnswer {
 
 export type ChecklistTemplate = components["schemas"]["ChecklistTemplate"];
 
-/** One period's rows as the form draws them: a heading and its items, in order. */
+/** One heading's rows as the form draws them: an area (F5) or a period, and its items in order. */
 export interface FormSection {
-  periodId: string;
+  key: string;
   name: string;
-  items: { id: string; label: string }[];
+  items: { id: string; label: string; requiresNote: boolean }[];
 }
 
 /**
@@ -67,20 +67,54 @@ export interface FormSection {
 export function formSections(
   template: Pick<ChecklistTemplate, "periods">,
   periodId: string | null | undefined,
+  driveType = "",
 ): FormSection[] {
   const chosen = template.periods.find((period) => period.id === periodId);
   if (!chosen) return [];
-  return template.periods
-    .filter((period) => period.months <= chosen.months)
-    .sort((one, other) => one.months - other.months)
-    .map((period) => ({
-      periodId: period.id,
-      name: period.name,
-      items: [...period.items]
-        .sort((one, other) => one.order - other.order)
-        .map((item) => ({ id: item.id, label: item.label })),
-    }))
-    .filter((section) => section.items.length > 0);
+  // F5: grouped by area where the firm gave one, in the order the areas first
+  // appear; a row with no area stays under its period. Rows for other drive
+  // types are not this lift's — the server does not ask for them either.
+  const sections = new Map<string, FormSection>();
+  for (const period of [...template.periods]
+    .filter((one) => one.months <= chosen.months)
+    .sort((one, other) => one.months - other.months)) {
+    for (const item of [...period.items].sort(
+      (one, other) => one.order - other.order,
+    )) {
+      const types: readonly string[] = item.drive_types ?? [];
+      if (driveType && types.length > 0 && !types.includes(driveType)) continue;
+      const area = item.category ?? "";
+      const key = area ? `area:${area}` : `period:${period.id}`;
+      const section = sections.get(key) ?? {
+        key,
+        name: area || period.name,
+        items: [],
+      };
+      section.items.push({
+        id: item.id,
+        label: item.label,
+        requiresNote: Boolean(item.requires_note),
+      });
+      sections.set(key, section);
+    }
+  }
+  return [...sections.values()];
+}
+
+/** F5: the rows answered "attention needed" that the form asks a note for and that have none. */
+export function missingNotes(
+  sections: readonly FormSection[],
+  checklist: Checklist,
+): string[] {
+  return sections.flatMap((section) =>
+    section.items
+      .filter((item) => item.requiresNote)
+      .filter((item) => {
+        const answer = checklist[item.id];
+        return answer?.result === "attention_needed" && !answer.note.trim();
+      })
+      .map((item) => item.id),
+  );
 }
 
 /** Every row id the sections list, in form order. */
@@ -103,7 +137,10 @@ export function sectionItemIds(sections: readonly FormSection[]): string[] {
  */
 export type Checklist = Partial<Record<string, ChecklistAnswer>>;
 
-export function answeredCount(ids: readonly string[], checklist: Checklist): number {
+export function answeredCount(
+  ids: readonly string[],
+  checklist: Checklist,
+): number {
   return ids.filter((id) => checklist[id] !== undefined).length;
 }
 
@@ -132,7 +169,10 @@ export function fillUnanswered(
  * A row the person has since changed — to "no", or by writing under it — is
  * theirs now, and undo leaves it alone.
  */
-export function unfill(checklist: Checklist, filled: readonly string[]): Checklist {
+export function unfill(
+  checklist: Checklist,
+  filled: readonly string[],
+): Checklist {
   const next: Checklist = { ...checklist };
   for (const id of filled) {
     const current = next[id];
@@ -142,7 +182,10 @@ export function unfill(checklist: Checklist, filled: readonly string[]): Checkli
 }
 
 /** The first listed row still waiting for an answer, so the form can take the reader to it. */
-export function firstUnanswered(ids: readonly string[], checklist: Checklist): string | null {
+export function firstUnanswered(
+  ids: readonly string[],
+  checklist: Checklist,
+): string | null {
   return ids.find((id) => checklist[id] === undefined) ?? null;
 }
 
@@ -162,7 +205,14 @@ export function submitBlocker(
   periodId: string | null | undefined,
   ids: readonly string[],
   checklist: Checklist,
-): { reason: "period" } | { reason: "missing"; missing: number } | null {
+  notes: readonly string[] = [],
+):
+  | { reason: "period" }
+  | { reason: "missing"; missing: number }
+  | { reason: "note"; missing: number }
+  | null {
+  // A note asked for is asked for whatever the visit's status: the server checks it on every answer.
+  if (notes.length > 0) return { reason: "note", missing: notes.length };
   if (status !== "completed") return null;
   if (!periodId) return { reason: "period" };
   const missing = ids.length - answeredCount(ids, checklist);
@@ -191,7 +241,10 @@ export function visitBlocker(elevator: {
 /** Who may record a visit at all — the server's matrix, mirrored to hide what it would refuse. */
 export function canRecordVisits(role: Role | null): boolean {
   return (
-    role === "owner" || role === "admin" || role === "operations" || role === "technician"
+    role === "owner" ||
+    role === "admin" ||
+    role === "operations" ||
+    role === "technician"
   );
 }
 
@@ -202,7 +255,10 @@ export function canRecordVisits(role: Role | null): boolean {
  */
 export function canReadVisits(role: Role | null): boolean {
   return (
-    role === "owner" || role === "admin" || role === "operations" || role === "technician"
+    role === "owner" ||
+    role === "admin" ||
+    role === "operations" ||
+    role === "technician"
   );
 }
 
@@ -270,7 +326,12 @@ export function flaggedLines(
 
 /** The query that asks whether a lift already has a visit on a given day. */
 export function sameDayVisitParams(elevatorId: string, day: string) {
-  return { elevator: elevatorId, visit_date_after: day, visit_date_before: day, page_size: 5 };
+  return {
+    elevator: elevatorId,
+    visit_date_after: day,
+    visit_date_before: day,
+    page_size: 5,
+  };
 }
 
 export interface VisitFormState {
@@ -356,7 +417,8 @@ export function buildVisitBody(state: VisitFormState): VisitWrite {
   const finishedAt = filled(state.finishedAt);
   if (finishedAt) body.finished_at = finishedAt;
   const driveType = filled(state.driveType);
-  if (driveType) body.drive_type = driveType as NonNullable<VisitWrite["drive_type"]>;
+  if (driveType)
+    body.drive_type = driveType as NonNullable<VisitWrite["drive_type"]>;
   const serialNumber = filled(state.serialNumber);
   if (serialNumber) body.serial_number = serialNumber;
   if (state.technicianSigned) body.technician_signature_status = "signed";
@@ -366,7 +428,8 @@ export function buildVisitBody(state: VisitFormState): VisitWrite {
     // What the server checks completeness against: the form as it was when
     // this phone loaded it. An item the office adds while the visit waits in
     // the outbox is not one this visit could have answered.
-    if (state.templateLoadedAt) body.template_loaded_at = state.templateLoadedAt;
+    if (state.templateLoadedAt)
+      body.template_loaded_at = state.templateLoadedAt;
   }
 
   // Only the rows on screen. An answer given under the twelve-monthly form before the
@@ -379,7 +442,8 @@ export function buildVisitBody(state: VisitFormState): VisitWrite {
     items.push({
       template_item: id,
       result: answer.result,
-      note: answer.result === "attention_needed" ? (filled(answer.note) ?? "") : "",
+      note:
+        answer.result === "attention_needed" ? (filled(answer.note) ?? "") : "",
     });
   }
   // Left out when nothing was answered. On a create the two mean the same
@@ -401,7 +465,11 @@ export const ELEVATOR_HISTORY_SIZE = 5;
  * pull the panel, and everything it renders, in with it.
  */
 export function elevatorHistoryParams(elevatorId: string) {
-  return { elevator: elevatorId, ordering: "-visit_date", page_size: ELEVATOR_HISTORY_SIZE };
+  return {
+    elevator: elevatorId,
+    ordering: "-visit_date",
+    page_size: ELEVATOR_HISTORY_SIZE,
+  };
 }
 
 /** The rows a reader should look at first. */
@@ -430,7 +498,9 @@ export interface ReadAnswer {
 export function groupAnswers<Answer extends ReadAnswer>(
   items: readonly Answer[],
 ): { section: string; items: Answer[] }[] {
-  const ordered = [...items].sort((one, other) => (one.order ?? 0) - (other.order ?? 0));
+  const ordered = [...items].sort(
+    (one, other) => (one.order ?? 0) - (other.order ?? 0),
+  );
   const groups: { section: string; items: Answer[] }[] = [];
   for (const item of ordered) {
     const section = item.section ?? "";

@@ -82,14 +82,14 @@ function Section({ title, children }: { title: string; children: React.ReactNode
 /** Two periods of a form, so the specimen shows sections the way a six-monthly visit does. */
 const DEMO_SECTIONS: FormSection[] = [
   {
-    periodId: "monthly",
+    key: "monthly",
     name: "1",
-    items: ["a", "b", "c", "d"].map((id) => ({ id: `m-${id}`, label: `Lorem ipsum ${id}` })),
+    items: ["a", "b", "c", "d"].map((id) => ({ id: `m-${id}`, label: `Lorem ipsum ${id}`, requiresNote: false })),
   },
   {
-    periodId: "half",
+    key: "half",
     name: "6",
-    items: ["a", "b", "c"].map((id) => ({ id: `h-${id}`, label: `Dolor sit amet ${id}` })),
+    items: ["a", "b", "c"].map((id) => ({ id: `h-${id}`, label: `Dolor sit amet ${id}`, requiresNote: id === "a" })),
   },
 ];
 
