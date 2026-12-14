@@ -53,21 +53,28 @@ export function ChecklistField({
   const latest = useRef(checklist);
   latest.current = checklist;
 
-  const options: SegmentedOption<MaintenanceChecklistResult>[] = CHECKLIST_RESULTS.map(
-    (value) => ({
+  const options: SegmentedOption<MaintenanceChecklistResult>[] =
+    CHECKLIST_RESULTS.map((value) => ({
       value,
       label: enumLabel("visit.checklistResult", value),
       // Green and amber, so a filled list reads at a glance: a column of
       // green with the rows somebody has to come back for standing out of it.
-      tone: value === "attention_needed" ? "warning" : value === "ok" ? "success" : "default",
-    }),
-  );
+      tone:
+        value === "attention_needed"
+          ? "warning"
+          : value === "ok"
+            ? "success"
+            : "default",
+    }));
 
   function answer(id: string, result: MaintenanceChecklistResult) {
     // The note survives a change of answer and back again: a technician who
     // taps "Evet" by mistake on a row they had written about should not lose
     // what they wrote. Only what is visible is sent — see `buildVisitBody`.
-    onChange({ ...checklist, [id]: { result, note: checklist[id]?.note ?? "" } });
+    onChange({
+      ...checklist,
+      [id]: { result, note: checklist[id]?.note ?? "" },
+    });
   }
 
   function note(id: string, text: string) {
@@ -93,7 +100,10 @@ export function ChecklistField({
   let number = 0;
 
   return (
-    <section className="flex flex-col gap-3" aria-labelledby="visit-checklist-title">
+    <section
+      className="flex flex-col gap-3"
+      aria-labelledby="visit-checklist-title"
+    >
       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <h2 id="visit-checklist-title" className="text-cardtitle">
           {t("visit.checklist")}
@@ -120,7 +130,10 @@ export function ChecklistField({
       </div>
 
       {/* The same number as the badge, as a length: how far down the list. */}
-      <div aria-hidden="true" className="h-1 overflow-hidden rounded-full bg-muted">
+      <div
+        aria-hidden="true"
+        className="h-1 overflow-hidden rounded-full bg-muted"
+      >
         <div
           className={cn(
             "h-full rounded-full transition-[width] duration-300",
@@ -134,14 +147,17 @@ export function ChecklistField({
         const sectionIds = section.items.map((item) => item.id);
         const done = answeredCount(sectionIds, checklist);
         return (
-          <div key={section.periodId} className="flex flex-col gap-2">
+          <div key={section.key} className="flex flex-col gap-2">
             {/* Stays under the top bar while its rows scroll, so the button
                 that answers the rest of the section is never a scroll away. */}
             <div className="sticky top-0 z-[5] -mx-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 bg-background/95 px-1 py-1.5 backdrop-blur">
               <h3 className="flex items-baseline gap-2 text-label text-foreground">
                 {section.name}
                 <span className="tnum font-normal text-muted-foreground">
-                  {t("visit.answeredCount", { answered: done, total: sectionIds.length })}
+                  {t("visit.answeredCount", {
+                    answered: done,
+                    total: sectionIds.length,
+                  })}
                 </span>
               </h3>
               <Button
@@ -184,13 +200,21 @@ export function ChecklistField({
                           htmlFor={`visit-note-${item.id}`}
                           className="text-help text-muted-foreground"
                         >
-                          {t("visit.attentionNote")}
+                          {item.requiresNote
+                            ? t("visit.attentionNoteRequired")
+                            : t("visit.attentionNote")}
                         </label>
                         <Textarea
                           id={`visit-note-${item.id}`}
                           rows={2}
+                          required={item.requiresNote}
+                          invalid={
+                            item.requiresNote && !(current?.note ?? "").trim()
+                          }
                           value={current?.note ?? ""}
-                          onChange={(event) => note(item.id, event.target.value)}
+                          onChange={(event) =>
+                            note(item.id, event.target.value)
+                          }
                           placeholder={t("visit.attentionNotePlaceholder")}
                         />
                       </div>

@@ -5764,7 +5764,12 @@ export interface components {
          * @enum {string}
          */
         InvoiceStatus: "draft" | "issued" | "paid" | "cancelled";
+        /** @description F5: the item's area, whether a fault on it needs a note, and its drive types. */
         ItemCreateRequest: {
+            category?: string;
+            requires_note?: boolean;
+            /** @description The drive types the item applies to; empty for every lift. */
+            drive_types?: components["schemas"]["DriveTypeEnum"][];
             /** Format: uuid */
             period: string;
             label: string;
@@ -5774,8 +5779,11 @@ export interface components {
             readonly id: string;
             /** Format: uuid */
             readonly period: string;
-            label: string;
+            readonly label: string;
             readonly order: number;
+            readonly category: string;
+            readonly requires_note: boolean;
+            readonly drive_types: components["schemas"]["DriveTypeEnum"][];
             /** Format: date-time */
             readonly archived_at: string | null;
         };
@@ -7060,7 +7068,12 @@ export interface components {
             /** Format: decimal */
             unit_price?: string;
         };
+        /** @description F5: the item's area, whether a fault on it needs a note, and its drive types. */
         PatchedItemPatchRequest: {
+            category?: string;
+            requires_note?: boolean;
+            /** @description The drive types the item applies to; empty for every lift. */
+            drive_types?: components["schemas"]["DriveTypeEnum"][];
             label?: string;
         };
         /**
@@ -8144,6 +8157,9 @@ export interface components {
             readonly id: string;
             readonly label: string;
             readonly order: number;
+            readonly category: string;
+            readonly requires_note: boolean;
+            readonly drive_types: components["schemas"]["DriveTypeEnum"][];
         };
         TemplatePeriod: {
             /** Format: uuid */
@@ -8335,6 +8351,7 @@ export interface components {
          *     * `INSTALLATION_DATE_IN_FUTURE` - Installation date cannot be in the future
          *     * `PLANNED_DATE_OUTSIDE_PERIOD` - A planned visit's day must fall inside its month
          *     * `PLANNED_DATE_IN_PAST` - A visit cannot be planned for a past day
+         *     * `CHECKLIST_NOTE_REQUIRED` - An item marked attention needed says why, where the form asks for a note
          *     * `CHECKLIST_INCOMPLETE` - A completed visit answers every item its period listed when the form was loaded
          *     * `CHECKLIST_ITEM_NOT_IN_PERIOD` - The answered item is not on the form of the visit's period
          *     * `CHECKLIST_PERIOD_MONTHS_TAKEN` - The form already has a live period of that many months
@@ -8412,7 +8429,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {

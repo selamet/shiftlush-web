@@ -330,7 +330,9 @@
       "hint": "1 kötü, 5 çok iyi.",
       "comment": "Yorum",
       "shown": "Müşteri değerlendirmesi"
-    }
+    },
+    "attentionNoteRequired": "Ne bulundu? (zorunlu)",
+    "noteRequiredMissing": "Kaydetmek için {{count}} maddeye açıklama yazılmalı."
   },
   "outbox": {
     "title": "Gönderilmeyi bekleyenler",
@@ -961,7 +963,8 @@
     "QUOTE_TRANSITION_NOT_ALLOWED": "Teklif bu durumdayken bu işlem yapılamaz.",
     "QUOTE_EXPIRED": "Teklifin geçerlilik süresi doldu.",
     "QUOTE_EMPTY": "İşçilik ya da parça tutarı olmayan bir teklif gönderilemez.",
-    "QUOTE_NONCONFORMITY_OTHER_ELEVATOR": "Uygunsuzluk başka bir asansöre ait."
+    "QUOTE_NONCONFORMITY_OTHER_ELEVATOR": "Uygunsuzluk başka bir asansöre ait.",
+    "CHECKLIST_NOTE_REQUIRED": "\"Hayır\" denen bazı maddeler açıklama istiyor."
   },
   "nav": {
     "groups": {
@@ -2178,7 +2181,17 @@
     "archiveItem": "Arşivle: {{label}}",
     "addPeriodTitle": "Yeni bakım türü",
     "addPeriodHint": "Uzun aralıklı bir bakım, kendinden kısa aralıklı türlerin maddelerini de içerir.",
-    "addPeriod": "Bakım türü ekle"
+    "addPeriod": "Bakım türü ekle",
+    "rules": {
+      "title": "Madde kuralları",
+      "open": "{{label}} kurallarını düzenle",
+      "area": "Alan",
+      "areaHint": "Örn. Kabin, Makine dairesi. Formda maddeler alana göre gruplanır.",
+      "requiresNote": "\"Hayır\" denirse açıklama zorunlu",
+      "noteShort": "açıklama zorunlu",
+      "driveTypes": "Hangi asansörlerde sorulsun",
+      "driveTypesHint": "Hiçbiri seçilmezse tüm asansörlerde sorulur."
+    }
   },
   "home": {
     "title": "Ana sayfa",
