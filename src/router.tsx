@@ -10,6 +10,7 @@ import {
   useRouterState,
   type RouteComponent,
 } from "@tanstack/react-router";
+import { publicDocumentQuery } from "@/api/document-queries";
 import { AppShell } from "@/components/layout/AppShell";
 import { ScreenBoundary } from "@/components/ErrorBoundary";
 import { QueryClientProvider } from "@tanstack/react-query";
@@ -291,6 +292,10 @@ const WeekScreen = lazyRouteComponent(
 const PublicFaultReportScreen = lazyRouteComponent(
   () => import("@/screens/PublicFaultReportScreen"),
   "PublicFaultReportScreen",
+);
+const PublicDocumentScreen = lazyRouteComponent(
+  () => import("@/screens/PublicDocumentScreen"),
+  "PublicDocumentScreen",
 );
 const FaultBoardScreen = lazyRouteComponent(
   () => import("@/screens/FaultBoardScreen"),
@@ -629,6 +634,19 @@ const qrRoute = createRoute({
   component: QrRoute,
 });
 
+const publicDocumentRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/d/$token",
+  // Fetched in the loader so the page arrives as the document, or as the
+  // answer that it is gone, rather than as a spinner.
+  loader: ({ params }) =>
+    Promise.all([
+      PublicDocumentScreen.preload?.(),
+      queryClient.prefetchQuery(publicDocumentQuery(params.token)),
+    ]),
+  component: PublicDocumentScreen,
+});
+
 function QrRoute() {
   const { signedIn } = qrRoute.useRouteContext();
   if (!signedIn) return <PublicFaultReportScreen />;
@@ -822,6 +840,9 @@ export const routeTree = rootRoute.addChildren([
   loginRoute,
   portalTree,
   qrRoute,
+  // F3: a shared document, opened by its token alone. Outside the shell on
+  // purpose: the building manager has no account and needs none.
+  publicDocumentRoute,
   ...devRoutes,
   publicRoute("/register", RegisterScreen),
   publicRoute("/password-reset", PasswordResetRequestScreen),

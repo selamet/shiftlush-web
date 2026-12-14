@@ -35,6 +35,9 @@ import { enumLabel } from "@/lib/i18n";
 import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select";
 import { useSession } from "@/lib/session";
 import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
+import { DocumentShareCard } from "@/components/documents/DocumentShareCard";
+import { FileOffer } from "@/components/billing/FileOffer";
+import { faultReportPdf } from "@/api/document-queries";
 import { cn } from "@/lib/utils";
 import {
   FAULT_PRIORITIES,
@@ -172,6 +175,14 @@ export function FaultDetailScreen() {
           fault={fault.id}
           label={fault.elevator_name}
         />
+        {/* F3: the service report, for the file or the building. */}
+        <FileOffer
+          label={t("fault.reportPdf")}
+          filename={t("fault.reportPdfName", { reference: fault.reference })}
+          fetchFile={() => faultReportPdf(fault.id)}
+          canOpen
+        />
+        <DocumentShareCard record={{ fault: fault.id }} />
       </div>
 
       {/* Somebody is in the car. Said in words with an icon, at the top, in

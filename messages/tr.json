@@ -324,7 +324,13 @@
       "open": "Arıza aç",
       "openAnother": "Bir arıza daha aç"
     },
-    "noFaultOpened": "Arıza açılmamış"
+    "noFaultOpened": "Arıza açılmamış",
+    "rating": {
+      "label": "Ziyareti değerlendirin (isteğe bağlı)",
+      "hint": "1 kötü, 5 çok iyi.",
+      "comment": "Yorum",
+      "shown": "Müşteri değerlendirmesi"
+    }
   },
   "outbox": {
     "title": "Gönderilmeyi bekleyenler",
@@ -861,6 +867,7 @@
     "CURRENCY_MISMATCH": "Tutarın para birimi, hesabın ya da kasanın para birimiyle aynı değil",
     "PERIOD_CLOSED": "Bu tarih kapatılmış bir döneme düşüyor",
     "ALREADY_REVERSED": "Bu belge zaten iptal edilmiş",
+    "LINK_ALREADY_REVOKED": "Bu link zaten iptal edilmiş",
     "INVOICE_HAS_COLLECTIONS": "Bu faturaya tahsilat bağlı. Önce tahsilatları iptal edin.",
     "OVERPAYMENT_ON_INVOICE": "Tutar, faturanın kalan bakiyesini aşıyor",
     "INVALID_NATIONAL_ID": "TC kimlik numarası geçersiz",
@@ -1770,7 +1777,9 @@
     },
     "repairBreakdown": "İşçilik {{labour}} · Parça {{parts}}",
     "amountInvalid": "Geçerli bir tutar girin, ör. 1.250,50",
-    "closeAmountsHint": "Tutar girerseniz arıza faturaya bu fiyatla gelir; boş bırakırsanız muhasebe fiyatı faturada girer."
+    "closeAmountsHint": "Tutar girerseniz arıza faturaya bu fiyatla gelir; boş bırakırsanız muhasebe fiyatı faturada girer.",
+    "reportPdf": "Arıza servis formu (PDF)",
+    "reportPdfName": "ariza-servis-formu-{{reference}}.pdf"
   },
   "publicFault": {
     "title": "Asansör arızası bildir",
@@ -2483,5 +2492,35 @@
     "receipt": "Makbuz",
     "restricted": "Tahsilat rolünüzde görünmüyor",
     "today": "Bugün {{count}} tahsilat"
+  },
+  "documents": {
+    "share": "Paylaşım linki oluştur",
+    "copy": "Kopyala",
+    "copied": "Kopyalandı",
+    "revoke": "Linki iptal et",
+    "revoked": "Link iptal edildi.",
+    "revokeTitle": "Paylaşım linki iptal edilsin mi?",
+    "revokeBody": "Link hemen çalışmaz hâle gelir. Yeniden paylaşırsanız yeni bir link oluşur.",
+    "liveUntil": "Herkese açık link, {{date}} tarihine kadar geçerli",
+    "public": {
+      "loading": "Belge yükleniyor…",
+      "gone": "Bu belge artık açık değil",
+      "goneHint": "Link iptal edilmiş ya da süresi dolmuş olabilir. Belgeyi bakım firmanızdan yeniden isteyin.",
+      "failed": "Belge açılamadı",
+      "failedHint": "Bağlantınızı kontrol edip sayfayı yenileyin.",
+      "visitTitle": "Bakım formu",
+      "faultTitle": "Arıza servis formu",
+      "reference": "Arıza no",
+      "customer": "Müşteri",
+      "building": "Bina",
+      "elevator": "Asansör",
+      "date": "Tarih",
+      "technician": "Teknisyen",
+      "notes": "Notlar",
+      "resolution": "Yapılan işlem",
+      "rating": "Değerlendirme: {{rating}} / 5",
+      "openPdf": "PDF'i aç",
+      "until": "Bu link {{date}} tarihine kadar açık."
+    }
   }
 }

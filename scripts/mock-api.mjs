@@ -343,6 +343,31 @@ function resolve(path, search, method, body) {
     }
   }
 
+  // F3: a shared document. Only the demo token opens; any other is the 404 a
+  // revoked or expired link gets. The office's list of links is empty, so the
+  // detail screens offer to make one.
+  const publicDocument = /^\/api\/v1\/public\/documents\/([^/]+)\/$/.exec(path);
+  if (method === "GET" && publicDocument) {
+    if (publicDocument[1] !== "doc-demo-token") return null;
+    return {
+      kind: "visit",
+      company_name: "Yükseliş Asansör",
+      company_phone: "0212 555 00 00",
+      customer_name: "Yıldız Apartmanı Yönetimi",
+      building_name: "A Blok",
+      elevator_name: "Sol asansör",
+      date: "2026-11-10",
+      reference: "",
+      technician_name: "Ali",
+      status: "completed",
+      summary: "Kapı kilidi ayarlandı.",
+      rating: 5,
+      expires_at: "2027-02-08T09:00:00Z",
+      pdf_path: "/api/v1/public/documents/doc-demo-token/document.pdf",
+    };
+  }
+  if (method === "GET" && path === "/api/v1/document-links/") return page([]);
+
   // A resident's report from the sticker. Only the demo token is a lift; any
   // other answers 404, as the server does for a sticker it does not know.
   const publicReport = /^\/api\/v1\/public\/elevators\/([^/]+)\/faults\/$/.exec(path);
