@@ -27,6 +27,7 @@ import {
   Truck,
   MapPin,
   Hammer,
+  Sparkles,
   type LucideIcon,
 } from "lucide-react";
 
@@ -76,6 +77,14 @@ export const NAV_GROUPS: NavGroup[] = [
         labelKey: "home.title",
         icon: House,
         roles: ["owner", "admin", "operations"],
+      },
+      {
+        // F12: questions about the firm's records. Everyone may ask; the
+        // server answers only from what their own role may read.
+        to: "/assistant",
+        labelKey: "assistant.title",
+        icon: Sparkles,
+        roles: ["owner", "admin", "operations", "technician", "accountant"],
       },
       {
         to: "/customers",
