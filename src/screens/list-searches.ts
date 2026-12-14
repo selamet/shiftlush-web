@@ -504,3 +504,29 @@ export const quoteFilters: ListFilter[] = [
 ];
 
 export const quoteListSearch = listSearchSchema(quoteFilters);
+
+/**
+ * What `GET /ledger/accounts/` narrows by: the kind of party, whether the
+ * balance is non-zero, and "overdue" — owes and has an invoice issued more
+ * than the API's default number of days ago.
+ */
+export const ledgerAccountFilters: ListFilter[] = [
+  enumFilter({
+    param: "kind",
+    labelKey: "ledger.fields.kind",
+    namespace: "ledger.kind",
+    values: ["customer", "supplier", "staff"],
+  }),
+  {
+    param: "has_balance",
+    labelKey: "ledger.filters.hasBalance",
+    options: [{ value: "true", labelKey: "ledger.filters.hasBalanceOnly" }],
+  },
+  {
+    param: "overdue",
+    labelKey: "ledger.filters.overdue",
+    options: [{ value: "true", labelKey: "ledger.filters.overdueOnly" }],
+  },
+];
+
+export const ledgerAccountListSearch = listSearchSchema(ledgerAccountFilters);

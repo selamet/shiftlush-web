@@ -11,7 +11,7 @@ import {
   invoiceDraftQuery,
   invoiceKeys,
   issueInvoiceDraft,
-  markInvoicePaid,
+  customerQuery,
   updateInvoiceDraft,
   updateInvoiceLine,
   type InvoiceDraft,
@@ -25,6 +25,7 @@ import { parseMoneyInput, parseQuantityInput } from "@/lib/money";
 import { useSession } from "@/lib/session";
 import { canUseBilling, draftActions, issueBlocker } from "@/lib/billing";
 import { FileOffer } from "@/components/billing/FileOffer";
+import { MoneyDialog } from "@/components/ledger/MoneyDialog";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { Alert } from "@/components/ui/alert";
@@ -112,6 +113,16 @@ export function BillingDetailScreen() {
           </Fact>
           <Fact label={t("billing.fields.invoiceDate")}>{toDisplay(draft.invoice_date) || "—"}</Fact>
           {draft.status === "paid" && <Fact label={t("billing.fields.paidOn")}>{toDisplay(draft.paid_on)}</Fact>}
+          {(draft.status === "issued" || draft.status === "paid") && (
+            <Fact label={t("billing.fields.collected")}>
+              <span className="tnum">{formatMoney(draft.collected, draft.currency)}</span>
+            </Fact>
+          )}
+          {draft.status === "issued" && (
+            <Fact label={t("billing.fields.remaining")}>
+              <span className="tnum font-medium">{formatMoney(draft.remaining, draft.currency)}</span>
+            </Fact>
+          )}
           {draft.status === "cancelled" && (
             <Fact label={t("billing.fields.cancelledAt")}>{formatDate(draft.cancelled_at) || "—"}</Fact>
           )}
@@ -460,33 +471,35 @@ function IssueDialog({ draft, onClose }: { draft: InvoiceDraft; onClose: () => v
   );
 }
 
+/**
+ * Recording what the customer paid against this invoice: a collection on the
+ * customer's account (cari), the invoice's remainder as the amount. A partial
+ * payment leaves the invoice issued with the rest remaining.
+ */
 function PaidDialog({ draft, onClose }: { draft: InvoiceDraft; onClose: () => void }) {
   const { t } = useTranslation();
-  const [date, setDate] = useState(() => todayIso());
-  const paid = useBillingMutation((paidOn: string) => markInvoicePaid(draft.id, paidOn));
-  return (
-    <Modal open onClose={onClose} label={t("billing.paidTitle")} className="max-w-md">
-      <form
-        className="flex flex-col gap-4"
-        onSubmit={(event) => {
-          event.preventDefault();
-          if (date) paid.mutate(date, { onSuccess: onClose });
-        }}
-      >
-        <h2 className="text-cardtitle">{t("billing.paidTitle")}</h2>
-        <Field label={t("billing.fields.paidOn")} htmlFor="paid-on" required bindChild={false}>
-          <DatePicker id="paid-on" value={date} onChange={setDate} max={todayIso()} required />
-        </Field>
-        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+  const customer = useQuery(customerQuery(draft.customer));
+  if (customer.isPending) return null;
+  const account = customer.data?.accounts?.find((one) => one.currency === draft.currency);
+  if (!account) {
+    return (
+      <Modal open onClose={onClose} label={t("billing.paidTitle")} className="max-w-md">
+        <div className="flex flex-col gap-4">
+          <Alert tone="warning" block title={t("billing.noLedgerAccount")} />
           <Button variant="ghost" onClick={onClose}>
-            {t("common.cancel")}
-          </Button>
-          <Button type="submit" disabled={!date || paid.isPending}>
-            {paid.isPending ? t("common.saving") : t("billing.actions.markPaid")}
+            {t("common.close")}
           </Button>
         </div>
-      </form>
-    </Modal>
+      </Modal>
+    );
+  }
+  return (
+    <MoneyDialog
+      kind="collection"
+      account={{ id: account.id, name: draft.customer_name, currency: account.currency }}
+      invoice={{ id: draft.id, remaining: draft.remaining }}
+      onClose={onClose}
+    />
   );
 }
 

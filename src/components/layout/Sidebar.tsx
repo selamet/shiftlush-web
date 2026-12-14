@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { Settings } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useSession } from "@/lib/session";
-import { itemBadgeKey, itemLabelKey, visibleGroups, type Role } from "./nav-config";
+import { activeNavTo, itemBadgeKey, itemLabelKey, visibleGroups, type Role } from "./nav-config";
 
 function Brand() {
   const { companyName } = useSession();
@@ -53,6 +53,8 @@ export function SidebarNav({ role }: { role: Role }) {
   const pathname = useRouterState({ select: (s) => s.location.pathname });
   const groups = visibleGroups(role);
 
+  const activeTo = activeNavTo(pathname, groups.flatMap((group) => group.items));
+
   return (
     <nav className="flex flex-1 flex-col gap-5 overflow-y-auto px-2 py-2">
       {groups.map((group) => (
@@ -62,7 +64,7 @@ export function SidebarNav({ role }: { role: Role }) {
           </span>
           {group.items.map((item) => {
             const Icon = item.icon;
-            const active = pathname.startsWith(item.to);
+            const active = activeTo === item.to;
             const badgeKey = itemBadgeKey(item, role);
 
             return (

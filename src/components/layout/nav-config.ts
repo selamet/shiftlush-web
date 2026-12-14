@@ -17,6 +17,10 @@ import {
   UserCog,
   ScrollText,
   FileSignature,
+  Wallet,
+  BookUser,
+  Landmark,
+  Truck,
   type LucideIcon,
 } from "lucide-react";
 
@@ -174,6 +178,37 @@ export const NAV_GROUPS: NavGroup[] = [
     ],
   },
   {
+    // F0, the ledger. Reading money is the owner's, the admin's and the
+    // accountant's; operations records collections from the customer page.
+    labelKey: "nav.groups.finance",
+    items: [
+      {
+        to: "/finance",
+        labelKey: "finance.title",
+        icon: Wallet,
+        roles: ["owner", "admin", "accountant"],
+      },
+      {
+        to: "/finance/accounts",
+        labelKey: "ledger.accounts.title",
+        icon: BookUser,
+        roles: ["owner", "admin", "accountant"],
+      },
+      {
+        to: "/finance/cash",
+        labelKey: "ledger.cash.title",
+        icon: Landmark,
+        roles: ["owner", "admin", "accountant"],
+      },
+      {
+        to: "/finance/suppliers",
+        labelKey: "ledger.suppliers.title",
+        icon: Truck,
+        roles: ["owner", "admin", "accountant"],
+      },
+    ],
+  },
+  {
     labelKey: "nav.groups.tools",
     items: [
       {
@@ -216,4 +251,18 @@ export function itemLabelKey(item: NavItem, role: Role): string {
 
 export function itemBadgeKey(item: NavItem, role: Role): string | undefined {
   return item.badgeRoles?.includes(role) ? item.badgeKey : undefined;
+}
+
+/**
+ * The one item a path belongs to: the longest `to` the path sits under, on a
+ * segment boundary. "/finance/accounts/1" is "Cariler", not also "Finans",
+ * and "/plans" would not count as "/plan".
+ */
+export function activeNavTo(pathname: string, items: readonly { to: string }[]): string | null {
+  let best: string | null = null;
+  for (const { to } of items) {
+    const under = pathname === to || pathname.startsWith(to.endsWith("/") ? to : `${to}/`);
+    if (under && (best === null || to.length > best.length)) best = to;
+  }
+  return best;
 }

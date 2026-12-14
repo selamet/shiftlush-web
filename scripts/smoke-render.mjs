@@ -143,6 +143,13 @@ const PATHS = [
   "/billing?needs_price=%22true%22",
   "/billing/d1",
   "/billing/d2",
+  "/finance",
+  "/finance/accounts",
+  "/finance/accounts/la1",
+  "/finance/cash",
+  "/finance/cash/ca1",
+  "/finance/suppliers",
+  "/finance/settings",
   "/reports",
   // The two the office acts on, and a month from before the switch was on —
   // the way the bell's monthly notice arrives here.
@@ -370,6 +377,7 @@ const EXPECT_ABSENT = {
  */
 const VISITS_RESTRICTED = "Bakım kayıtları rolünüzde görünmüyor";
 const BILLING_RESTRICTED = "Faturalar rolünüzde görünmüyor";
+const LEDGER_RESTRICTED = "Finans rolünüzde görünmüyor";
 const REPORTS_RESTRICTED = "Raporlar rolünüzde görünmüyor";
 /** September's reports as the office reads them: each delivery, its lead, a failure's reason. */
 const REPORT_ROWS = [
@@ -409,11 +417,36 @@ const EXPECT_BY_ROLE = {
       technician: [BILLING_RESTRICTED],
     },
   },
-  // Issued: read-only, with "paid" and "cancel" and nothing to edit.
+  // The ledger, for the roles that read it; operations and the technician are told so.
+  "/finance/accounts": {
+    replace: {
+      owner: ["Yıldız Apartmanı Yönetimi", "Alacaklar", "₺2.500,00"],
+      accountant: ["Yıldız Apartmanı Yönetimi", "Alacaklar", "₺2.500,00"],
+      operations: [LEDGER_RESTRICTED],
+      technician: [LEDGER_RESTRICTED],
+    },
+  },
+  "/finance/accounts/la1": {
+    replace: {
+      owner: ["Tahsilat al", "Ekstre", "Tahsilat T-0001", "Faturayı aç"],
+      accountant: ["Tahsilat al", "Manuel borç / alacak", "Tahsilat T-0001"],
+      operations: [LEDGER_RESTRICTED],
+      technician: [LEDGER_RESTRICTED],
+    },
+  },
+  "/finance": {
+    replace: {
+      owner: ["Giren para", "Merkez kasa", "Ziraat"],
+      accountant: ["Giren para", "Merkez kasa"],
+      operations: [LEDGER_RESTRICTED],
+      technician: [LEDGER_RESTRICTED],
+    },
+  },
+  // Issued: read-only, with "record a collection" and "cancel" and nothing to edit.
   "/billing/d2": {
     replace: {
-      owner: ["YKS2026000123", "Ödendi", "Eylül bakım bedeli."],
-      accountant: ["YKS2026000123", "Ödendi", "Eylül bakım bedeli."],
+      owner: ["YKS2026000123", "Tahsilat kaydet", "Eylül bakım bedeli."],
+      accountant: ["YKS2026000123", "Tahsilat kaydet", "Eylül bakım bedeli."],
       operations: [BILLING_RESTRICTED],
       technician: [BILLING_RESTRICTED],
     },

@@ -83,6 +83,16 @@ import {
 import { canManagePortal } from "@/lib/portal";
 import { canUseBilling } from "@/lib/billing";
 import { canReadQuotes } from "@/lib/quotes";
+import { canReadLedger, defaultStatementRange } from "@/lib/ledger";
+import {
+  cashAccountsQuery,
+  cashMovementsQuery,
+  financeSummaryQuery,
+  ledgerAccountQuery,
+  ledgerAccountsQuery,
+  statementQuery,
+  suppliersQuery,
+} from "@/api/ledger-queries";
 import { canReadReports, customerReportPanelParams } from "@/lib/reports";
 import type { ListSearch } from "@/lib/list-search";
 import type { Role } from "@/components/layout/nav-config";
@@ -96,6 +106,7 @@ import {
   userListSearch,
   billingListSearch,
   quoteListSearch,
+  ledgerAccountListSearch,
   reportListSearch,
   inspectionDueDays,
   inspectionDueSearch,
@@ -344,6 +355,34 @@ const ReportListScreen = lazyRouteComponent(
   () => import("@/screens/ReportListScreen"),
   "ReportListScreen",
 );
+const FinanceHomeScreen = lazyRouteComponent(
+  () => import("@/screens/finance/FinanceHomeScreen"),
+  "FinanceHomeScreen",
+);
+const LedgerAccountListScreen = lazyRouteComponent(
+  () => import("@/screens/finance/LedgerAccountListScreen"),
+  "LedgerAccountListScreen",
+);
+const LedgerAccountDetailScreen = lazyRouteComponent(
+  () => import("@/screens/finance/LedgerAccountDetailScreen"),
+  "LedgerAccountDetailScreen",
+);
+const CashAccountsScreen = lazyRouteComponent(
+  () => import("@/screens/finance/CashAccountsScreen"),
+  "CashAccountsScreen",
+);
+const CashAccountMovementsScreen = lazyRouteComponent(
+  () => import("@/screens/finance/CashAccountsScreen"),
+  "CashAccountMovementsScreen",
+);
+const SuppliersScreen = lazyRouteComponent(
+  () => import("@/screens/finance/SuppliersScreen"),
+  "SuppliersScreen",
+);
+const LedgerSettingsScreen = lazyRouteComponent(
+  () => import("@/screens/finance/LedgerSettingsScreen"),
+  "LedgerSettingsScreen",
+);
 const RepairQuoteListScreen = lazyRouteComponent(
   () => import("@/screens/RepairQuoteListScreen"),
   "RepairQuoteListScreen",
@@ -513,6 +552,12 @@ async function listAndParentCount(
 ) {
   const page = await list;
   if (page.pagination.total === 0) await parent();
+}
+
+/** Whether the signed-in role reads the ledger: the finance loaders fetch nothing otherwise. */
+async function readsLedger(): Promise<boolean> {
+  const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+  return canReadLedger(role ?? null);
 }
 
 function shellChild(
@@ -998,6 +1043,46 @@ export const routeTree = rootRoute.addChildren([
     shellChild("/billing/$id", BillingDetailScreen, ({ params }) =>
       queryClient.ensureQueryData(invoiceDraftQuery(params.id)),
     ),
+    // F0, the ledger. Each screen says "restricted" itself to a role that may
+    // not read it; the loaders warm only what the role can fetch.
+    shellChild("/finance", FinanceHomeScreen, async () => {
+      if (!(await readsLedger())) return;
+      await queryClient.ensureQueryData(financeSummaryQuery("today"));
+    }),
+    shellChild(
+      "/finance/accounts",
+      LedgerAccountListScreen,
+      async ({ deps }) => {
+        const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+        if (!canReadLedger(role ?? null)) return;
+        await queryClient.ensureQueryData(ledgerAccountsQuery(ledgerAccountListSearch.params(deps.search)));
+      },
+      ledgerAccountListSearch,
+    ),
+    shellChild("/finance/accounts/$id", LedgerAccountDetailScreen, async ({ params }) => {
+      if (!(await readsLedger())) return;
+      const { start, end } = defaultStatementRange();
+      await Promise.all([
+        queryClient.ensureQueryData(ledgerAccountQuery(params.id)),
+        queryClient.ensureQueryData(statementQuery(params.id, start, end)),
+      ]);
+    }),
+    shellChild("/finance/cash", CashAccountsScreen, async () => {
+      if (!(await readsLedger())) return;
+      await queryClient.ensureQueryData(cashAccountsQuery());
+    }),
+    shellChild("/finance/cash/$id", CashAccountMovementsScreen, async ({ params }) => {
+      if (!(await readsLedger())) return;
+      await Promise.all([
+        queryClient.ensureQueryData(cashAccountsQuery()),
+        queryClient.ensureQueryData(cashMovementsQuery(params.id, { page: 1, page_size: 50 })),
+      ]);
+    }),
+    shellChild("/finance/suppliers", SuppliersScreen, async () => {
+      if (!(await readsLedger())) return;
+      await queryClient.ensureQueryData(suppliersQuery());
+    }),
+    shellChild("/finance/settings", LedgerSettingsScreen),
     shellChild(
       "/repair-quotes",
       RepairQuoteListScreen,
