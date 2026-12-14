@@ -460,6 +460,46 @@ export interface paths {
         patch: operations["buildings_partial_update"];
         trace?: never;
     };
+    "/api/v1/check-ins/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Where the phone was when a visit was recorded or a technician arrived at a fault. */
+        get: operations["check_ins_list"];
+        put?: never;
+        /**
+         * @description Record the phone's position for a visit or a fault arrival.
+         *
+         *     Only the technician of that visit or fault checks in: it is where their
+         *     phone was that counts.
+         */
+        post: operations["check_ins_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/check-ins/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Where the phone was when a visit was recorded or a technician arrived at a fault. */
+        get: operations["check_ins_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/company": {
         parameters: {
             query?: never;
@@ -5089,6 +5129,41 @@ export interface components {
          * @enum {string}
          */
         CashDirection: "in" | "out";
+        CheckIn: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly user: string;
+            readonly user_name: string;
+            /** Format: uuid */
+            readonly elevator: string;
+            readonly elevator_name: string;
+            readonly building_name: string;
+            /** Format: uuid */
+            readonly visit: string | null;
+            /** Format: uuid */
+            readonly fault: string | null;
+            /** Format: decimal */
+            readonly latitude: string | null;
+            /** Format: decimal */
+            readonly longitude: string | null;
+            readonly accuracy_m: number;
+            readonly distance_m: number | null;
+            readonly verdict: components["schemas"]["VerdictEnum"];
+            /** Format: date-time */
+            readonly recorded_at: string;
+        };
+        CheckInCreateRequest: {
+            /** Format: uuid */
+            visit?: string | null;
+            /** Format: uuid */
+            fault?: string | null;
+            /** Format: decimal */
+            latitude: string;
+            /** Format: decimal */
+            longitude: string;
+            accuracy_m: number;
+        };
         ChecklistTemplate: {
             /** Format: uuid */
             id: string;
@@ -7488,6 +7563,19 @@ export interface components {
         };
         PaginatedCashAccountListItemList: {
             results: components["schemas"]["CashAccountListItem"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
+        PaginatedCheckInList: {
+            results: components["schemas"]["CheckIn"][];
             pagination: {
                 /** @example 1 */
                 page: number;
@@ -10028,6 +10116,13 @@ export interface components {
          */
         VatStatusEnum: "applied" | "zero_rated" | "unset";
         /**
+         * @description * `on_site` - On site
+         *     * `away` - Away from the building
+         *     * `unknown` - Building position unknown
+         * @enum {string}
+         */
+        VerdictEnum: "on_site" | "away" | "unknown";
+        /**
          * @description * `VALIDATION_ERROR` - Request failed validation
          *     * `NOT_FOUND` - Record not found
          *     * `PERMISSION_DENIED` - Insufficient permissions
@@ -10115,6 +10210,7 @@ export interface components {
          *     * `EINVOICE_NOT_SET_UP` - No e-invoice integrator is connected for this firm
          *     * `EINVOICE_REFUSED` - The e-invoice integrator refused the request or could not be reached
          *     * `EINVOICE_NOT_CANCELLABLE` - This e-invoice can no longer be cancelled from here
+         *     * `CHECK_IN_EXISTS` - This visit or fault already has a location check-in
          *     * `PART_USE_CLOSED` - Parts can no longer be added to or taken off this job
          *     * `ALREADY_REVERSED` - This document has already been cancelled
          *     * `LINK_ALREADY_REVOKED` - This document link has already been revoked
@@ -10132,7 +10228,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "SMS_NOT_SET_UP" | "SMS_OPT_OUT_MISSING" | "NOTE_MOVE_NOT_ALLOWED" | "EINVOICE_NOT_SET_UP" | "EINVOICE_REFUSED" | "EINVOICE_NOT_CANCELLABLE" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "SMS_NOT_SET_UP" | "SMS_OPT_OUT_MISSING" | "NOTE_MOVE_NOT_ALLOWED" | "EINVOICE_NOT_SET_UP" | "EINVOICE_REFUSED" | "EINVOICE_NOT_CANCELLABLE" | "CHECK_IN_EXISTS" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -10791,6 +10887,92 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BuildingRead"];
+                };
+            };
+        };
+    };
+    check_ins_list: {
+        parameters: {
+            query?: {
+                date_from?: string;
+                date_to?: string;
+                elevator?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                user?: string;
+                /**
+                 * @description * `on_site` - On site
+                 *     * `away` - Away from the building
+                 *     * `unknown` - Building position unknown
+                 */
+                verdict?: ("away" | "on_site" | "unknown")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedCheckInList"];
+                };
+            };
+        };
+    };
+    check_ins_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The same key with the same body answers what the first request did. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CheckInCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["CheckInCreateRequest"];
+                "multipart/form-data": components["schemas"]["CheckInCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIn"];
+                };
+            };
+        };
+    };
+    check_ins_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this check in. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CheckIn"];
                 };
             };
         };

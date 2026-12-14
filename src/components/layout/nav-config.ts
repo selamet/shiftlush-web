@@ -25,6 +25,7 @@ import {
   BookUser,
   Landmark,
   Truck,
+  MapPin,
   type LucideIcon,
 } from "lucide-react";
 
@@ -156,6 +157,14 @@ export const NAV_GROUPS: NavGroup[] = [
         labelKey: "visit.title",
         icon: ClipboardCheck,
         roles: ["owner", "admin", "operations", "technician"],
+      },
+      {
+        // F10: where the phone was when the work was recorded. The office's
+        // check; a technician only checks in.
+        to: "/check-ins",
+        labelKey: "checkIns.title",
+        icon: MapPin,
+        roles: ["owner", "admin", "operations"],
       },
     ],
   },
