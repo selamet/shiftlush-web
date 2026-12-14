@@ -1,4 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { PrintSlipButton } from "@/components/printing/PrintSlipButton";
+import { qrLabelSlip } from "@/lib/slip-documents";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "@tanstack/react-router";
 import {
@@ -203,7 +205,7 @@ function LabelSheet({
 export function ElevatorDetailScreen() {
   const { t } = useTranslation();
   const { id } = useParams({ strict: false }) as { id?: string };
-  const { role } = useSession();
+  const { role, companyName } = useSession();
   const [tab, setTab] = useState<"record" | "attachments" | "history">("record");
 
   const elevatorId = id ?? "";
@@ -413,6 +415,19 @@ export function ElevatorDetailScreen() {
             busy={labelSheet.isPending}
             onClick={() => printLabel("header")}
           />
+          {/* F2: one label on the pocket printer, at the lift. */}
+          {elevator.qr_token && (
+            <PrintSlipButton
+              label={t("printing.label")}
+              build={async () =>
+                qrLabelSlip(
+                  { t, companyName: companyName ?? "" },
+                  elevator,
+                  `${window.location.origin}/q/${elevator.qr_token}`,
+                )
+              }
+            />
+          )}
           <Link
             to="/elevators/$id/edit"
             params={{ id: id ?? "e1" }}

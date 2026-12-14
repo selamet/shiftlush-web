@@ -3592,6 +3592,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/print/qr/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draw a QR code as SVG (printing fallback)
+         * @description F2: a QR code as SVG markup, for the slip a phone without Bluetooth prints.
+         *
+         *     The web has no QR encoder of its own; the API already has one. Signed-in
+         *     staff only, and it reads nothing: it draws what it is given.
+         */
+        post: operations["print_qr_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provinces/": {
         parameters: {
             query?: never;
@@ -7711,6 +7734,12 @@ export interface components {
              * @default
              */
             website: string;
+        };
+        QrSvg: {
+            svg: string;
+        };
+        QrSvgRequestRequest: {
+            text: string;
         };
         /**
          * @description * `office` - Office
@@ -12008,12 +12037,14 @@ export interface operations {
                 date_after?: string;
                 /** @description `date_after` / `date_before`. */
                 date_before?: string;
+                fault?: string;
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
                 page?: number;
                 /** @description Number of results to return per page. */
                 page_size?: number;
+                visit?: string;
             };
             header?: never;
             path?: never;
@@ -14213,6 +14244,31 @@ export interface operations {
                 };
                 content: {
                     "application/pdf": string;
+                };
+            };
+        };
+    };
+    print_qr_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["QrSvgRequestRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["QrSvgRequestRequest"];
+                "multipart/form-data": components["schemas"]["QrSvgRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["QrSvg"];
                 };
             };
         };

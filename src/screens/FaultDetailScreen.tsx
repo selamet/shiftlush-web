@@ -36,6 +36,8 @@ import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select
 import { useSession } from "@/lib/session";
 import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
 import { DocumentShareCard } from "@/components/documents/DocumentShareCard";
+import { PrintSlipButton } from "@/components/printing/PrintSlipButton";
+import { buildFaultSlip } from "@/components/printing/slip-builders";
 import { FileOffer } from "@/components/billing/FileOffer";
 import { faultReportPdf } from "@/api/document-queries";
 import { cn } from "@/lib/utils";
@@ -101,7 +103,8 @@ function useFaultMutation<TInput>(run: (input: TInput) => Promise<Fault>) {
 export function FaultDetailScreen() {
   const { t } = useTranslation();
   const { id } = useParams({ strict: false }) as { id?: string };
-  const { role, userId } = useSession();
+  const { role, userId, companyName } = useSession();
+  const queryClient = useQueryClient();
   const faultId = id ?? "";
   const allowed = canUseFaults(role);
 
@@ -182,6 +185,7 @@ export function FaultDetailScreen() {
           fetchFile={() => faultReportPdf(fault.id)}
           canOpen
         />
+        <PrintSlipButton build={() => buildFaultSlip({ t, client: queryClient, role, companyName }, fault)} />
         <DocumentShareCard record={{ fault: fault.id }} />
       </div>
 

@@ -56,3 +56,8 @@ export function publicDocumentPdfUrl(token: string): string {
 export function faultReportPdf(id: string): Promise<Blob> {
   return api.getFile(`/faults/${id}/report.pdf/`);
 }
+
+/** F2: a QR as SVG markup, for the printable slip on a phone without Bluetooth. */
+export function qrSvg(text: string) {
+  return api.post<Schemas["QrSvg"]>("/print/qr/", { text });
+}

@@ -1,6 +1,6 @@
 import { useTranslation } from "react-i18next";
 import { Link, useParams, useSearch } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { ChevronRight } from "lucide-react";
 import {
   visitAttachmentsQuery,
@@ -15,6 +15,8 @@ import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
 import { DocumentShareCard } from "@/components/documents/DocumentShareCard";
+import { PrintSlipButton } from "@/components/printing/PrintSlipButton";
+import { buildVisitSlip } from "@/components/printing/slip-builders";
 import { cn } from "@/lib/utils";
 import {
   attentionCount,
@@ -77,7 +79,8 @@ function Prose({ text }: { text: string }) {
 export function VisitDetailScreen() {
   const { t } = useTranslation();
   const { id } = useParams({ strict: false }) as { id?: string };
-  const { role, userId } = useSession();
+  const { role, userId, companyName } = useSession();
+  const queryClient = useQueryClient();
   const search = useSearch({ strict: false }) as { photosSkipped?: unknown };
   // Set by the visit form when the server refused some of the photos sent with
   // this visit. Narrowed rather than trusted: it arrives in the address bar.
@@ -188,7 +191,12 @@ export function VisitDetailScreen() {
             />
           </div>
         )}
-        {visit.status === "completed" && <DocumentShareCard record={{ visit: visit.id }} />}
+        {visit.status === "completed" && (
+          <>
+            <PrintSlipButton build={() => buildVisitSlip({ t, client: queryClient, role, companyName }, visit)} />
+            <DocumentShareCard record={{ visit: visit.id }} />
+          </>
+        )}
       </div>
 
       {/* Up here rather than beside the photos: it is what the person arriving
