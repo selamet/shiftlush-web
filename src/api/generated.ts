@@ -2264,6 +2264,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ledger/finance/aging/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What each customer owes, by how long: 0-30, 31-60, 61-90 and 90+ days. */
+        get: operations["ledger_finance_aging_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/finance/day-end/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Money in and out on one day, by cash account and by who recorded it. */
+        get: operations["ledger_finance_day_end_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/finance/maintenance-matrix/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lifts by month: done, missed, planned or cancelled. */
+        get: operations["ledger_finance_maintenance_matrix_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/finance/staff-collections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What each technician collected and handed over, and holds now. */
+        get: operations["ledger_finance_staff_collections_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ledger/finance/summary/": {
         parameters: {
             query?: never;
@@ -3819,270 +3887,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/stock/adjustments/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description A correction with a reason: broken, lost, found. */
-        post: operations["stock_adjustments_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/counts/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description A count: the store now holds what was counted. 204 when it already did. */
-        post: operations["stock_counts_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/levels/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description What each store holds; rows at zero are left out. */
-        get: operations["stock_levels_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/movements/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get: operations["stock_movements_list"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/part-usages/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Parts used on a fault or a visit. Delete takes one back into its store. */
-        get: operations["stock_part_usages_list"];
-        put?: never;
-        /** @description Parts used on a fault or a visit. Delete takes one back into its store. */
-        post: operations["stock_part_usages_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/part-usages/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Parts used on a fault or a visit. Delete takes one back into its store. */
-        get: operations["stock_part_usages_retrieve"];
-        put?: never;
-        post?: never;
-        /** @description Parts used on a fault or a visit. Delete takes one back into its store. */
-        delete: operations["stock_part_usages_destroy"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/parts/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The part catalogue. A part is never deleted: it is made inactive. */
-        get: operations["stock_parts_list"];
-        put?: never;
-        /** @description The part catalogue. A part is never deleted: it is made inactive. */
-        post: operations["stock_parts_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/parts/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The part catalogue. A part is never deleted: it is made inactive. */
-        get: operations["stock_parts_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** @description The part catalogue. A part is never deleted: it is made inactive. */
-        patch: operations["stock_parts_partial_update"];
-        trace?: never;
-    };
-    "/api/v1/stock/purchases/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Parts bought from a supplier, owed on the supplier's account (F0). */
-        get: operations["stock_purchases_list"];
-        put?: never;
-        /** @description Parts bought from a supplier, owed on the supplier's account (F0). */
-        post: operations["stock_purchases_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/purchases/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description Parts bought from a supplier, owed on the supplier's account (F0). */
-        get: operations["stock_purchases_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/purchases/{id}/cancel/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description Parts bought from a supplier, owed on the supplier's account (F0). */
-        post: operations["stock_purchases_cancel_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/report/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * @description Every active part: on hand per store and in all, value at cost, and
-         *     whether it is at or below its critical level.
-         */
-        get: operations["stock_report_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/stores/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The main store, made when first listed, and one van per technician. */
-        get: operations["stock_stores_list"];
-        put?: never;
-        /** @description The main store, made when first listed, and one van per technician. */
-        post: operations["stock_stores_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/stock/stores/{id}/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** @description The main store, made when first listed, and one van per technician. */
-        get: operations["stock_stores_retrieve"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        /** @description The main store, made when first listed, and one van per technician. */
-        patch: operations["stock_stores_partial_update"];
-        trace?: never;
-    };
-    "/api/v1/stock/transfers/": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** @description Parts from one store to another: loading a van, or taking parts back. */
-        post: operations["stock_transfers_create"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/users/": {
         parameters: {
             query?: never;
@@ -4278,29 +4082,24 @@ export interface components {
             /** Format: decimal */
             unit_price?: string | null;
         };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        AdjustmentRequest: {
-            /**
-             * Format: uuid
-             * @description The part.
-             */
-            part: string;
-            /**
-             * Format: uuid
-             * @description The store.
-             */
-            store: string;
-            /** @description Why: broken, lost, found. */
-            note: string;
-            /**
-             * Format: decimal
-             * @description Signed: positive adds, negative removes.
-             */
-            quantity: string;
+        AgingBuckets: {
+            /** Format: decimal */
+            days_0_30: string;
+            /** Format: decimal */
+            days_31_60: string;
+            /** Format: decimal */
+            days_61_90: string;
+            /** Format: decimal */
+            days_90_plus: string;
+        };
+        AgingRow: {
+            /** Format: uuid */
+            account: string;
+            name: string;
+            currency: string;
+            /** Format: decimal */
+            balance: string;
+            buckets: components["schemas"]["AgingBuckets"];
         };
         ApplyRequest: {
             /**
@@ -4917,27 +4716,6 @@ export interface components {
          */
         ControlTypeEnum: "simple_collective" | "down_collective" | "full_collective" | "group_control";
         /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        CountRequest: {
-            /**
-             * Format: uuid
-             * @description The part.
-             */
-            part: string;
-            /**
-             * Format: uuid
-             * @description The store.
-             */
-            store: string;
-            /** @default  */
-            note: string;
-            /** Format: decimal */
-            counted: string;
-        };
-        /**
          * @description The contract covering this elevator right now, if any.
          *
          *     A compact block rather than the whole contract: the detail screen shows four
@@ -5193,6 +4971,19 @@ export interface components {
             email?: string;
             notes?: string;
             is_active?: boolean;
+        };
+        DayEnd: {
+            /** Format: date */
+            date: string;
+            currency: string;
+            cash_accounts: components["schemas"]["FlowLine"][];
+            users: components["schemas"]["FlowLine"][];
+            /** Format: decimal */
+            money_in: string;
+            /** Format: decimal */
+            money_out: string;
+            /** Format: decimal */
+            net: string;
         };
         /** @description The office recording the customer's answer, from a signed PDF. */
         DecisionRequest: {
@@ -5747,6 +5538,17 @@ export interface components {
             date_to: string;
             /** @description One entry per currency; amounts in two currencies are never added. */
             currencies: components["schemas"]["FinanceCurrency"][];
+        };
+        FlowLine: {
+            /** Format: uuid */
+            id: string | null;
+            name: string;
+            /** Format: decimal */
+            money_in: string;
+            /** Format: decimal */
+            money_out: string;
+            /** Format: decimal */
+            net: string;
         };
         /** @description One answer on a visit: to an item of the firm's form, or a legacy fixed-list key. */
         FormAnswerRequest: {
@@ -6396,6 +6198,17 @@ export interface components {
             /** Format: date-time */
             readonly created_at: string;
         };
+        MatrixRow: {
+            /** Format: uuid */
+            elevator: string;
+            elevator_name: string;
+            building_name: string;
+            customer_name: string;
+            /** @description By "YYYY-MM"; a month with no plan is absent. */
+            months: {
+                [key: string]: "done" | "missed" | "planned" | "cancelled";
+            };
+        };
         /**
          * @description * `application/pdf` - application/pdf
          *     * `image/jpeg` - image/jpeg
@@ -6437,10 +6250,9 @@ export interface components {
          *     * `transfer` - Transfer
          *     * `opening` - Opening balance
          *     * `reversal` - Reversal
-         *     * `purchase` - Purchase
          * @enum {string}
          */
-        MovementSource: "invoice" | "invoice_cancel" | "collection" | "payment_out" | "manual" | "transfer" | "opening" | "reversal" | "purchase";
+        MovementSource: "invoice" | "invoice_cancel" | "collection" | "payment_out" | "manual" | "transfer" | "opening" | "reversal";
         Neighborhood: {
             /** Format: int64 */
             id: number;
@@ -6523,10 +6335,9 @@ export interface components {
          *     * `invoice_drafts_ready` - Invoice drafts ready
          *     * `monthly_reports_ready` - Monthly reports ready
          *     * `visit_attention` - Visit recorded with attention answers
-         *     * `stock_critical` - Part at its critical level
          * @enum {string}
          */
-        NotificationKind: "contract_renewal_due" | "contract_expired" | "contract_auto_renewed" | "contract_auto_renewal_blocked" | "maintenance_overdue" | "visit_assigned" | "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved" | "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label" | "billing_vat_missing" | "invoice_drafts_ready" | "monthly_reports_ready" | "visit_attention" | "stock_critical";
+        NotificationKind: "contract_renewal_due" | "contract_expired" | "contract_auto_renewed" | "contract_auto_renewal_blocked" | "maintenance_overdue" | "visit_assigned" | "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved" | "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label" | "billing_vat_missing" | "invoice_drafts_ready" | "monthly_reports_ready" | "visit_attention";
         NotificationPreference: {
             kind: components["schemas"]["NotificationKind"];
             email: boolean;
@@ -6937,32 +6748,6 @@ export interface components {
                 total_pages: number;
             };
         };
-        PaginatedPartList: {
-            results: components["schemas"]["Part"][];
-            pagination: {
-                /** @example 1 */
-                page: number;
-                /** @example 25 */
-                page_size: number;
-                /** @example 342 */
-                total: number;
-                /** @example 14 */
-                total_pages: number;
-            };
-        };
-        PaginatedPartUsageList: {
-            results: components["schemas"]["PartUsage"][];
-            pagination: {
-                /** @example 1 */
-                page: number;
-                /** @example 25 */
-                page_size: number;
-                /** @example 342 */
-                total: number;
-                /** @example 14 */
-                total_pages: number;
-            };
-        };
         PaginatedPaymentOutReadList: {
             results: components["schemas"]["PaymentOutRead"][];
             pagination: {
@@ -7080,60 +6865,8 @@ export interface components {
                 total_pages: number;
             };
         };
-        PaginatedPurchaseList: {
-            results: components["schemas"]["Purchase"][];
-            pagination: {
-                /** @example 1 */
-                page: number;
-                /** @example 25 */
-                page_size: number;
-                /** @example 342 */
-                total: number;
-                /** @example 14 */
-                total_pages: number;
-            };
-        };
         PaginatedRepairQuoteReadList: {
             results: components["schemas"]["RepairQuoteRead"][];
-            pagination: {
-                /** @example 1 */
-                page: number;
-                /** @example 25 */
-                page_size: number;
-                /** @example 342 */
-                total: number;
-                /** @example 14 */
-                total_pages: number;
-            };
-        };
-        PaginatedStockLevelList: {
-            results: components["schemas"]["StockLevel"][];
-            pagination: {
-                /** @example 1 */
-                page: number;
-                /** @example 25 */
-                page_size: number;
-                /** @example 342 */
-                total: number;
-                /** @example 14 */
-                total_pages: number;
-            };
-        };
-        PaginatedStockMovementList: {
-            results: components["schemas"]["StockMovement"][];
-            pagination: {
-                /** @example 1 */
-                page: number;
-                /** @example 25 */
-                page_size: number;
-                /** @example 342 */
-                total: number;
-                /** @example 14 */
-                total_pages: number;
-            };
-        };
-        PaginatedStoreList: {
-            results: components["schemas"]["Store"][];
             pagination: {
                 /** @example 1 */
                 page: number;
@@ -7183,119 +6916,6 @@ export interface components {
                 /** @example 14 */
                 total_pages: number;
             };
-        };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        Part: {
-            /** Format: uuid */
-            readonly id: string;
-            code: string;
-            name: string;
-            unit?: components["schemas"]["PartUnit"];
-            /** Format: decimal */
-            sale_price?: string | null;
-            /** Format: decimal */
-            cost_price?: string | null;
-            /** Format: decimal */
-            vat_rate?: string;
-            /** Format: decimal */
-            critical_level?: string | null;
-            is_active?: boolean;
-            notes?: string;
-            /**
-             * Format: decimal
-             * @description Across every store.
-             */
-            readonly on_hand: string;
-            /** Format: date-time */
-            readonly created_at: string;
-        };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        PartRequest: {
-            code: string;
-            name: string;
-            unit?: components["schemas"]["PartUnit"];
-            /** Format: decimal */
-            sale_price?: string | null;
-            /** Format: decimal */
-            cost_price?: string | null;
-            /** Format: decimal */
-            vat_rate?: string;
-            /** Format: decimal */
-            critical_level?: string | null;
-            is_active?: boolean;
-            notes?: string;
-        };
-        /**
-         * @description * `piece` - Piece
-         *     * `metre` - Metre
-         *     * `kilogram` - Kilogram
-         *     * `litre` - Litre
-         *     * `set` - Set
-         * @enum {string}
-         */
-        PartUnit: "piece" | "metre" | "kilogram" | "litre" | "set";
-        PartUsage: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly part: string;
-            readonly part_code: string;
-            readonly part_name: string;
-            readonly unit: string;
-            /** Format: uuid */
-            readonly store: string;
-            readonly store_name: string;
-            /** Format: decimal */
-            readonly quantity: string;
-            /** Format: decimal */
-            readonly unit_price: string | null;
-            /** Format: uuid */
-            readonly fault: string | null;
-            /** Format: uuid */
-            readonly visit: string | null;
-            readonly note: string;
-            readonly created_by_name: string | null;
-            /** Format: date-time */
-            readonly created_at: string;
-        };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        PartUsageCreateRequest: {
-            /**
-             * Format: uuid
-             * @description The part used.
-             */
-            part: string;
-            /** Format: decimal */
-            quantity: string;
-            /**
-             * Format: uuid
-             * @description The fault it was used on; or give `visit`.
-             */
-            fault?: string;
-            /**
-             * Format: uuid
-             * @description The visit it was used on; or give `fault`.
-             */
-            visit?: string;
-            /**
-             * Format: uuid
-             * @description Out of which store. Your van, else the main store.
-             */
-            store?: string;
-            /** @default  */
-            note: string;
         };
         /**
          * @description The current password and the wanted one.
@@ -7661,26 +7281,6 @@ export interface components {
             fixed_on?: string | null;
             description?: string;
         };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        PatchedPartRequest: {
-            code?: string;
-            name?: string;
-            unit?: components["schemas"]["PartUnit"];
-            /** Format: decimal */
-            sale_price?: string | null;
-            /** Format: decimal */
-            cost_price?: string | null;
-            /** Format: decimal */
-            vat_rate?: string;
-            /** Format: decimal */
-            critical_level?: string | null;
-            is_active?: boolean;
-            notes?: string;
-        };
         PatchedPeriodPatchRequest: {
             name?: string;
             /** @description Changeable only while no visit has used the period (409 otherwise). */
@@ -7715,10 +7315,6 @@ export interface components {
             /** Format: date */
             valid_until?: string | null;
             notes?: string;
-        };
-        PatchedStoreRequest: {
-            name?: string;
-            is_active?: boolean;
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -8274,88 +7870,6 @@ export interface components {
              */
             website: string;
         };
-        Purchase: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly account: string;
-            readonly supplier_name: string;
-            /** Format: uuid */
-            readonly store: string;
-            readonly store_name: string;
-            /** Format: date */
-            readonly date: string;
-            readonly document_no: string;
-            readonly note: string;
-            /** Format: decimal */
-            readonly net_total: string;
-            /** Format: decimal */
-            readonly vat_total: string;
-            /** Format: decimal */
-            readonly total: string;
-            /** Format: date-time */
-            readonly cancelled_at: string | null;
-            readonly lines: components["schemas"]["PurchaseLine"][];
-            /** Format: date-time */
-            readonly created_at: string;
-        };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        PurchaseCreateRequest: {
-            /**
-             * Format: uuid
-             * @description The supplier's account the purchase is owed on.
-             */
-            account: string;
-            /**
-             * Format: uuid
-             * @description Where the parts go. The main store when omitted.
-             */
-            store?: string;
-            /** Format: date */
-            date: string;
-            /** @default  */
-            document_no: string;
-            /** @default  */
-            note: string;
-            lines: components["schemas"]["PurchaseLineInputRequest"][];
-        };
-        PurchaseLine: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly part: string;
-            readonly part_code: string;
-            readonly part_name: string;
-            /** Format: decimal */
-            readonly quantity: string;
-            /** Format: decimal */
-            readonly unit_cost: string;
-            /** Format: decimal */
-            readonly vat_rate: string;
-        };
-        PurchaseLineInputRequest: {
-            /**
-             * Format: uuid
-             * @description The part.
-             */
-            part: string;
-            /** Format: decimal */
-            quantity: string;
-            /**
-             * Format: decimal
-             * @description Net of VAT.
-             */
-            unit_cost: string;
-            /**
-             * Format: decimal
-             * @description The part's own rate when omitted.
-             */
-            vat_rate?: string;
-        };
         QrSvg: {
             svg: string;
         };
@@ -8473,12 +7987,6 @@ export interface components {
             valid_until?: string | null;
             notes?: string;
         };
-        Report: {
-            /** Format: decimal */
-            total_value: string;
-            critical_count: number;
-            rows: components["schemas"]["ReportRow"][];
-        };
         /**
          * @description Rejects fields it does not know about.
          *
@@ -8491,30 +7999,6 @@ export interface components {
             customer: string;
             /** @description A month, "YYYY-MM". */
             period: string;
-        };
-        ReportRow: {
-            /** Format: uuid */
-            part: string;
-            code: string;
-            name: string;
-            unit: string;
-            /** Format: decimal */
-            cost_price: string | null;
-            /** Format: decimal */
-            critical_level: string | null;
-            /** Format: decimal */
-            quantity: string;
-            /** Format: decimal */
-            value: string | null;
-            critical: boolean;
-            stores: components["schemas"]["ReportStore"][];
-        };
-        ReportStore: {
-            /** Format: uuid */
-            store: string;
-            store_name: string;
-            /** Format: decimal */
-            quantity: string;
         };
         ResolveRequest: {
             /** @default  */
@@ -8658,6 +8142,18 @@ export interface components {
          * @enum {string}
          */
         SignerRoleEnum: "manager" | "caretaker" | "staff" | "other";
+        StaffRow: {
+            /** Format: uuid */
+            user: string | null;
+            name: string;
+            currency: string;
+            /** Format: decimal */
+            collected: string;
+            /** Format: decimal */
+            handed_over: string;
+            /** Format: decimal */
+            in_pocket: string;
+        };
         Statement: {
             /** Format: uuid */
             account: string;
@@ -8722,74 +8218,6 @@ export interface components {
             /** @description Each address the statement was sent to. */
             recipients: string[];
         };
-        StockLevel: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly part: string;
-            readonly part_code: string;
-            readonly part_name: string;
-            readonly unit: string;
-            /** Format: uuid */
-            readonly store: string;
-            readonly store_name: string;
-            /** Format: decimal */
-            readonly quantity: string;
-        };
-        StockMovement: {
-            /** Format: uuid */
-            readonly id: string;
-            /** Format: uuid */
-            readonly part: string;
-            readonly part_name: string;
-            /** Format: uuid */
-            readonly store: string;
-            readonly store_name: string;
-            readonly kind: components["schemas"]["StockMovementKindEnum"];
-            /** Format: decimal */
-            readonly quantity: string;
-            /** Format: decimal */
-            readonly unit_cost: string | null;
-            /** Format: date */
-            readonly date: string;
-            /** Format: uuid */
-            readonly purchase: string | null;
-            /** Format: uuid */
-            readonly usage: string | null;
-            /** Format: uuid */
-            readonly transfer_ref: string | null;
-            readonly note: string;
-            /** Format: date-time */
-            readonly created_at: string;
-        };
-        /**
-         * @description * `purchase` - Purchase
-         *     * `purchase_cancel` - Purchase cancelled
-         *     * `transfer_in` - Transfer in
-         *     * `transfer_out` - Transfer out
-         *     * `use` - Used on a job
-         *     * `use_return` - Use taken back
-         *     * `adjustment` - Adjustment
-         *     * `count` - Count
-         * @enum {string}
-         */
-        StockMovementKindEnum: "purchase" | "purchase_cancel" | "transfer_in" | "transfer_out" | "use" | "use_return" | "adjustment" | "count";
-        Store: {
-            /** Format: uuid */
-            readonly id: string;
-            readonly kind: components["schemas"]["StoreKindEnum"];
-            name: string;
-            /** Format: uuid */
-            readonly technician: string | null;
-            readonly technician_name: string | null;
-            is_active?: boolean;
-        };
-        /**
-         * @description * `main` - Main store
-         *     * `van` - Technician's van
-         * @enum {string}
-         */
-        StoreKindEnum: "main" | "van";
         SupplierRead: {
             /** Format: uuid */
             readonly id: string;
@@ -8955,32 +8383,6 @@ export interface components {
             readonly created_at: string;
         };
         /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        TransferRequest: {
-            /**
-             * Format: uuid
-             * @description The part.
-             */
-            part: string;
-            /**
-             * Format: uuid
-             * @description The store.
-             */
-            store: string;
-            /** @default  */
-            note: string;
-            /**
-             * Format: uuid
-             * @description Where the parts go.
-             */
-            target: string;
-            /** Format: decimal */
-            quantity: string;
-        };
-        /**
          * @description * `province` - province
          *     * `district` - district
          *     * `neighborhood` - neighborhood
@@ -9056,20 +8458,6 @@ export interface components {
             certificate_number?: string;
             /** Format: date */
             certificate_valid_until?: string | null;
-        };
-        /**
-         * @description Rejects a field the client sent that this serializer does not declare.
-         *
-         *     Copied rather than imported, as in every other app.
-         */
-        VanCreateRequest: {
-            /**
-             * Format: uuid
-             * @description Whose van.
-             */
-            technician: string;
-            /** @default  */
-            name: string;
         };
         /**
          * @description * `applied` - A rate is stated and charged
@@ -9159,8 +8547,6 @@ export interface components {
          *     * `STATUS_NOT_USER_SELECTABLE` - This status is assigned by the system
          *     * `CURRENCY_MISMATCH` - The amount's currency differs from its account's or its cash account's
          *     * `PERIOD_CLOSED` - The date falls in a period the firm has closed
-         *     * `STOCK_INSUFFICIENT` - The store does not hold that many of this part
-         *     * `PART_USE_CLOSED` - Parts can no longer be added to or taken off this job
          *     * `ALREADY_REVERSED` - This document has already been cancelled
          *     * `LINK_ALREADY_REVOKED` - This document link has already been revoked
          *     * `INVOICE_HAS_COLLECTIONS` - Collections are applied to this invoice; cancel them first
@@ -9177,7 +8563,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -12918,6 +12304,128 @@ export interface operations {
             };
         };
     };
+    ledger_finance_aging_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Today when omitted. */
+                as_of?: string;
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgingRow"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_finance_day_end_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Today when omitted. */
+                date?: string;
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayEnd"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_finance_maintenance_matrix_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+                /** @description This year when omitted. */
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatrixRow"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_finance_staff_collections_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Today when omitted. */
+                end?: string;
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+                /** @description The first of this month when omitted. */
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffRow"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
     ledger_finance_summary_retrieve: {
         parameters: {
             query?: {
@@ -14099,9 +13607,8 @@ export interface operations {
                  *     * `invoice_drafts_ready` - Invoice drafts ready
                  *     * `monthly_reports_ready` - Monthly reports ready
                  *     * `visit_attention` - Visit recorded with attention answers
-                 *     * `stock_critical` - Part at its critical level
                  */
-                kind?: "billing_vat_missing" | "contract_auto_renewal_blocked" | "contract_auto_renewed" | "contract_expired" | "contract_renewal_due" | "correction_deadline_near" | "correction_deadline_passed" | "fault_assigned" | "fault_emergency" | "fault_escalated" | "fault_reported" | "fault_resolved" | "inspection_due" | "inspection_red_label" | "invoice_drafts_ready" | "maintenance_overdue" | "monthly_reports_ready" | "stock_critical" | "visit_assigned" | "visit_attention";
+                kind?: "billing_vat_missing" | "contract_auto_renewal_blocked" | "contract_auto_renewed" | "contract_expired" | "contract_renewal_due" | "correction_deadline_near" | "correction_deadline_passed" | "fault_assigned" | "fault_emergency" | "fault_escalated" | "fault_reported" | "fault_resolved" | "inspection_due" | "inspection_red_label" | "invoice_drafts_ready" | "maintenance_overdue" | "monthly_reports_ready" | "visit_assigned" | "visit_attention";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -15381,572 +14888,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["RepairQuoteRead"];
-                };
-            };
-        };
-    };
-    stock_adjustments_create: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The same key with the same body answers what the first request did. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AdjustmentRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["AdjustmentRequest"];
-                "multipart/form-data": components["schemas"]["AdjustmentRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockMovement"];
-                };
-            };
-        };
-    };
-    stock_counts_create: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The same key with the same body answers what the first request did. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["CountRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["CountRequest"];
-                "multipart/form-data": components["schemas"]["CountRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockMovement"];
-                };
-            };
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    stock_levels_list: {
-        parameters: {
-            query?: {
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                part?: string;
-                store?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedStockLevelList"];
-                };
-            };
-        };
-    };
-    stock_movements_list: {
-        parameters: {
-            query?: {
-                kind?: string;
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                part?: string;
-                store?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedStockMovementList"];
-                };
-            };
-        };
-    };
-    stock_part_usages_list: {
-        parameters: {
-            query?: {
-                fault?: string;
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                part?: string;
-                visit?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPartUsageList"];
-                };
-            };
-        };
-    };
-    stock_part_usages_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PartUsageCreateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PartUsageCreateRequest"];
-                "multipart/form-data": components["schemas"]["PartUsageCreateRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PartUsage"];
-                };
-            };
-        };
-    };
-    stock_part_usages_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this part usage. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PartUsage"];
-                };
-            };
-        };
-    };
-    stock_part_usages_destroy: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this part usage. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description No response body */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    stock_parts_list: {
-        parameters: {
-            query?: {
-                is_active?: boolean;
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-                q?: string;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPartList"];
-                };
-            };
-        };
-    };
-    stock_parts_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PartRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PartRequest"];
-                "multipart/form-data": components["schemas"]["PartRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Part"];
-                };
-            };
-        };
-    };
-    stock_parts_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this part. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Part"];
-                };
-            };
-        };
-    };
-    stock_parts_partial_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this part. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedPartRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedPartRequest"];
-                "multipart/form-data": components["schemas"]["PatchedPartRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Part"];
-                };
-            };
-        };
-    };
-    stock_purchases_list: {
-        parameters: {
-            query?: {
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedPurchaseList"];
-                };
-            };
-        };
-    };
-    stock_purchases_create: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The same key with the same body answers what the first request did. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PurchaseCreateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PurchaseCreateRequest"];
-                "multipart/form-data": components["schemas"]["PurchaseCreateRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Purchase"];
-                };
-            };
-        };
-    };
-    stock_purchases_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this purchase. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Purchase"];
-                };
-            };
-        };
-    };
-    stock_purchases_cancel_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this purchase. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Purchase"];
-                };
-            };
-        };
-    };
-    stock_report_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Report"];
-                };
-            };
-        };
-    };
-    stock_stores_list: {
-        parameters: {
-            query?: {
-                /** @description Which field to use when ordering the results. */
-                ordering?: string;
-                /** @description A page number within the paginated result set. */
-                page?: number;
-                /** @description Number of results to return per page. */
-                page_size?: number;
-            };
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PaginatedStoreList"];
-                };
-            };
-        };
-    };
-    stock_stores_create: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["VanCreateRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["VanCreateRequest"];
-                "multipart/form-data": components["schemas"]["VanCreateRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    stock_stores_retrieve: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this store. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    stock_stores_partial_update: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                /** @description A UUID string identifying this store. */
-                id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: {
-            content: {
-                "application/json": components["schemas"]["PatchedStoreRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["PatchedStoreRequest"];
-                "multipart/form-data": components["schemas"]["PatchedStoreRequest"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Store"];
-                };
-            };
-        };
-    };
-    stock_transfers_create: {
-        parameters: {
-            query?: never;
-            header: {
-                /** @description The same key with the same body answers what the first request did. */
-                "Idempotency-Key": string;
-            };
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["TransferRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["TransferRequest"];
-                "multipart/form-data": components["schemas"]["TransferRequest"];
-            };
-        };
-        responses: {
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["StockMovement"][];
                 };
             };
         };

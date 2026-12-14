@@ -222,6 +222,13 @@ export const NAV_GROUPS: NavGroup[] = [
         roles: ["owner", "admin", "accountant"],
       },
       {
+        // F8: the money reports, and the maintenance matrix for operations.
+        to: "/finance/reports",
+        labelKey: "financeReports.title",
+        icon: FileChartColumn,
+        roles: ["owner", "admin", "operations", "accountant"],
+      },
+      {
         // F4: everyone reads stock; a technician sees what is in their van.
         to: "/stock",
         labelKey: "stock.title",
