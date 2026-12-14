@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useParams, Link, useLocation } from "@tanstack/react-router";
 import { useTranslation } from "react-i18next";
-import { ChevronRight, Pencil, Plus, Phone, Mail, Star, Trash2 } from "lucide-react";
+import { ChevronRight, HandCoins, Pencil, Plus, Phone, Mail, Star, Trash2 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import {
   buildingListQuery,
@@ -21,6 +21,9 @@ import { formatDate, formatMoney, formatPhone, telHref } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { canManagePortal } from "@/lib/portal";
 import { canReadReports } from "@/lib/reports";
+import { canReadLedger, canRecordMoney } from "@/lib/ledger";
+import { BalanceText } from "@/components/ledger/BalanceText";
+import { MoneyDialog } from "@/components/ledger/MoneyDialog";
 import { CustomerReportsPanel } from "@/components/reports/CustomerReportsPanel";
 import { PortalAccessCard } from "@/components/customers/PortalAccessCard";
 import { Alert } from "@/components/ui/alert";
@@ -293,6 +296,7 @@ export function CustomerDetailScreen() {
               <StatusChip weight="recessed">{t("common.no")}</StatusChip>
             )}
           </div>
+          <CustomerBalances customer={customer} />
         </div>
         {canWrite && (
           <Link
@@ -448,6 +452,47 @@ export function CustomerDetailScreen() {
           </Card>
         </div>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The customer's balance in each currency, for the roles that may see it: an
+ * "Ekstre" link for whoever reads the ledger, and "Tahsilat al" for whoever
+ * records money — operations takes it at the door without reading the books.
+ */
+function CustomerBalances({ customer }: { customer: { legal_name: string; accounts?: { id: string; balance: string; currency: string }[] } }) {
+  const { t } = useTranslation();
+  const { role } = useSession();
+  const [collecting, setCollecting] = useState<{ id: string; currency: string } | null>(null);
+  const accounts = customer.accounts ?? [];
+  if (accounts.length === 0) return null;
+  return (
+    <div className="flex flex-wrap items-center gap-3 text-help text-muted-foreground">
+      {accounts.map((account) => (
+        <span key={account.id} className="flex flex-wrap items-center gap-2">
+          <span>{t("ledger.fields.balance")}:</span>
+          <BalanceText balance={account.balance} currency={account.currency} className="text-foreground" />
+          {canReadLedger(role) && (
+            <Link to="/finance/accounts/$id" params={{ id: account.id }} className="text-primary hover:underline">
+              {t("ledger.statement.link")}
+            </Link>
+          )}
+          {canRecordMoney(role) && (
+            <Button size="xs" variant="ghost" onClick={() => setCollecting(account)}>
+              <HandCoins aria-hidden="true" />
+              {t("ledger.actions.collection")}
+            </Button>
+          )}
+        </span>
+      ))}
+      {collecting && (
+        <MoneyDialog
+          kind="collection"
+          account={{ id: collecting.id, name: customer.legal_name, currency: collecting.currency }}
+          onClose={() => setCollecting(null)}
+        />
+      )}
     </div>
   );
 }

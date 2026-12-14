@@ -572,6 +572,55 @@ function resolve(path, search, method, body) {
     }
   }
 
+  // The ledger: a customer who owes, a supplier the firm owes, the main till
+  // and a bank. Enough for every finance screen to have rows to show.
+  if (path.startsWith("/api/v1/ledger/")) {
+    const accounts = [
+      { id: "la1", kind: "customer", name: "Yıldız Apartmanı Yönetimi", customer: "c1", supplier: null, user: null, currency: "TRY", is_active: true, balance: "2500.00", created_at: "2026-10-01T09:00:00Z" },
+      { id: "la2", kind: "supplier", name: "Asansör Parça Ltd", customer: null, supplier: "s1", user: null, currency: "TRY", is_active: true, balance: "-800.00", created_at: "2026-10-01T09:00:00Z" },
+    ];
+    const cash = [
+      { id: "ca1", kind: "cash", name: "Merkez kasa", role: "default", currency: "TRY", iban: "", is_active: true, balance: "1200.00", created_at: "2026-10-01T09:00:00Z" },
+      { id: "ca2", kind: "bank", name: "Ziraat", role: "", currency: "TRY", iban: "TR120001000000000000000001", is_active: true, balance: "15000.00", created_at: "2026-10-01T09:00:00Z" },
+    ];
+    const rows = [
+      { movement_id: "m1", date: "2026-11-01", description: "Fatura YKS2026000123 — Ekim", debit: "3000.00", credit: "0.00", balance: "3000.00", document_type: "billing.invoicedraft", document_id: "d2", is_reversal: false },
+      { movement_id: "m2", date: "2026-11-10", description: "Tahsilat T-0001", debit: "0.00", credit: "500.00", balance: "2500.00", document_type: "ledger.collection", document_id: "co1", is_reversal: false },
+    ];
+    if (path === "/api/v1/ledger/accounts/") return { ...page(accounts), totals: { receivables: "2500.00", payables: "800.00", net: "1700.00" } };
+    const statement = /^\/api\/v1\/ledger\/accounts\/([^/]+)\/statement\/$/.exec(path);
+    if (statement) {
+      const account = accounts.find((one) => one.id === statement[1]);
+      return account ? { account: account.id, account_name: account.name, currency: "TRY", start: search.get("start"), end: search.get("end"), opening: "0.00", total_debit: "3000.00", total_credit: "500.00", closing: "2500.00", rows } : null;
+    }
+    if (/\/statement\.(pdf|csv)\/$/.test(path)) return { __raw: "%PDF-1.4\n", type: "application/pdf" };
+    const openInvoices = /^\/api\/v1\/ledger\/accounts\/([^/]+)\/open-invoices\/$/.exec(path);
+    if (openInvoices) return [{ id: "d2", invoice_number: "YKS2026000123", invoice_date: "2026-11-01", total: "3000.00", remaining: "2500.00" }];
+    const account = /^\/api\/v1\/ledger\/accounts\/([^/]+)\/$/.exec(path);
+    if (account) {
+      const found = accounts.find((one) => one.id === account[1]);
+      return found ? { ...found, last_movement: null } : null;
+    }
+    if (path === "/api/v1/ledger/cash-accounts/") return page(cash);
+    const movements = /^\/api\/v1\/ledger\/cash-accounts\/([^/]+)\/movements\/$/.exec(path);
+    if (movements) {
+      return page([{ id: "mv1", date: "2026-11-10", account: "la1", cash_account: movements[1], direction: "credit", cash_direction: "in", amount: "500.00", currency: "TRY", source: "collection", document_type: "ledger.collection", document_id: "co1", reverses: null, description: "Tahsilat T-0001", created_at: "2026-11-10T09:00:00Z" }]);
+    }
+    if (path === "/api/v1/ledger/suppliers/") {
+      return page([{ id: "s1", name: "Asansör Parça Ltd", tax_office: "Kadıköy", tax_number: "1234567890", phone: "+902161234567", email: "satis@example.com", address_note: "", notes: "", account: "la2", created_at: "2026-10-01T09:00:00Z" }]);
+    }
+    if (path === "/api/v1/ledger/finance/summary/") {
+      return {
+        period: search.get("period") ?? "today",
+        date_from: "2026-11-10",
+        date_to: "2026-11-10",
+        currencies: [{ currency: "TRY", receivables: "2500.00", payables: "800.00", money_in: "500.00", money_out: "0.00", cash_accounts: cash.map((one) => ({ id: one.id, name: one.name, kind: one.kind, role: one.role, is_active: true, balance: one.balance, money_in: "0.00", money_out: "0.00" })) }],
+      };
+    }
+    if (path === "/api/v1/ledger/settings/") return { closed_through: null };
+    if (path === "/api/v1/ledger/opening-balances/") return page([]);
+  }
+
   // Invoice drafts: one waiting for a price on a fault line, one issued, one
   // paid. The CSV and the PDF answer with bytes, as the server does.
   if (path.startsWith("/api/v1/invoice-drafts/") || path.startsWith("/api/v1/invoice-lines/")) {

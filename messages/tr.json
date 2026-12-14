@@ -960,7 +960,8 @@
       "records": "Kayıtlar",
       "commercial": "Ticari",
       "tools": "Araçlar",
-      "administration": "Yönetim"
+      "administration": "Yönetim",
+      "finance": "Finans"
     },
     "myCustomers": "Müşterilerim",
     "assigned": "Atanan",
@@ -2034,7 +2035,7 @@
     "cancelReason": "İptal nedeni",
     "issueTitle": "Kesildi olarak işaretle",
     "issueBody": "Faturayı e-Fatura / e-Arşiv sisteminizde kestikten sonra numarasını ve tarihini girin. Bundan sonra taslak değiştirilemez.",
-    "paidTitle": "Ödendi olarak işaretle",
+    "paidTitle": "Tahsilat kaydet",
     "cancelTitle": "Fatura taslağı iptal edilsin mi?",
     "cancelBody": "İptal edilen taslak kayıtta kalır; nedeni de onunla birlikte saklanır.",
     "cancelConsequenceDraft": "Bu taslaktan fatura kesilmeyecek.",
@@ -2045,7 +2046,7 @@
     "viewAll": "Tümünü gör ({{count}})",
     "actions": {
       "issue": "Kesildi olarak işaretle",
-      "markPaid": "Ödendi",
+      "markPaid": "Tahsilat kaydet",
       "cancel": "İptal et"
     },
     "filters": {
@@ -2068,7 +2069,9 @@
       "quantity": "Miktar",
       "unitPrice": "Birim fiyat",
       "amount": "Tutar",
-      "notes": "Not"
+      "notes": "Not",
+      "collected": "Tahsil edilen",
+      "remaining": "Kalan"
     },
     "status": {
       "draft": "Taslak",
@@ -2084,7 +2087,8 @@
     },
     "maintenancePending": "Bu dönemde {{count}} asansörün bakımı yapılmamış",
     "maintenancePendingHint": "Planlanan bakım ziyareti kaydedilmemiş. Faturayı kesmeden önce bakım planına bakın; yapılmayan bakımın faturası itiraza yol açar.",
-    "maintenancePendingChip": "{{count}} bakım eksik"
+    "maintenancePendingChip": "{{count}} bakım eksik",
+    "noLedgerAccount": "Bu müşterinin bu para biriminde cari hesabı yok. Tahsilat kaydedilemez."
   },
   "report": {
     "title": "Raporlar",
@@ -2248,6 +2252,210 @@
     "decidedVia": {
       "office": "Ofis",
       "portal": "Portal"
+    }
+  },
+  "finance": {
+    "title": "Finans",
+    "period": "Dönem",
+    "moneyIn": "Giren para",
+    "moneyOut": "Çıkan para",
+    "balanceToday": "Bugünkü bakiye",
+    "settingsLink": "Kapanmış dönem ve açılış bakiyeleri",
+    "periods": {
+      "today": "Bugün",
+      "yesterday": "Dün",
+      "week": "Bu hafta",
+      "month": "Bu ay"
+    }
+  },
+  "ledger": {
+    "restricted": "Finans rolünüzde görünmüyor",
+    "accounts": {
+      "title": "Cariler",
+      "empty": "Cari hesap yok.",
+      "openCustomer": "Müşteriyi aç"
+    },
+    "cash": {
+      "title": "Kasa & Banka",
+      "intro": "Kasaların, banka hesaplarının ve POS'ların bakiyeleri. Birine tıklayınca hareketleri açılır.",
+      "add": "Hesap ekle",
+      "inactive": "Pasif",
+      "activeLabel": "Aktif (seçim listelerinde görünür)",
+      "noMovements": "Bu hesapta henüz hareket yok.",
+      "in": "Giriş",
+      "out": "Çıkış",
+      "openAccount": "Cariyi aç",
+      "newer": "Daha yeni",
+      "older": "Daha eski"
+    },
+    "suppliers": {
+      "title": "Tedarikçiler",
+      "intro": "Parça ve hizmet aldığınız firmalar. Adına tıklayınca carisi açılır.",
+      "add": "Tedarikçi ekle",
+      "empty": "Henüz tedarikçi yok.",
+      "taxOffice": "Vergi dairesi",
+      "taxNumber": "Vergi no",
+      "phone": "Telefon",
+      "email": "E-posta",
+      "address": "Adres",
+      "notes": "Notlar"
+    },
+    "settings": {
+      "title": "Finans ayarları",
+      "saved": "Kaydedildi.",
+      "closedTitle": "Kapanmış dönem",
+      "closedIntro": "Bu tarih dahil önceki günlere kayıt girilemez ve iptal yapılamaz. Ay kapandığında ileri alın.",
+      "closedThrough": "Şu tarihe kadar kapalı",
+      "reopen": "Dönemi aç",
+      "openingTitle": "Açılış bakiyeleri",
+      "openingIntro": "Sistemi kullanmaya başladığınız gün her carinin ve kasanın elindeki bakiyeyi bir kez girin. Yanlış girilen açılış, ekstreden iptal edilip yeniden girilebilir.",
+      "openingFor": "Açılış bakiyesi",
+      "forAccount": "Cari",
+      "forCash": "Kasa / banka",
+      "enterOpening": "Açılış gir"
+    },
+    "fields": {
+      "name": "Ad",
+      "kind": "Tür",
+      "side": "Durum",
+      "balance": "Bakiye",
+      "amount": "Tutar ({{currency}})",
+      "date": "Tarih",
+      "cashAccount": "Kasa / banka",
+      "pickCash": "Kasa ya da banka seçin",
+      "method": "Ödeme şekli",
+      "direction": "Yön",
+      "toAccount": "Aktarılacak cari",
+      "toCash": "Aktarılacak kasa / banka",
+      "pickAccount": "Cari seçin",
+      "account": "Cari",
+      "note": "Not",
+      "reason": "Gerekçe",
+      "cashKind": "Tür",
+      "iban": "IBAN"
+    },
+    "filters": {
+      "hasBalance": "Bakiye",
+      "hasBalanceOnly": "Bakiyesi olanlar",
+      "overdue": "Vade",
+      "overdueOnly": "Vadesi geçenler"
+    },
+    "totals": {
+      "receivables": "Alacaklar",
+      "payables": "Borçlar",
+      "net": "Net"
+    },
+    "side": {
+      "receivable": "Bize borçlu",
+      "payable": "Bizden alacaklı",
+      "settled": "Kapalı"
+    },
+    "sideShort": {
+      "receivable": "borçlu",
+      "payable": "alacaklı"
+    },
+    "kind": {
+      "customer": "Müşteri",
+      "supplier": "Tedarikçi",
+      "staff": "Personel"
+    },
+    "cashKind": {
+      "cash": "Kasa",
+      "bank": "Banka",
+      "card": "Kredi kartı / POS"
+    },
+    "method": {
+      "cash": "Nakit",
+      "transfer": "Havale / EFT",
+      "card": "Kredi kartı"
+    },
+    "source": {
+      "invoice": "Fatura",
+      "invoice_cancel": "Fatura iptali",
+      "collection": "Tahsilat",
+      "payment_out": "Tediye",
+      "manual": "Manuel kayıt",
+      "transfer": "Virman",
+      "opening": "Açılış",
+      "reversal": "İptal"
+    },
+    "direction": {
+      "debit": "Borç (bize borçlanır)",
+      "credit": "Alacak (borcu düşer)",
+      "cash_debit": "Kasada para var",
+      "cash_credit": "Kasa eksi (borç)"
+    },
+    "actions": {
+      "collection": "Tahsilat al",
+      "paymentOut": "Tediye",
+      "manual": "Manuel borç / alacak",
+      "transfer": "Virman",
+      "cashTransfer": "Kasalar arası virman"
+    },
+    "statement": {
+      "title": "Ekstre",
+      "link": "Ekstre",
+      "start": "Başlangıç",
+      "end": "Bitiş",
+      "pdf": "PDF",
+      "csv": "CSV",
+      "send": "E-posta ile gönder",
+      "sent": "Ekstre {{count}} kişiye gönderildi.",
+      "description": "Açıklama",
+      "debit": "Borç",
+      "credit": "Alacak",
+      "actions": "İşlem",
+      "opening": "Devreden bakiye",
+      "closing": "Dönem sonu",
+      "empty": "Bu aralıkta hareket yok.",
+      "openInvoice": "Faturayı aç",
+      "cancel": "İptal et",
+      "cancelled": "Kayıt iptal edildi; ters kaydı ekstreye eklendi.",
+      "cancelTitle": "Bu kayıt iptal edilsin mi?",
+      "cancelBody": "“{{description}}” iptal edilecek. Kayıt silinmez; aynı tutarda ters kayıt atılır.",
+      "reverseCredit": "Cariye {{amount}} alacak kaydı atılır.",
+      "reverseDebit": "Cariye {{amount}} borç kaydı atılır.",
+      "cancelFinal": "İptal geri alınamaz; gerekirse kayıt yeniden girilir."
+    },
+    "dialog": {
+      "amountInvalid": "Tutarı sıfırdan büyük bir sayı olarak yazın (ör. 1.250,50).",
+      "collection": {
+        "title": "Tahsilat al · {{name}}",
+        "intro": "Müşteriden alınan para. Cariden düşer, seçtiğiniz kasaya girer.",
+        "submit": "Tahsilatı kaydet",
+        "done": "Tahsilat kaydedildi.",
+        "applyOldest": "En eski açık faturalardan başlayarak mahsup et"
+      },
+      "payment_out": {
+        "title": "Tediye · {{name}}",
+        "intro": "Tedarikçiye ya da personele ödenen para. Seçtiğiniz kasadan çıkar.",
+        "submit": "Tediyeyi kaydet",
+        "done": "Tediye kaydedildi."
+      },
+      "manual": {
+        "title": "Manuel borç / alacak · {{name}}",
+        "intro": "Para hareketi olmadan bakiyeyi düzeltir. Gerekçe ekstrede görünür.",
+        "submit": "Kaydı ekle",
+        "done": "Kayıt eklendi."
+      },
+      "transfer_account": {
+        "title": "Virman · {{name}}",
+        "intro": "Bu carinin bakiyesini aynı para birimindeki başka bir cariye aktarır.",
+        "submit": "Virmanı kaydet",
+        "done": "Virman kaydedildi."
+      },
+      "transfer_cash": {
+        "title": "Kasalar arası virman · {{name}}",
+        "intro": "Bu kasadaki parayı başka bir kasaya ya da bankaya aktarır.",
+        "submit": "Virmanı kaydet",
+        "done": "Virman kaydedildi."
+      },
+      "opening": {
+        "title": "Açılış bakiyesi · {{name}}",
+        "intro": "Sisteme başladığınız gündeki bakiye. Her cari ve kasa için bir kez girilir.",
+        "submit": "Açılışı kaydet",
+        "done": "Açılış bakiyesi kaydedildi."
+      }
     }
   }
 }
