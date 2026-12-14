@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Check, Copy, Link2, Link2Off } from "lucide-react";
+import { Check, Copy, Link2, Link2Off, MessageCircle } from "lucide-react";
 import { errorMessage } from "@/api/errors";
 import {
   documentKeys,
@@ -14,7 +14,7 @@ import { canShareDocuments } from "@/lib/documents";
 import { formatDate } from "@/lib/format";
 import { useSession } from "@/lib/session";
 import { toast } from "@/lib/toast";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 
 /**
@@ -87,6 +87,16 @@ export function DocumentShareCard({ record }: { record: DocumentRecord }) {
           {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
           {copied ? t("documents.copied") : t("documents.copy")}
         </Button>
+        {/* F7: click-to-chat. WhatsApp opens with the link written; the user picks the chat. */}
+        <a
+          className={buttonVariants({ size: "sm", variant: "secondary" })}
+          href={`https://wa.me/?text=${encodeURIComponent(t("messaging.whatsappText", { url: live.url }))}`}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <MessageCircle aria-hidden="true" />
+          {t("messaging.whatsapp")}
+        </a>
         <Button size="sm" variant="ghost" disabled={revoke.isPending} onClick={() => setConfirming(true)}>
           <Link2Off aria-hidden="true" />
           {t("documents.revoke")}

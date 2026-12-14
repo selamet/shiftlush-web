@@ -1,5 +1,6 @@
 import {
   ScrollText,
+  MessageSquareText,
   House,
   HandCoins,
   Building2,
@@ -190,6 +191,13 @@ export const NAV_GROUPS: NavGroup[] = [
         labelKey: "report.title",
         icon: FileChartColumn,
         roles: ["owner", "admin", "operations", "accountant"],
+      },
+      {
+        // F7: the firm's SMS. The owner and admin send; operations reads the log.
+        to: "/messages",
+        labelKey: "messaging.title",
+        icon: MessageSquareText,
+        roles: ["owner", "admin", "operations"],
       },
     ],
   },

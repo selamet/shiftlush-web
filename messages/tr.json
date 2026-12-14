@@ -503,11 +503,13 @@
       "email": "E-posta",
       "isPrimary": "Birincil iletişim kişisi",
       "notes": "Notlar",
-      "receivesMonthlyReport": "Aylık raporu alır"
+      "receivesMonthlyReport": "Aylık raporu alır",
+      "commercialSmsConsent": "Ticari SMS izni var"
     },
     "isPrimaryHint": "Müşteri başına bir kişi birincil olabilir; işaretlerseniz önceki kişiden alınır.",
     "receivesMonthlyReportHint": "Her ayın bakım raporu bu kişiye e-postayla gönderilir.",
-    "receivesMonthlyReportNeedsEmail": "Rapor e-postayla gider; işaretlemek için önce bir e-posta adresi girin."
+    "receivesMonthlyReportNeedsEmail": "Rapor e-postayla gider; işaretlemek için önce bir e-posta adresi girin.",
+    "commercialSmsConsentHint": "Kampanya ve duyuru SMS'leri yalnızca izin veren yetkililere gider. İzni İYS'ye firmanız kaydeder."
   },
   "customerContact": {
     "title": "İletişim kişileri",
@@ -954,6 +956,8 @@
     "SIGNATURE_CANNOT_BE_DELETED": "Bakım imzası kalıcıdır ve silinemez",
     "ADDRESS_EMPTY": "Adres için mahalle, sokak, numara veya tarif alanlarından en az biri doldurulmalı.",
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
+    "SMS_NOT_SET_UP": "SMS hesabı henüz girilmemiş; önce SMS ayarlarını tamamlayın",
+    "SMS_OPT_OUT_MISSING": "Ticari mesaj için SMS ayarlarında İYS ret satırı gerekli",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
     "REPORT_FILE_CANNOT_BE_DELETED": "Aylık raporun dosyası rapora aittir ve silinemez",
     "CATEGORY_NOT_UPLOADABLE": "Bu türdeki dosyaları sistem kendisi oluşturur; yüklenemez",
@@ -971,8 +975,8 @@
     "QUOTE_NONCONFORMITY_OTHER_ELEVATOR": "Uygunsuzluk başka bir asansöre ait.",
     "CHECKLIST_NOTE_REQUIRED": "\"Hayır\" denen bazı maddeler açıklama istiyor.",
     "STOCK_INSUFFICIENT": "Depoda bu parçadan o kadar yok.",
-    "NOTE_MOVE_NOT_ALLOWED": "Çek/senet bulunduğu durumdan bu duruma geçemez.",
-    "PART_USE_CLOSED": "Bu işe artık parça eklenemez ya da çıkarılamaz."
+    "PART_USE_CLOSED": "Bu işe artık parça eklenemez ya da çıkarılamaz.",
+    "NOTE_MOVE_NOT_ALLOWED": "Çek/senet bulunduğu durumdan bu duruma geçemez."
   },
   "nav": {
     "groups": {
@@ -2778,6 +2782,78 @@
     "stops": "Durak sayısı",
     "submit": "{{count}} asansör ekle",
     "done": "{{count}} asansör eklendi."
+  },
+  "messaging": {
+    "title": "SMS",
+    "intro": "Bakım ve arıza bildirimleri, toplu mesajlar ve gönderim kaydı. Mesajlar firmanızın kendi SMS hesabından gider.",
+    "restricted": "SMS ekranı sahip, yönetici ve operasyon içindir.",
+    "notSetUp": "Önce Ayarlar sekmesinden SMS hesabınızı girin.",
+    "tabs": {
+      "send": "Toplu gönder",
+      "settings": "Ayarlar",
+      "log": "Gönderilenler"
+    },
+    "providers": {
+      "none": "Kapalı"
+    },
+    "events": {
+      "visit_done": "Bakım yapıldı",
+      "fault_received": "Arıza alındı",
+      "fault_assigned": "Teknisyen yönlendirildi",
+      "fault_resolved": "Arıza giderildi",
+      "bulk_service": "Toplu bilgilendirme",
+      "bulk_commercial": "Toplu ticari",
+      "test": "Deneme"
+    },
+    "status": {
+      "queued": "Sırada",
+      "sent": "Gönderildi",
+      "failed": "Gönderilemedi"
+    },
+    "bulk": {
+      "who": "Kime",
+      "allActive": "Tüm aktif müşteriler",
+      "picked": "Seçtiğim müşteriler",
+      "addCustomer": "Müşteri ekle",
+      "remove": "{{name}} listeden çıkar",
+      "text": "Mesaj",
+      "length": "{{count}} karakter",
+      "commercial": "Ticari mesaj (kampanya, duyuru)",
+      "commercialHint": "Yalnızca ticari SMS izni olan yetkililere gider; sonuna ret satırınız eklenir.",
+      "commercialNoOptOut": "Ticari mesaj için önce Ayarlar'da İYS ret satırını girin.",
+      "count": "Alıcıları say",
+      "counted": "{{count}} numaraya gidecek.",
+      "noPhone": "{{count}} müşterinin cep numarası yok.",
+      "noConsent": "{{count}} müşteride izinli yetkili yok.",
+      "send": "{{count}} numaraya gönder",
+      "sent": "{{count}} mesaj sıraya alındı."
+    },
+    "settings": {
+      "account": "SMS hesabı",
+      "accountHint": "Netgsm hesabınızın kullanıcı kodu, API şifresi ve onaylı başlığınız. Ücreti Netgsm'e siz ödersiniz.",
+      "provider": "Sağlayıcı",
+      "sender": "Başlık",
+      "senderHint": "En fazla 11 karakter, Netgsm'de onaylı olmalı.",
+      "username": "Kullanıcı kodu",
+      "password": "Şifre",
+      "passwordKept": "Kayıtlı şifre korunur; değiştirmek için yenisini yazın.",
+      "optOut": "İYS ret satırı",
+      "optOutHint": "Ticari mesajların sonuna eklenir, ör. \"RET yazıp 3757'ye gönderin\".",
+      "balance": "Bakiye: {{balance}}",
+      "balanceLoading": "Bakiye soruluyor…",
+      "events": "Otomatik mesajlar",
+      "template": "{{event}} metni",
+      "placeholders": "Kullanılabilir alanlar: {{list}}",
+      "testPhone": "Deneme numarası",
+      "test": "Deneme gönder",
+      "testQueued": "Deneme mesajı sıraya alındı.",
+      "saved": "SMS ayarları kaydedildi."
+    },
+    "log": {
+      "empty": "Henüz gönderilen mesaj yok."
+    },
+    "whatsapp": "WhatsApp ile gönder",
+    "whatsappText": "Merhaba, belgeniz: {{url}}"
   },
   "notes": {
     "title": "Çek ve senetler",
