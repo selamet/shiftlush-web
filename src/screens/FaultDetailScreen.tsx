@@ -29,13 +29,22 @@ import {
 } from "@/api/queries";
 import type { FaultPriority } from "@/api/enums";
 import { errorMessage } from "@/api/errors";
-import { formatDateTime, formatMoney, formatPhone, telHref } from "@/lib/format";
+import {
+  formatDateTime,
+  formatMoney,
+  formatPhone,
+  telHref,
+} from "@/lib/format";
 import { parseMoneyInput, sumMoney } from "@/lib/money";
 import { enumLabel } from "@/lib/i18n";
-import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select";
+import {
+  SearchableSelect,
+  enumOptions,
+} from "@/components/ui/searchable-select";
 import { useSession } from "@/lib/session";
 import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
 import { DocumentShareCard } from "@/components/documents/DocumentShareCard";
+import { PartsUsedCard } from "@/components/stock/PartsUsedCard";
 import { PrintSlipButton } from "@/components/printing/PrintSlipButton";
 import { buildFaultSlip } from "@/components/printing/slip-builders";
 import { FileOffer } from "@/components/billing/FileOffer";
@@ -58,10 +67,19 @@ import { Alert } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
-import { FaultPriorityChip, FaultStatusChip } from "@/components/ui/status-chip";
+import {
+  FaultPriorityChip,
+  FaultStatusChip,
+} from "@/components/ui/status-chip";
 import { toast } from "@/lib/toast";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-lg border border-border-subtle bg-card p-4 md:p-5">
       <h2 className="mb-2 text-cardtitle">{title}</h2>
@@ -108,22 +126,39 @@ export function FaultDetailScreen() {
   const faultId = id ?? "";
   const allowed = canUseFaults(role);
 
-  const query = useQuery({ ...faultQuery(faultId), enabled: allowed && Boolean(faultId) });
-  const photos = useQuery({ ...faultAttachmentsQuery(faultId), enabled: allowed && Boolean(faultId) });
+  const query = useQuery({
+    ...faultQuery(faultId),
+    enabled: allowed && Boolean(faultId),
+  });
+  const photos = useQuery({
+    ...faultAttachmentsQuery(faultId),
+    enabled: allowed && Boolean(faultId),
+  });
   const office = isOffice(role);
-  const technicians = useQuery({ ...visitTechniciansQuery(), enabled: allowed && office });
+  const technicians = useQuery({
+    ...visitTechniciansQuery(),
+    enabled: allowed && office,
+  });
 
-  const [dialog, setDialog] = useState<"resolve" | "cancel" | "close" | null>(null);
+  const [dialog, setDialog] = useState<"resolve" | "cancel" | "close" | null>(
+    null,
+  );
   const [technician, setTechnician] = useState("");
 
   const arrive = useFaultMutation(() => arriveAtFault(faultId));
   const assign = useFaultMutation((who: string) => assignFault(faultId, who));
-  const close = useFaultMutation((body: FaultCloseBody) => closeFault(faultId, body));
+  const close = useFaultMutation((body: FaultCloseBody) =>
+    closeFault(faultId, body),
+  );
   const resolve = useFaultMutation((body: Parameters<typeof resolveFault>[1]) =>
     resolveFault(faultId, body),
   );
-  const cancel = useFaultMutation((reason: string) => cancelFault(faultId, reason));
-  const edit = useFaultMutation((body: Parameters<typeof updateFault>[1]) => updateFault(faultId, body));
+  const cancel = useFaultMutation((reason: string) =>
+    cancelFault(faultId, reason),
+  );
+  const edit = useFaultMutation((body: Parameters<typeof updateFault>[1]) =>
+    updateFault(faultId, body),
+  );
 
   if (!allowed) return <PlanRestricted titleKey="fault.restricted" />;
   if (query.isPending) return <DetailSkeleton />;
@@ -133,7 +168,11 @@ export function FaultDetailScreen() {
         error={query.error}
         onRetry={() => void query.refetch()}
         // A technician comes here from their own list; the office from the board.
-        back={role === "technician" ? { to: "/my-faults", labelKey: "fault.mine" } : { to: "/faults", labelKey: "fault.title" }}
+        back={
+          role === "technician"
+            ? { to: "/my-faults", labelKey: "fault.mine" }
+            : { to: "/faults", labelKey: "fault.title" }
+        }
         missingKey="fault.missing"
       />
     );
@@ -185,9 +224,18 @@ export function FaultDetailScreen() {
           fetchFile={() => faultReportPdf(fault.id)}
           canOpen
         />
-        <PrintSlipButton build={() => buildFaultSlip({ t, client: queryClient, role, companyName }, fault)} />
+        <PrintSlipButton
+          build={() =>
+            buildFaultSlip({ t, client: queryClient, role, companyName }, fault)
+          }
+        />
         <DocumentShareCard record={{ fault: fault.id }} />
       </div>
+      {/* F4: parts used, which price the fault while it is open. */}
+      <PartsUsedCard
+        job={{ fault: fault.id }}
+        locked={fault.status === "closed" || fault.status === "cancelled"}
+      />
 
       {/* Somebody is in the car. Said in words with an icon, at the top, in
           the heaviest treatment the system has — not left to a red chip. */}
@@ -208,10 +256,14 @@ export function FaultDetailScreen() {
       )}
 
       <section className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border-subtle bg-border-subtle sm:grid-cols-3">
-        <Fact label={t("fault.fields.reportedAt")}>{formatDateTime(fault.reported_at)}</Fact>
+        <Fact label={t("fault.fields.reportedAt")}>
+          {formatDateTime(fault.reported_at)}
+        </Fact>
         <Fact label={t("fault.fields.channel")}>
           <span className="inline-flex items-center gap-1">
-            {fault.channel === "public_qr" && <QrCode className="size-3.5" aria-hidden="true" />}
+            {fault.channel === "public_qr" && (
+              <QrCode className="size-3.5" aria-hidden="true" />
+            )}
             {enumLabel("fault.channel", fault.channel)}
           </span>
         </Fact>
@@ -220,7 +272,11 @@ export function FaultDetailScreen() {
         </Fact>
         {fault.source_visit && (
           <Fact label={t("fault.fields.sourceVisit")}>
-            <Link to="/maintenance-visits/$id" params={{ id: fault.source_visit }} className="text-primary hover:underline">
+            <Link
+              to="/maintenance-visits/$id"
+              params={{ id: fault.source_visit }}
+              className="text-primary hover:underline"
+            >
               {t("fault.fromVisit.open")}
             </Link>
           </Fact>
@@ -252,16 +308,25 @@ export function FaultDetailScreen() {
       <Section title={t("fault.fields.description")}>
         {/* Empty only for a "somebody is trapped" report sent without words. */}
         <p className="whitespace-pre-wrap break-words text-body">
-          {fault.description || <span className="text-muted-foreground">{t("fault.noDescription")}</span>}
+          {fault.description || (
+            <span className="text-muted-foreground">
+              {t("fault.noDescription")}
+            </span>
+          )}
         </p>
         {/* The resident who reported it, so the office can call them back. A
             tel: link, because the office is often on a phone already. */}
         {(fault.reporter_name || fault.reporter_phone) && (
           <p className="mt-3 flex flex-wrap items-center gap-2 text-help text-muted-foreground">
             <span>{t("fault.reporter")}:</span>
-            {fault.reporter_name && <span className="text-foreground">{fault.reporter_name}</span>}
+            {fault.reporter_name && (
+              <span className="text-foreground">{fault.reporter_name}</span>
+            )}
             {fault.reporter_phone && (
-              <a href={telHref(fault.reporter_phone)} className="inline-flex items-center gap-1 text-primary hover:underline">
+              <a
+                href={telHref(fault.reporter_phone)}
+                className="inline-flex items-center gap-1 text-primary hover:underline"
+              >
                 <Phone className="size-3.5" aria-hidden="true" />
                 {formatPhone(fault.reporter_phone)}
               </a>
@@ -271,16 +336,22 @@ export function FaultDetailScreen() {
         {fault.additional_reports.length > 0 && (
           <div className="mt-3 flex flex-col gap-2 border-t border-border-subtle pt-3">
             <p className="text-label">
-              {t("fault.additionalReports", { count: fault.additional_reports.length })}
+              {t("fault.additionalReports", {
+                count: fault.additional_reports.length,
+              })}
             </p>
             <ul className="flex flex-col gap-1.5">
               {fault.additional_reports.map((report, index) => (
                 <li key={index} className="text-help text-muted-foreground">
                   <span className="tnum">
-                    {typeof report.reported_at === "string" ? formatDateTime(report.reported_at) : ""}
+                    {typeof report.reported_at === "string"
+                      ? formatDateTime(report.reported_at)
+                      : ""}
                   </span>
                   {" — "}
-                  {typeof report.description === "string" ? report.description : ""}
+                  {typeof report.description === "string"
+                    ? report.description
+                    : ""}
                 </li>
               ))}
             </ul>
@@ -296,10 +367,19 @@ export function FaultDetailScreen() {
               className="flex items-baseline justify-between gap-3 border-b border-border-subtle py-2 last:border-0"
             >
               <span className="flex flex-col leading-tight">
-                <span className="text-cell">{t(`fault.step.${entry.step}`)}</span>
-                {entry.who && <span className="text-help text-muted-foreground">{entry.who}</span>}
+                <span className="text-cell">
+                  {t(`fault.step.${entry.step}`)}
+                </span>
+                {entry.who && (
+                  <span className="text-help text-muted-foreground">
+                    {entry.who}
+                  </span>
+                )}
               </span>
-              <time dateTime={entry.at} className="tnum shrink-0 text-help text-muted-foreground">
+              <time
+                dateTime={entry.at}
+                className="tnum shrink-0 text-help text-muted-foreground"
+              >
                 {formatDateTime(entry.at)}
               </time>
             </li>
@@ -315,7 +395,9 @@ export function FaultDetailScreen() {
       {(fault.resolution_notes || fault.parts_used) && (
         <Section title={t("fault.resolution")}>
           {fault.resolution_notes && (
-            <p className="whitespace-pre-wrap break-words text-body">{fault.resolution_notes}</p>
+            <p className="whitespace-pre-wrap break-words text-body">
+              {fault.resolution_notes}
+            </p>
           )}
           {fault.parts_used && (
             <p className="mt-2 text-help text-muted-foreground">
@@ -329,16 +411,21 @@ export function FaultDetailScreen() {
         <Section title={t("fault.officeCorrections")}>
           <div className="flex flex-wrap items-center gap-4">
             <span className="flex items-center gap-2 text-body">
-              <label htmlFor="fault-priority">{t("fault.fields.priority")}</label>
+              <label htmlFor="fault-priority">
+                {t("fault.fields.priority")}
+              </label>
               <SearchableSelect
                 id="fault-priority"
                 className="w-44"
                 value={fault.priority}
                 disabled={edit.isPending}
                 onChange={(next) => {
-                  if (next && next !== fault.priority) edit.mutate({ priority: next as FaultPriority });
+                  if (next && next !== fault.priority)
+                    edit.mutate({ priority: next as FaultPriority });
                 }}
-                options={enumOptions(FAULT_PRIORITIES, (value) => enumLabel("fault.priority", value))}
+                options={enumOptions(FAULT_PRIORITIES, (value) =>
+                  enumLabel("fault.priority", value),
+                )}
               />
             </span>
             {/* The office's say over the invoice. Ticking it states the value
@@ -349,7 +436,9 @@ export function FaultDetailScreen() {
                 type="checkbox"
                 checked={fault.billable === true}
                 disabled={edit.isPending}
-                onChange={(event) => edit.mutate({ billable: event.target.checked })}
+                onChange={(event) =>
+                  edit.mutate({ billable: event.target.checked })
+                }
                 className="size-4 accent-primary focus-ring"
               />
               {t("fault.billableToggle")}
@@ -375,9 +464,15 @@ export function FaultDetailScreen() {
         <div className="fixed inset-x-0 bottom-0 z-30 flex flex-col gap-2 border-t border-border bg-card p-3 md:static md:rounded-lg md:border">
           <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
             {actions.includes("arrive") && (
-              <Button size="xl" disabled={arrive.isPending} onClick={() => arrive.mutate(undefined)}>
+              <Button
+                size="xl"
+                disabled={arrive.isPending}
+                onClick={() => arrive.mutate(undefined)}
+              >
                 <MapPin />
-                {arrive.isPending ? t("common.saving") : t("fault.actions.arrive")}
+                {arrive.isPending
+                  ? t("common.saving")
+                  : t("fault.actions.arrive")}
               </Button>
             )}
             {actions.includes("resolve") && (
@@ -403,21 +498,34 @@ export function FaultDetailScreen() {
                   value={technician}
                   onChange={setTechnician}
                   placeholder={t("fault.selectTechnician")}
-                  options={(technicians.data ?? []).map((one) => ({ value: one.id, label: one.name }))}
+                  options={(technicians.data ?? []).map((one) => ({
+                    value: one.id,
+                    label: one.name,
+                  }))}
                 />
                 <Button
                   size="lg"
                   variant={fault.status === "open" ? "primary" : "secondary"}
                   disabled={!technician || assign.isPending}
-                  onClick={() => assign.mutate(technician, { onSuccess: () => setTechnician("") })}
+                  onClick={() =>
+                    assign.mutate(technician, {
+                      onSuccess: () => setTechnician(""),
+                    })
+                  }
                 >
                   <UserPlus />
-                  {fault.status === "open" ? t("fault.actions.assign") : t("fault.actions.reassign")}
+                  {fault.status === "open"
+                    ? t("fault.actions.assign")
+                    : t("fault.actions.reassign")}
                 </Button>
               </span>
             )}
             {actions.includes("cancel") && (
-              <Button size="lg" variant="ghost" onClick={() => setDialog("cancel")}>
+              <Button
+                size="lg"
+                variant="ghost"
+                onClick={() => setDialog("cancel")}
+              >
                 <XCircle />
                 {t("fault.actions.cancel")}
               </Button>
@@ -434,7 +542,9 @@ export function FaultDetailScreen() {
             resolve.reset();
             setDialog(null);
           }}
-          onSubmit={(body) => resolve.mutate(body, { onSuccess: () => setDialog(null) })}
+          onSubmit={(body) =>
+            resolve.mutate(body, { onSuccess: () => setDialog(null) })
+          }
         />
       )}
       {dialog === "cancel" && (
@@ -444,7 +554,9 @@ export function FaultDetailScreen() {
             cancel.reset();
             setDialog(null);
           }}
-          onSubmit={(reason) => cancel.mutate(reason, { onSuccess: () => setDialog(null) })}
+          onSubmit={(reason) =>
+            cancel.mutate(reason, { onSuccess: () => setDialog(null) })
+          }
         />
       )}
       {dialog === "close" && (
@@ -452,14 +564,22 @@ export function FaultDetailScreen() {
           fault={fault}
           pending={close.isPending}
           onCancel={() => setDialog(null)}
-          onSubmit={(body) => close.mutate(body, { onSuccess: () => setDialog(null) })}
+          onSubmit={(body) =>
+            close.mutate(body, { onSuccess: () => setDialog(null) })
+          }
         />
       )}
     </div>
   );
 }
 
-function Fact({ label, children }: { label: string; children: React.ReactNode }) {
+function Fact({
+  label,
+  children,
+}: {
+  label: string;
+  children: React.ReactNode;
+}) {
   return (
     <div className="flex flex-col gap-0.5 bg-card p-3">
       <span className="text-help text-muted-foreground">{label}</span>
@@ -504,11 +624,20 @@ function ResolveDialog({
   fault: Fault;
   pending: boolean;
   onCancel: () => void;
-  onSubmit: (body: { resolution_notes: string; parts_used: string; restore_service: boolean }) => void;
+  onSubmit: (body: {
+    resolution_notes: string;
+    parts_used: string;
+    restore_service: boolean;
+  }) => void;
 }) {
   const { t } = useTranslation();
   return (
-    <Modal open onClose={onCancel} label={t("fault.resolveTitle")} className="max-w-lg">
+    <Modal
+      open
+      onClose={onCancel}
+      label={t("fault.resolveTitle")}
+      className="max-w-lg"
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
@@ -522,7 +651,11 @@ function ResolveDialog({
         }}
       >
         <h2 className="text-cardtitle">{t("fault.resolveTitle")}</h2>
-        <Field label={t("fault.fields.resolutionNotes")} htmlFor="fault-notes" hint={t("fault.resolutionNotesHint")}>
+        <Field
+          label={t("fault.fields.resolutionNotes")}
+          htmlFor="fault-notes"
+          hint={t("fault.resolutionNotesHint")}
+        >
           <Textarea name="resolution_notes" rows={3} />
         </Field>
         <Field label={t("fault.fields.partsUsed")} htmlFor="fault-parts">
@@ -530,7 +663,12 @@ function ResolveDialog({
         </Field>
         {fault.stopped_elevator && (
           <label className="flex min-h-control-lg items-center gap-3 rounded-md border border-border p-3 text-body">
-            <input type="checkbox" name="restore_service" defaultChecked className="size-5 accent-primary" />
+            <input
+              type="checkbox"
+              name="restore_service"
+              defaultChecked
+              className="size-5 accent-primary"
+            />
             {t("fault.restoreService")}
           </label>
         )}
@@ -570,45 +708,83 @@ function CloseDialog({
   const priced = fault.billable !== false;
   const labourValue = labour.trim() ? parseMoneyInput(labour) : null;
   const partsValue = parts.trim() ? parseMoneyInput(parts) : null;
-  const invalid = (labour.trim() !== "" && labourValue === null) || (parts.trim() !== "" && partsValue === null);
+  const invalid =
+    (labour.trim() !== "" && labourValue === null) ||
+    (parts.trim() !== "" && partsValue === null);
   return (
-    <Modal open onClose={onCancel} label={t("fault.closeTitle", { reference: fault.reference })} className="max-w-lg">
+    <Modal
+      open
+      onClose={onCancel}
+      label={t("fault.closeTitle", { reference: fault.reference })}
+      className="max-w-lg"
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
           if (invalid) return;
-          onSubmit(priced ? { labour_amount: labourValue, parts_amount: partsValue } : {});
+          onSubmit(
+            priced
+              ? { labour_amount: labourValue, parts_amount: partsValue }
+              : {},
+          );
         }}
       >
-        <h2 className="text-cardtitle">{t("fault.closeTitle", { reference: fault.reference })}</h2>
-        <p className="text-body text-muted-foreground">{t("fault.closeBody")}</p>
+        <h2 className="text-cardtitle">
+          {t("fault.closeTitle", { reference: fault.reference })}
+        </h2>
+        <p className="text-body text-muted-foreground">
+          {t("fault.closeBody")}
+        </p>
         {priced && (
           <>
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <Field
                 label={t("fault.fields.labourAmount")}
                 htmlFor="fault-close-labour"
-                error={labour.trim() && labourValue === null ? t("fault.amountInvalid") : undefined}
+                error={
+                  labour.trim() && labourValue === null
+                    ? t("fault.amountInvalid")
+                    : undefined
+                }
               >
-                <Input inputMode="decimal" value={labour} onChange={(event) => setLabour(event.target.value)} />
+                <Input
+                  inputMode="decimal"
+                  value={labour}
+                  onChange={(event) => setLabour(event.target.value)}
+                />
               </Field>
               <Field
                 label={t("fault.fields.partsAmount")}
                 htmlFor="fault-close-parts"
-                error={parts.trim() && partsValue === null ? t("fault.amountInvalid") : undefined}
+                error={
+                  parts.trim() && partsValue === null
+                    ? t("fault.amountInvalid")
+                    : undefined
+                }
               >
-                <Input inputMode="decimal" value={parts} onChange={(event) => setParts(event.target.value)} />
+                <Input
+                  inputMode="decimal"
+                  value={parts}
+                  onChange={(event) => setParts(event.target.value)}
+                />
               </Field>
             </div>
-            <p className="text-help text-muted-foreground">{t("fault.closeAmountsHint")}</p>
+            <p className="text-help text-muted-foreground">
+              {t("fault.closeAmountsHint")}
+            </p>
           </>
         )}
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" size="lg" onClick={onCancel}>
             {t("common.cancel")}
           </Button>
-          <Button type="submit" size="lg" disabled={pending || invalid} className="min-w-32">
+          <Button
+            type="submit"
+            size="lg"
+            disabled={pending || invalid}
+            className="min-w-32"
+          >
             {pending ? t("common.saving") : t("fault.actions.close")}
           </Button>
         </div>
@@ -628,24 +804,46 @@ function CancelDialog({
 }) {
   const { t } = useTranslation();
   return (
-    <Modal open onClose={onCancel} role="alertdialog" label={t("fault.cancelTitle")} className="max-w-lg">
+    <Modal
+      open
+      onClose={onCancel}
+      role="alertdialog"
+      label={t("fault.cancelTitle")}
+      className="max-w-lg"
+    >
       <form
         className="flex flex-col gap-4"
         onSubmit={(event) => {
           event.preventDefault();
-          onSubmit(String(new FormData(event.currentTarget).get("reason") ?? "").trim());
+          onSubmit(
+            String(
+              new FormData(event.currentTarget).get("reason") ?? "",
+            ).trim(),
+          );
         }}
       >
         <h2 className="text-cardtitle">{t("fault.cancelTitle")}</h2>
-        <p className="text-body text-muted-foreground">{t("fault.cancelBody")}</p>
-        <Field label={t("fault.cancelReason")} htmlFor="fault-cancel-reason" required>
+        <p className="text-body text-muted-foreground">
+          {t("fault.cancelBody")}
+        </p>
+        <Field
+          label={t("fault.cancelReason")}
+          htmlFor="fault-cancel-reason"
+          required
+        >
           <Textarea name="reason" rows={3} required maxLength={1000} />
         </Field>
         <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="ghost" size="lg" onClick={onCancel}>
             {t("common.close")}
           </Button>
-          <Button type="submit" size="lg" variant="destructive" disabled={pending} className={cn("min-w-32")}>
+          <Button
+            type="submit"
+            size="lg"
+            variant="destructive"
+            disabled={pending}
+            className={cn("min-w-32")}
+          >
             {pending ? t("common.saving") : t("fault.actions.cancel")}
           </Button>
         </div>

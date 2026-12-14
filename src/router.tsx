@@ -59,11 +59,25 @@ import {
   attentionQuery,
 } from "@/api/queries";
 import { elevatorHistoryParams } from "@/lib/visit";
-import { elevatorPlanParams, homePath, myPlanParams, periodsForWeek } from "@/lib/plan";
+import {
+  elevatorPlanParams,
+  homePath,
+  myPlanParams,
+  periodsForWeek,
+} from "@/lib/plan";
 import { todayIso } from "@/lib/date";
 import { elevatorInspectionParams } from "@/lib/inspections";
-import { ACTIVE_STATUSES, MY_ACTIVE_STATUSES, boardParams, myFaultParams } from "@/lib/faults";
-import { SessionProvider, ensureSession, type SessionOverride } from "@/lib/session";
+import {
+  ACTIVE_STATUSES,
+  MY_ACTIVE_STATUSES,
+  boardParams,
+  myFaultParams,
+} from "@/lib/faults";
+import {
+  SessionProvider,
+  ensureSession,
+  type SessionOverride,
+} from "@/lib/session";
 import { Toaster } from "@/components/ui/toaster";
 import { UpdatePrompt } from "@/components/layout/UpdatePrompt";
 import {
@@ -84,7 +98,11 @@ import {
 import { canManagePortal } from "@/lib/portal";
 import { canUseBilling } from "@/lib/billing";
 import { canReadQuotes } from "@/lib/quotes";
-import { canCollectInField, canReadLedger, defaultStatementRange } from "@/lib/ledger";
+import {
+  canCollectInField,
+  canReadLedger,
+  defaultStatementRange,
+} from "@/lib/ledger";
 import {
   cashAccountsQuery,
   cashMovementsQuery,
@@ -251,7 +269,10 @@ const QrLabelScreen = lazyRouteComponent(
   () => import("@/screens/QrLabelScreen"),
   "QrLabelScreen",
 );
-const ScanScreen = lazyRouteComponent(() => import("@/screens/ScanScreen"), "ScanScreen");
+const ScanScreen = lazyRouteComponent(
+  () => import("@/screens/ScanScreen"),
+  "ScanScreen",
+);
 const QrResolveScreen = lazyRouteComponent(
   () => import("@/screens/QrResolveScreen"),
   "QrResolveScreen",
@@ -276,7 +297,10 @@ const NotificationListScreen = lazyRouteComponent(
   () => import("@/screens/NotificationListScreen"),
   "NotificationListScreen",
 );
-const PlanScreen = lazyRouteComponent(() => import("@/screens/PlanScreen"), "PlanScreen");
+const PlanScreen = lazyRouteComponent(
+  () => import("@/screens/PlanScreen"),
+  "PlanScreen",
+);
 const PlanCalendarScreen = lazyRouteComponent(
   () => import("@/screens/PlanCalendarScreen"),
   "PlanCalendarScreen",
@@ -325,7 +349,10 @@ const InspectionFormScreen = lazyRouteComponent(
   () => import("@/screens/InspectionFormScreen"),
   "InspectionFormScreen",
 );
-const PortalLayout = lazyRouteComponent(() => import("@/screens/portal/PortalLayout"), "PortalLayout");
+const PortalLayout = lazyRouteComponent(
+  () => import("@/screens/portal/PortalLayout"),
+  "PortalLayout",
+);
 const PortalLoginScreen = lazyRouteComponent(
   () => import("@/screens/portal/PortalAuthScreens"),
   "PortalLoginScreen",
@@ -393,6 +420,10 @@ const SuppliersScreen = lazyRouteComponent(
 const MyCollectionsScreen = lazyRouteComponent(
   () => import("@/screens/finance/MyCollectionsScreen"),
   "MyCollectionsScreen",
+);
+const StockScreen = lazyRouteComponent(
+  () => import("@/screens/stock/StockScreen"),
+  "StockScreen",
 );
 const LedgerSettingsScreen = lazyRouteComponent(
   () => import("@/screens/finance/LedgerSettingsScreen"),
@@ -469,7 +500,9 @@ let portalSessionOverride: PortalSessionOverride | undefined;
  */
 function RootProviders() {
   const inPortal = useRouterState({
-    select: (state) => state.location.pathname === "/portal" || state.location.pathname.startsWith("/portal/"),
+    select: (state) =>
+      state.location.pathname === "/portal" ||
+      state.location.pathname.startsWith("/portal/"),
   });
   return (
     <QueryClientProvider client={queryClient}>
@@ -571,7 +604,9 @@ async function listAndParentCount(
 
 /** Whether the signed-in role reads the ledger: the finance loaders fetch nothing otherwise. */
 async function readsLedger(): Promise<boolean> {
-  const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+  const role = sessionOverride
+    ? sessionOverride.role
+    : (await ensureSession())?.role;
   return canReadLedger(role ?? null);
 }
 
@@ -586,9 +621,12 @@ function shellChild(
     path,
     component,
     validateSearch,
-    loaderDeps: validateSearch ? ({ search }: { search: ListSearch }) => ({ search }) : undefined,
+    loaderDeps: validateSearch
+      ? ({ search }: { search: ListSearch }) => ({ search })
+      : undefined,
     loader: loader
-      ? (context) => loader(context as unknown as LoaderContext).catch(() => undefined)
+      ? (context) =>
+          loader(context as unknown as LoaderContext).catch(() => undefined)
       : undefined,
   });
 }
@@ -632,7 +670,9 @@ const qrRoute = createRoute({
     // the screen's to show, as everywhere else.
     await Promise.all([
       QrResolveScreen.preload?.(),
-      queryClient.ensureQueryData(elevatorByQrQuery(params.token)).catch(() => undefined),
+      queryClient
+        .ensureQueryData(elevatorByQrQuery(params.token))
+        .catch(() => undefined),
     ]);
   },
   component: QrRoute,
@@ -676,9 +716,13 @@ function QrRoute() {
  * match the panel's, or the prefetch would warm a key nothing reads.
  */
 async function prefetchContractDrafts(contractId: string) {
-  const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+  const role = sessionOverride
+    ? sessionOverride.role
+    : (await ensureSession())?.role;
   if (!canUseBilling(role ?? null)) return;
-  await queryClient.ensureQueryData(invoiceDraftListQuery({ contract: contractId, page_size: 6 }));
+  await queryClient.ensureQueryData(
+    invoiceDraftListQuery({ contract: contractId, page_size: 6 }),
+  );
 }
 
 /**
@@ -686,13 +730,19 @@ async function prefetchContractDrafts(contractId: string) {
  * them, for the reason `prefetchPortalAccounts` below gives.
  */
 async function prefetchCustomerReports(customerId: string) {
-  const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+  const role = sessionOverride
+    ? sessionOverride.role
+    : (await ensureSession())?.role;
   if (!canReadReports(role ?? null)) return;
-  await queryClient.ensureQueryData(customerReportListQuery(customerReportPanelParams(customerId)));
+  await queryClient.ensureQueryData(
+    customerReportListQuery(customerReportPanelParams(customerId)),
+  );
 }
 
 async function prefetchPortalAccounts(customerId: string) {
-  const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+  const role = sessionOverride
+    ? sessionOverride.role
+    : (await ensureSession())?.role;
   if (!canManagePortal(role ?? null)) return;
   await queryClient.ensureQueryData(portalAccountsQuery(customerId));
 }
@@ -705,7 +755,9 @@ const indexRoute = createRoute({
   // the shell's guard awaits anyway — and a visitor without one is sent to
   // the register, whose guard sends them on to sign in.
   beforeLoad: async () => {
-    const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+    const role = sessionOverride
+      ? sessionOverride.role
+      : (await ensureSession())?.role;
     throw redirect({ to: homePath(role as Role | undefined) });
   },
 });
@@ -730,7 +782,8 @@ function publicRoute(path: string, component: Screen, loader?: Loader) {
     path,
     component,
     loader: loader
-      ? (context) => loader(context as unknown as LoaderContext).catch(() => undefined)
+      ? (context) =>
+          loader(context as unknown as LoaderContext).catch(() => undefined)
       : undefined,
   });
 }
@@ -756,7 +809,10 @@ const devRoutes = import.meta.env.DEV
       createRoute({
         getParentRoute: () => rootRoute,
         path: "/styleguide",
-        component: lazyRouteComponent(() => import("@/styleguide/StyleGuide"), "StyleGuide"),
+        component: lazyRouteComponent(
+          () => import("@/styleguide/StyleGuide"),
+          "StyleGuide",
+        ),
       }),
     ]
   : [];
@@ -770,7 +826,10 @@ const devRoutes = import.meta.env.DEV
  * A member of the firm signed in to the app is, to this guard, a visitor
  * without a portal session: they see the portal login.
  */
-const portalRoute = createRoute({ getParentRoute: () => rootRoute, path: "/portal" });
+const portalRoute = createRoute({
+  getParentRoute: () => rootRoute,
+  path: "/portal",
+});
 
 function portalPublic(path: string, component: Screen) {
   return createRoute({
@@ -779,7 +838,8 @@ function portalPublic(path: string, component: Screen) {
     // Already signed in: the login and the reset pages have nothing to offer.
     beforeLoad: async () => {
       if (portalSessionOverride === "anonymous") return;
-      if (portalSessionOverride || (await ensurePortalSession())) throw redirect({ to: "/portal" });
+      if (portalSessionOverride || (await ensurePortalSession()))
+        throw redirect({ to: "/portal" });
     },
     component,
   });
@@ -790,7 +850,8 @@ const portalShell = createRoute({
   id: "portal-shell",
   beforeLoad: async () => {
     if (portalSessionOverride && portalSessionOverride !== "anonymous") return;
-    if (portalSessionOverride !== "anonymous" && (await ensurePortalSession())) return;
+    if (portalSessionOverride !== "anonymous" && (await ensurePortalSession()))
+      return;
     throw redirect({ to: "/portal/login" });
   },
   component: PortalLayout,
@@ -802,7 +863,10 @@ function portalChild(path: string, component: Screen, loader?: Loader) {
     path,
     component,
     // Swallowed like every staff loader: the screen owns its error state.
-    loader: loader ? (context) => loader(context as unknown as LoaderContext).catch(() => undefined) : undefined,
+    loader: loader
+      ? (context) =>
+          loader(context as unknown as LoaderContext).catch(() => undefined)
+      : undefined,
   });
 }
 
@@ -810,7 +874,11 @@ const portalTree = portalRoute.addChildren([
   portalPublic("/login", PortalLoginScreen),
   // Accepting an invitation is reachable signed in or not: the link in the
   // e-mail is for whoever holds it, and it signs them in as that account.
-  createRoute({ getParentRoute: () => portalRoute, path: "/accept/$token", component: PortalAcceptScreen }),
+  createRoute({
+    getParentRoute: () => portalRoute,
+    path: "/accept/$token",
+    component: PortalAcceptScreen,
+  }),
   portalPublic("/password-reset", PortalPasswordResetScreen),
   portalPublic("/password-reset/$token", PortalPasswordResetConfirmScreen),
   portalShell.addChildren([
@@ -824,12 +892,20 @@ const portalTree = portalRoute.addChildren([
     portalChild("/elevators/$id", PortalElevatorScreen, async ({ params }) => {
       await Promise.all([
         queryClient.ensureQueryData(portalElevatorQuery(params.id)),
-        queryClient.ensureQueryData(portalVisitsQuery({ elevator: params.id, page_size: 12 })),
-        queryClient.ensureQueryData(portalInspectionsQuery({ elevator: params.id, page_size: 10 })),
+        queryClient.ensureQueryData(
+          portalVisitsQuery({ elevator: params.id, page_size: 12 }),
+        ),
+        queryClient.ensureQueryData(
+          portalInspectionsQuery({ elevator: params.id, page_size: 10 }),
+        ),
       ]);
     }),
-    portalChild("/reports", PortalReportsScreen, () => queryClient.ensureQueryData(portalReportsQuery())),
-    portalChild("/quotes", PortalQuotesScreen, () => queryClient.ensureQueryData(portalQuotesQuery())),
+    portalChild("/reports", PortalReportsScreen, () =>
+      queryClient.ensureQueryData(portalReportsQuery()),
+    ),
+    portalChild("/quotes", PortalQuotesScreen, () =>
+      queryClient.ensureQueryData(portalQuotesQuery()),
+    ),
     portalChild("/faults", PortalFaultsScreen, async () => {
       await Promise.all([
         queryClient.ensureQueryData(portalElevatorsQuery()),
@@ -866,8 +942,11 @@ export const routeTree = rootRoute.addChildren([
       ElevatorListScreen,
       ({ deps }) =>
         listAndParentCount(
-          queryClient.ensureQueryData(elevatorListQuery(elevatorListSearch.params(deps.search))),
-          () => queryClient.ensureQueryData(buildingListQuery({ page_size: 1 })),
+          queryClient.ensureQueryData(
+            elevatorListQuery(elevatorListSearch.params(deps.search)),
+          ),
+          () =>
+            queryClient.ensureQueryData(buildingListQuery({ page_size: 1 })),
         ),
       elevatorListSearch,
     ),
@@ -886,36 +965,53 @@ export const routeTree = rootRoute.addChildren([
         queryClient.ensureQueryData(elevatorAttachmentsQuery(id)),
         queryClient.ensureQueryData(visitListQuery(elevatorHistoryParams(id))),
         // This month's plan row, for the same four roles the history serves.
-        queryClient.ensureQueryData(plannedVisitListQuery(elevatorPlanParams(id))),
+        queryClient.ensureQueryData(
+          plannedVisitListQuery(elevatorPlanParams(id)),
+        ),
         // The inspection history, for the same four roles.
-        queryClient.ensureQueryData(inspectionListQuery(elevatorInspectionParams(id))),
+        queryClient.ensureQueryData(
+          inspectionListQuery(elevatorInspectionParams(id)),
+        ),
       ]);
     }),
     // The visit form needs the elevator for everything it draws first — its
     // name, its contract, whether it has a contract at all — so it is warmed
     // here, and a technician arriving from the elevator page finds it cached.
-    shellChild("/elevators/$id/visits/new", VisitFormScreen, async ({ params }) => {
-      await Promise.all([
-        queryClient.ensureQueryData(elevatorQuery(params.id)),
-        // The firm's form, read afresh on every arrival: its `loaded_at` is
-        // what the visit echoes. prefetch, not ensure — a role the server
-        // refuses must still reach the screen that tells it so.
-        queryClient.prefetchQuery(checklistTemplateQuery(params.id)),
-      ]);
-    }),
+    shellChild(
+      "/elevators/$id/visits/new",
+      VisitFormScreen,
+      async ({ params }) => {
+        await Promise.all([
+          queryClient.ensureQueryData(elevatorQuery(params.id)),
+          // The firm's form, read afresh on every arrival: its `loaded_at` is
+          // what the visit echoes. prefetch, not ensure — a role the server
+          // refuses must still reach the screen that tells it so.
+          queryClient.prefetchQuery(checklistTemplateQuery(params.id)),
+        ]);
+      },
+    ),
     shellChild("/elevators/$id/faults/new", FaultCreateScreen, ({ params }) =>
       queryClient.ensureQueryData(elevatorQuery(params.id)),
     ),
     // The form needs the lift for its heading, and the lift's periodic
     // inspections for the follow-up picker; both at once.
-    shellChild("/elevators/$id/inspections/new", InspectionFormScreen, async ({ params }) => {
-      await Promise.all([
-        queryClient.ensureQueryData(elevatorQuery(params.id)),
-        queryClient.ensureQueryData(
-          inspectionListQuery({ elevator: params.id, kind: "periodic", ordering: "-inspected_on", page_size: 20 }),
-        ),
-      ]);
-    }),
+    shellChild(
+      "/elevators/$id/inspections/new",
+      InspectionFormScreen,
+      async ({ params }) => {
+        await Promise.all([
+          queryClient.ensureQueryData(elevatorQuery(params.id)),
+          queryClient.ensureQueryData(
+            inspectionListQuery({
+              elevator: params.id,
+              kind: "periodic",
+              ordering: "-inspected_on",
+              page_size: 20,
+            }),
+          ),
+        ]);
+      },
+    ),
     shellChild("/elevators/new", ElevatorFormScreen),
     shellChild("/elevators/$id/edit", ElevatorFormScreen, ({ params }) =>
       queryClient.ensureQueryData(elevatorQuery(params.id)),
@@ -930,21 +1026,29 @@ export const routeTree = rootRoute.addChildren([
     shellChild("/customers/$id/contacts/new", ContactFormScreen, ({ params }) =>
       queryClient.ensureQueryData(customerQuery(params.id)),
     ),
-    shellChild("/customers/$id/contacts/$contactId", ContactFormScreen, ({ params }) =>
-      queryClient.ensureQueryData(customerQuery(params.id)),
+    shellChild(
+      "/customers/$id/contacts/$contactId",
+      ContactFormScreen,
+      ({ params }) => queryClient.ensureQueryData(customerQuery(params.id)),
     ),
     // Same shape as the contact routes, for the saved addresses.
-    shellChild("/customers/$id/addresses/new", AddressFormScreen, ({ params }) =>
-      queryClient.ensureQueryData(customerQuery(params.id)),
+    shellChild(
+      "/customers/$id/addresses/new",
+      AddressFormScreen,
+      ({ params }) => queryClient.ensureQueryData(customerQuery(params.id)),
     ),
-    shellChild("/customers/$id/addresses/$addressId", AddressFormScreen, ({ params }) =>
-      queryClient.ensureQueryData(customerQuery(params.id)),
+    shellChild(
+      "/customers/$id/addresses/$addressId",
+      AddressFormScreen,
+      ({ params }) => queryClient.ensureQueryData(customerQuery(params.id)),
     ),
     shellChild(
       "/customers",
       CustomerListScreen,
       ({ deps }) =>
-        queryClient.ensureQueryData(customerListQuery(customerListSearch.params(deps.search))),
+        queryClient.ensureQueryData(
+          customerListQuery(customerListSearch.params(deps.search)),
+        ),
       customerListSearch,
     ),
     shellChild("/customers/$id", CustomerDetailScreen, async ({ params }) => {
@@ -954,8 +1058,12 @@ export const routeTree = rootRoute.addChildren([
       // three visible steps.
       await Promise.all([
         queryClient.ensureQueryData(customerQuery(id)),
-        queryClient.ensureQueryData(buildingListQuery({ customer: id, page_size: 100 })),
-        queryClient.ensureQueryData(contractListQuery({ customer: id, page_size: 100 })),
+        queryClient.ensureQueryData(
+          buildingListQuery({ customer: id, page_size: 100 }),
+        ),
+        queryClient.ensureQueryData(
+          contractListQuery({ customer: id, page_size: 100 }),
+        ),
         prefetchPortalAccounts(id),
         prefetchCustomerReports(id),
       ]);
@@ -969,8 +1077,11 @@ export const routeTree = rootRoute.addChildren([
       ComplexListScreen,
       ({ deps }) =>
         listAndParentCount(
-          queryClient.ensureQueryData(complexListQuery(complexListSearch.params(deps.search))),
-          () => queryClient.ensureQueryData(customerListQuery({ page_size: 1 })),
+          queryClient.ensureQueryData(
+            complexListQuery(complexListSearch.params(deps.search)),
+          ),
+          () =>
+            queryClient.ensureQueryData(customerListQuery({ page_size: 1 })),
         ),
       complexListSearch,
     ),
@@ -980,7 +1091,9 @@ export const routeTree = rootRoute.addChildren([
       // sequence would make the page fill in two visible steps.
       await Promise.all([
         queryClient.ensureQueryData(complexQuery(id)),
-        queryClient.ensureQueryData(buildingListQuery({ complex: id, page_size: 100 })),
+        queryClient.ensureQueryData(
+          buildingListQuery({ complex: id, page_size: 100 }),
+        ),
       ]);
     }),
     shellChild(
@@ -988,8 +1101,11 @@ export const routeTree = rootRoute.addChildren([
       BuildingListScreen,
       ({ deps }) =>
         listAndParentCount(
-          queryClient.ensureQueryData(buildingListQuery(buildingListSearch.params(deps.search))),
-          () => queryClient.ensureQueryData(customerListQuery({ page_size: 1 })),
+          queryClient.ensureQueryData(
+            buildingListQuery(buildingListSearch.params(deps.search)),
+          ),
+          () =>
+            queryClient.ensureQueryData(customerListQuery({ page_size: 1 })),
         ),
       buildingListSearch,
     ),
@@ -1002,8 +1118,11 @@ export const routeTree = rootRoute.addChildren([
       ContractListScreen,
       ({ deps }) =>
         listAndParentCount(
-          queryClient.ensureQueryData(contractListQuery(contractListSearch.params(deps.search))),
-          () => queryClient.ensureQueryData(customerListQuery({ page_size: 1 })),
+          queryClient.ensureQueryData(
+            contractListQuery(contractListSearch.params(deps.search)),
+          ),
+          () =>
+            queryClient.ensureQueryData(customerListQuery({ page_size: 1 })),
         ),
       contractListSearch,
     ),
@@ -1028,7 +1147,9 @@ export const routeTree = rootRoute.addChildren([
         // appear a moment after the user had already decided it had finished
         // loading, which is how a section gets missed.
         await Promise.all([
-          queryClient.ensureQueryData(userListQuery(userListSearch.params(deps.search))),
+          queryClient.ensureQueryData(
+            userListQuery(userListSearch.params(deps.search)),
+          ),
           queryClient.ensureQueryData(invitationListQuery()),
         ]);
       },
@@ -1049,15 +1170,25 @@ export const routeTree = rootRoute.addChildren([
       // of the page. The parameters match the ones the panel asks with, or the
       // prefetch would warm a key nothing reads.
       if (user.role === "technician") {
-        await queryClient.ensureQueryData(customerListQuery({ page_size: 100, search: "" }));
+        await queryClient.ensureQueryData(
+          customerListQuery({ page_size: 100, search: "" }),
+        );
       }
     }),
-    shellChild("/audit-logs", AuditLogListScreen, undefined, auditLogListSearch),
+    shellChild(
+      "/audit-logs",
+      AuditLogListScreen,
+      undefined,
+      auditLogListSearch,
+    ),
     // The accountant's landing screen, so it is warmed before the first paint.
     shellChild(
       "/billing",
       BillingListScreen,
-      ({ deps }) => queryClient.ensureQueryData(invoiceDraftListQuery(billingListSearch.params(deps.search))),
+      ({ deps }) =>
+        queryClient.ensureQueryData(
+          invoiceDraftListQuery(billingListSearch.params(deps.search)),
+        ),
       billingListSearch,
     ),
     // Every customer's report for a month; the bell's monthly notice links here.
@@ -1065,9 +1196,13 @@ export const routeTree = rootRoute.addChildren([
       "/reports",
       ReportListScreen,
       async ({ deps }) => {
-        const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+        const role = sessionOverride
+          ? sessionOverride.role
+          : (await ensureSession())?.role;
         if (!canReadReports(role ?? null)) return;
-        await queryClient.ensureQueryData(customerReportListQuery(reportListSearch.params(deps.search)));
+        await queryClient.ensureQueryData(
+          customerReportListQuery(reportListSearch.params(deps.search)),
+        );
       },
       reportListSearch,
     ),
@@ -1084,36 +1219,52 @@ export const routeTree = rootRoute.addChildren([
       "/finance/accounts",
       LedgerAccountListScreen,
       async ({ deps }) => {
-        const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+        const role = sessionOverride
+          ? sessionOverride.role
+          : (await ensureSession())?.role;
         if (!canReadLedger(role ?? null)) return;
-        await queryClient.ensureQueryData(ledgerAccountsQuery(ledgerAccountListSearch.params(deps.search)));
+        await queryClient.ensureQueryData(
+          ledgerAccountsQuery(ledgerAccountListSearch.params(deps.search)),
+        );
       },
       ledgerAccountListSearch,
     ),
-    shellChild("/finance/accounts/$id", LedgerAccountDetailScreen, async ({ params }) => {
-      if (!(await readsLedger())) return;
-      const { start, end } = defaultStatementRange();
-      await Promise.all([
-        queryClient.ensureQueryData(ledgerAccountQuery(params.id)),
-        queryClient.ensureQueryData(statementQuery(params.id, start, end)),
-      ]);
-    }),
+    shellChild(
+      "/finance/accounts/$id",
+      LedgerAccountDetailScreen,
+      async ({ params }) => {
+        if (!(await readsLedger())) return;
+        const { start, end } = defaultStatementRange();
+        await Promise.all([
+          queryClient.ensureQueryData(ledgerAccountQuery(params.id)),
+          queryClient.ensureQueryData(statementQuery(params.id, start, end)),
+        ]);
+      },
+    ),
     shellChild("/finance/cash", CashAccountsScreen, async () => {
       if (!(await readsLedger())) return;
       await queryClient.ensureQueryData(cashAccountsQuery());
     }),
-    shellChild("/finance/cash/$id", CashAccountMovementsScreen, async ({ params }) => {
-      if (!(await readsLedger())) return;
-      await Promise.all([
-        queryClient.ensureQueryData(cashAccountsQuery()),
-        queryClient.ensureQueryData(cashMovementsQuery(params.id, { page: 1, page_size: 50 })),
-      ]);
-    }),
+    shellChild(
+      "/finance/cash/$id",
+      CashAccountMovementsScreen,
+      async ({ params }) => {
+        if (!(await readsLedger())) return;
+        await Promise.all([
+          queryClient.ensureQueryData(cashAccountsQuery()),
+          queryClient.ensureQueryData(
+            cashMovementsQuery(params.id, { page: 1, page_size: 50 }),
+          ),
+        ]);
+      },
+    ),
     shellChild("/finance/suppliers", SuppliersScreen, async () => {
       if (!(await readsLedger())) return;
       await queryClient.ensureQueryData(suppliersQuery());
     }),
     shellChild("/finance/settings", LedgerSettingsScreen),
+    // F4: parts, stores and vans, purchases and the stock report.
+    shellChild("/stock", StockScreen),
     shellChild("/my-collections", MyCollectionsScreen, async () => {
       const user = sessionOverride ? null : await ensureSession();
       const role = sessionOverride ? sessionOverride.role : user?.role;
@@ -1121,16 +1272,26 @@ export const routeTree = rootRoute.addChildren([
       if (!userId || !canCollectInField(role ?? null)) return;
       await Promise.all([
         queryClient.ensureQueryData(pocketQuery()),
-        queryClient.ensureQueryData(fieldCollectionsQuery({ page: 1, page_size: 25, collected_by: userId })),
+        queryClient.ensureQueryData(
+          fieldCollectionsQuery({
+            page: 1,
+            page_size: 25,
+            collected_by: userId,
+          }),
+        ),
       ]);
     }),
     shellChild(
       "/repair-quotes",
       RepairQuoteListScreen,
       async ({ deps }) => {
-        const role = sessionOverride ? sessionOverride.role : (await ensureSession())?.role;
+        const role = sessionOverride
+          ? sessionOverride.role
+          : (await ensureSession())?.role;
         if (!canReadQuotes(role ?? null)) return;
-        await queryClient.ensureQueryData(quoteListQuery(quoteListSearch.params(deps.search)));
+        await queryClient.ensureQueryData(
+          quoteListQuery(quoteListSearch.params(deps.search)),
+        );
       },
       quoteListSearch,
     ),
@@ -1145,7 +1306,10 @@ export const routeTree = rootRoute.addChildren([
     shellChild(
       "/inspections",
       InspectionDueScreen,
-      ({ deps }) => queryClient.ensureQueryData(inspectionDueQuery(inspectionDueDays(deps.search))),
+      ({ deps }) =>
+        queryClient.ensureQueryData(
+          inspectionDueQuery(inspectionDueDays(deps.search)),
+        ),
       inspectionDueSearch,
     ),
     // The board: one request per active status when no status is chosen, the
@@ -1158,12 +1322,19 @@ export const routeTree = rootRoute.addChildren([
         const { status, page: _page, page_size: _size, ...narrowing } = params;
         if (status) {
           await queryClient.ensureQueryData(
-            faultListQuery({ ...params, ordering: "priority_rank,reported_at" }),
+            faultListQuery({
+              ...params,
+              ordering: "priority_rank,reported_at",
+            }),
           );
           return;
         }
         await Promise.all(
-          ACTIVE_STATUSES.map((one) => queryClient.ensureQueryData(faultListQuery(boardParams(narrowing, one)))),
+          ACTIVE_STATUSES.map((one) =>
+            queryClient.ensureQueryData(
+              faultListQuery(boardParams(narrowing, one)),
+            ),
+          ),
         );
       },
       faultListSearch,
@@ -1185,7 +1356,11 @@ export const routeTree = rootRoute.addChildren([
       if (!me?.id || me.role !== "technician") return;
       const id = me.id;
       await Promise.all(
-        MY_ACTIVE_STATUSES.map((status) => queryClient.ensureQueryData(faultListQuery(myFaultParams(id, status)))),
+        MY_ACTIVE_STATUSES.map((status) =>
+          queryClient.ensureQueryData(
+            faultListQuery(myFaultParams(id, status)),
+          ),
+        ),
       );
     }),
     // The office's month. The summary is the whole month whatever the table
@@ -1197,7 +1372,9 @@ export const routeTree = rootRoute.addChildren([
         const params = planListParams(deps.search);
         await Promise.all([
           queryClient.ensureQueryData(plannedVisitListQuery(params)),
-          queryClient.ensureQueryData(planSummaryQuery({ period: params.period })),
+          queryClient.ensureQueryData(
+            planSummaryQuery({ period: params.period }),
+          ),
         ]);
       },
       planListSearch,
@@ -1212,46 +1389,63 @@ export const routeTree = rootRoute.addChildren([
     // last month needs both months, or it opens on a skeleton.
     shellChild("/today", TodayScreen, async () => {
       await Promise.all([
-        queryClient.ensureQueryData(routeQuery({ technician: "me", date: todayIso() })),
+        queryClient.ensureQueryData(
+          routeQuery({ technician: "me", date: todayIso() }),
+        ),
         ...periodsForWeek(todayIso()).map((period) =>
-          queryClient.ensureQueryData(plannedVisitListQuery(myPlanParams(period))),
+          queryClient.ensureQueryData(
+            plannedVisitListQuery(myPlanParams(period)),
+          ),
         ),
       ]);
     }),
     shellChild("/week", WeekScreen),
     // The office's landing screen, warmed before the first paint like /today.
-    shellChild("/home", OfficeHomeScreen, () => queryClient.ensureQueryData(attentionQuery())),
+    shellChild("/home", OfficeHomeScreen, () =>
+      queryClient.ensureQueryData(attentionQuery()),
+    ),
     // No loader: what it lists lives on this device, not on the server.
     shellChild("/outbox", OutboxScreen),
     shellChild(
       "/maintenance-visits",
       VisitListScreen,
-      ({ deps }) => queryClient.ensureQueryData(visitListQuery(visitListParams(deps.search))),
+      ({ deps }) =>
+        queryClient.ensureQueryData(
+          visitListQuery(visitListParams(deps.search)),
+        ),
       visitListSearch,
     ),
-    shellChild("/maintenance-visits/$id", VisitDetailScreen, async ({ params }) => {
-      // The record and its photos are one page; in sequence they would fill
-      // in as two visible steps.
-      await Promise.all([
-        queryClient.ensureQueryData(visitQuery(params.id)),
-        queryClient.ensureQueryData(visitAttachmentsQuery(params.id)),
-      ]);
-    }),
+    shellChild(
+      "/maintenance-visits/$id",
+      VisitDetailScreen,
+      async ({ params }) => {
+        // The record and its photos are one page; in sequence they would fill
+        // in as two visible steps.
+        await Promise.all([
+          queryClient.ensureQueryData(visitQuery(params.id)),
+          queryClient.ensureQueryData(visitAttachmentsQuery(params.id)),
+        ]);
+      },
+    ),
     // The company record only. The signed-in user's own details belong to the
     // profile tab, which is a route of its own — prefetching them here would
     // mean a request on every visit for a panel most visits never open.
     //
     // Declared before the tab beneath it for readability; the router ranks the
     // static segment above nothing at all either way.
-    shellChild("/settings", SettingsScreen, () => queryClient.ensureQueryData(companyQuery())),
+    shellChild("/settings", SettingsScreen, () =>
+      queryClient.ensureQueryData(companyQuery()),
+    ),
     // The person, and the devices they are signed in on. Both at once: the
     // session list is the evidence that a password change did what it said,
     // and a list that arrives after the form has already been read is a list
     // nobody looks at twice.
     // The firm's maintenance form. prefetch, not ensure: a refusal belongs on
     // the screen, not in the router's error boundary.
-    shellChild("/settings/maintenance-form", MaintenanceFormSettingsScreen, () =>
-      queryClient.prefetchQuery(checklistTemplateQuery()),
+    shellChild(
+      "/settings/maintenance-form",
+      MaintenanceFormSettingsScreen,
+      () => queryClient.prefetchQuery(checklistTemplateQuery()),
     ),
     // F2: this phone's printer; kept in the browser, so nothing to prefetch.
     shellChild("/settings/printer", PrinterSettingsScreen),
@@ -1270,7 +1464,9 @@ export const routeTree = rootRoute.addChildren([
       "/notifications",
       NotificationListScreen,
       ({ deps }) =>
-        queryClient.ensureQueryData(notificationListQuery(notificationListSearch.params(deps.search))),
+        queryClient.ensureQueryData(
+          notificationListQuery(notificationListSearch.params(deps.search)),
+        ),
       notificationListSearch,
     ),
   ]),

@@ -15,6 +15,7 @@ import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
 import { DocumentShareCard } from "@/components/documents/DocumentShareCard";
+import { PartsUsedCard } from "@/components/stock/PartsUsedCard";
 import { PrintSlipButton } from "@/components/printing/PrintSlipButton";
 import { buildVisitSlip } from "@/components/printing/slip-builders";
 import { cn } from "@/lib/utils";
@@ -30,11 +31,17 @@ import { VisitFaults } from "@/components/visits/VisitFaults";
 import { isOffice } from "@/lib/faults";
 import type { Role } from "@/components/layout/nav-config";
 import { AttachmentsPanel } from "@/components/attachments/AttachmentsPanel";
-import { SignatureBlock, TechnicianSignatureBlock } from "@/components/visits/VisitSignature";
+import {
+  SignatureBlock,
+  TechnicianSignatureBlock,
+} from "@/components/visits/VisitSignature";
 import { FileOffer } from "@/components/billing/FileOffer";
 import { Alert } from "@/components/ui/alert";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
-import { ChecklistResultChip, VisitStatusChip } from "@/components/ui/status-chip";
+import {
+  ChecklistResultChip,
+  VisitStatusChip,
+} from "@/components/ui/status-chip";
 import { VisitsRestricted } from "@/components/visits/VisitsRestricted";
 
 /**
@@ -45,12 +52,25 @@ import { VisitsRestricted } from "@/components/visits/VisitsRestricted";
  * to the person who made the statement. Mirrors the server's rule; the server
  * still decides, and a refusal is shown as it explained it.
  */
-function canAddPhotos(role: Role | null, userId: string | null, visit: MaintenanceVisit) {
-  if (role === "owner" || role === "admin" || role === "operations") return true;
-  return role === "technician" && userId !== null && visit.technician === userId;
+function canAddPhotos(
+  role: Role | null,
+  userId: string | null,
+  visit: MaintenanceVisit,
+) {
+  if (role === "owner" || role === "admin" || role === "operations")
+    return true;
+  return (
+    role === "technician" && userId !== null && visit.technician === userId
+  );
 }
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-lg border border-border-subtle bg-card p-4 md:p-5">
       <h2 className="mb-2 text-cardtitle">{title}</h2>
@@ -85,12 +105,17 @@ export function VisitDetailScreen() {
   // Set by the visit form when the server refused some of the photos sent with
   // this visit. Narrowed rather than trusted: it arrives in the address bar.
   const photosSkipped = Array.isArray(search.photosSkipped)
-    ? search.photosSkipped.filter((name): name is string => typeof name === "string")
+    ? search.photosSkipped.filter(
+        (name): name is string => typeof name === "string",
+      )
     : [];
   const visitId = id ?? "";
   const canRead = canReadVisits(role);
 
-  const query = useQuery({ ...visitQuery(visitId), enabled: canRead && Boolean(visitId) });
+  const query = useQuery({
+    ...visitQuery(visitId),
+    enabled: canRead && Boolean(visitId),
+  });
   const photos = useQuery({
     ...visitAttachmentsQuery(visitId),
     enabled: canRead && Boolean(visitId),
@@ -100,7 +125,11 @@ export function VisitDetailScreen() {
   if (query.isPending) return <DetailSkeleton />;
   if (query.isError || !query.data) {
     return (
-      <DetailError error={query.error} onRetry={() => void query.refetch()} back={{ to: "/maintenance-visits", labelKey: "visit.title" }} />
+      <DetailError
+        error={query.error}
+        onRetry={() => void query.refetch()}
+        back={{ to: "/maintenance-visits", labelKey: "visit.title" }}
+      />
     );
   }
 
@@ -114,31 +143,45 @@ export function VisitDetailScreen() {
   const finished = timeOfDay(visit.finished_at);
 
   const facts: Array<[string, React.ReactNode]> = [
-    [t("visit.fields.visitDate"), <span className="tnum">{toDisplay(visit.visit_date)}</span>],
+    [
+      t("visit.fields.visitDate"),
+      <span className="tnum">{toDisplay(visit.visit_date)}</span>,
+    ],
     [t("visit.fields.technician"), visit.technician_name || "—"],
     [t("visit.fields.status"), <VisitStatusChip value={visit.status} />],
     [t("visit.fields.period"), visit.period_name || "—"],
     [
       t("visit.fields.times"),
-      <span className="tnum">{started || finished ? `${started || "—"} – ${finished || "—"}` : "—"}</span>,
+      <span className="tnum">
+        {started || finished ? `${started || "—"} – ${finished || "—"}` : "—"}
+      </span>,
     ],
     [
       t("visit.fields.driveType"),
-      visit.drive_type ? enumLabel("elevator.driveType", visit.drive_type) : "—",
+      visit.drive_type
+        ? enumLabel("elevator.driveType", visit.drive_type)
+        : "—",
     ],
     [
       t("visit.fields.serialNumber"),
       <span className="font-mono tnum">{visit.serial_number || "—"}</span>,
     ],
-    [t("visit.fields.checked"), <span className="tnum">{visit.items.length}</span>],
-    [t("visit.fields.recordedAt"), <span className="tnum">{formatDateTime(visit.created_at)}</span>],
+    [
+      t("visit.fields.checked"),
+      <span className="tnum">{visit.items.length}</span>,
+    ],
+    [
+      t("visit.fields.recordedAt"),
+      <span className="tnum">{formatDateTime(visit.created_at)}</span>,
+    ],
   ];
   // F3: what the building thought of it, when they said.
   if (visit.rating !== null) {
     facts.push([
       t("visit.rating.shown"),
       <span className="tnum">
-        {visit.rating} / 5{visit.rating_comment ? ` · ${visit.rating_comment}` : ""}
+        {visit.rating} / 5
+        {visit.rating_comment ? ` · ${visit.rating_comment}` : ""}
       </span>,
     ]);
   }
@@ -151,7 +194,11 @@ export function VisitDetailScreen() {
             {t("visit.title")}
           </Link>
           <ChevronRight className="size-3" aria-hidden="true" />
-          <Link to="/elevators/$id" params={{ id: visit.elevator }} className="hover:underline">
+          <Link
+            to="/elevators/$id"
+            params={{ id: visit.elevator }}
+            className="hover:underline"
+          >
             {visit.elevator_name}
           </Link>
         </nav>
@@ -193,11 +240,20 @@ export function VisitDetailScreen() {
         )}
         {visit.status === "completed" && (
           <>
-            <PrintSlipButton build={() => buildVisitSlip({ t, client: queryClient, role, companyName }, visit)} />
+            <PrintSlipButton
+              build={() =>
+                buildVisitSlip(
+                  { t, client: queryClient, role, companyName },
+                  visit,
+                )
+              }
+            />
             <DocumentShareCard record={{ visit: visit.id }} />
           </>
         )}
       </div>
+      {/* F4: parts used on the visit come out of the technician's van. */}
+      <PartsUsedCard job={{ visit: visit.id }} />
 
       {/* Up here rather than beside the photos: it is what the person arriving
           from the form most needs to know, and the photos are a scroll away. */}
@@ -230,7 +286,11 @@ export function VisitDetailScreen() {
       )}
 
       <Section title={t("visit.checklist")}>
-        <VisitFaults visit={visit} attention={attention} canOpen={isOffice(role)} />
+        <VisitFaults
+          visit={visit}
+          attention={attention}
+          canOpen={isOffice(role)}
+        />
         {visit.items.length === 0 ? (
           <p className="text-body text-subtle">{t("visit.checklistEmpty")}</p>
         ) : (
@@ -240,7 +300,9 @@ export function VisitDetailScreen() {
                 {group.section && (
                   <h3 className="flex items-baseline gap-2 border-b border-border pb-1 text-label text-muted-foreground">
                     {group.section}
-                    <span className="tnum font-normal">{group.items.length}</span>
+                    <span className="tnum font-normal">
+                      {group.items.length}
+                    </span>
                   </h3>
                 )}
                 <ul className="flex flex-col">
@@ -253,11 +315,19 @@ export function VisitDetailScreen() {
                           "flex flex-col gap-1 border-b border-border-subtle py-2.5 last:border-0",
                           // The rows somebody has to act on, marked the way the
                           // form marked them while they were being answered.
-                          flagged && "-mx-2 rounded-md border-l-[3px] border-l-warning bg-warning-bg/40 px-2",
+                          flagged &&
+                            "-mx-2 rounded-md border-l-[3px] border-l-warning bg-warning-bg/40 px-2",
                         )}
                       >
                         <div className="flex items-center justify-between gap-3">
-                          <span className={cn("text-cell", flagged && "font-medium")}>{row.label}</span>
+                          <span
+                            className={cn(
+                              "text-cell",
+                              flagged && "font-medium",
+                            )}
+                          >
+                            {row.label}
+                          </span>
                           <ChecklistResultChip value={row.result} />
                         </div>
                         {row.note?.trim() && (
@@ -290,14 +360,18 @@ export function VisitDetailScreen() {
       <Section title={t("visit.technicianSignature.title")}>
         <TechnicianSignatureBlock
           visit={visit}
-          image={photos.data?.results.find((file) => file.category === "technician_signature")}
+          image={photos.data?.results.find(
+            (file) => file.category === "technician_signature",
+          )}
         />
       </Section>
 
       <Section title={t("visit.signature.title")}>
         <SignatureBlock
           visit={visit}
-          image={photos.data?.results.find((file) => file.category === "signature")}
+          image={photos.data?.results.find(
+            (file) => file.category === "signature",
+          )}
         />
       </Section>
 
@@ -307,7 +381,9 @@ export function VisitDetailScreen() {
           objectId={visit.id}
           // The signatures have their own blocks above, and no delete button.
           attachments={(photos.data?.results ?? []).filter(
-            (file) => file.category !== "signature" && file.category !== "technician_signature",
+            (file) =>
+              file.category !== "signature" &&
+              file.category !== "technician_signature",
           )}
           invalidateKey={visitKeys.attachments(visit.id)}
           canWrite={canAddPhotos(role, userId, visit)}

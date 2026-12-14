@@ -20,13 +20,22 @@ import { monthYearLabel, toDisplay } from "@/lib/date";
 import { formatDate } from "@/lib/format";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { isPeriod } from "@/lib/plan";
+import { formatQuantity } from "@/lib/stock";
 
 /** The `data` keys a kind cannot be worded without. Mirrors `NotificationKind`'s docstring. */
 const REQUIRED: Record<string, readonly string[]> = {
   contract_renewal_due: ["contract_number", "end_date"],
   contract_expired: ["contract_number", "end_date"],
-  contract_auto_renewed: ["contract_number", "end_date", "successor_contract_number"],
-  contract_auto_renewal_blocked: ["contract_number", "end_date", "successor_contract_number"],
+  contract_auto_renewed: [
+    "contract_number",
+    "end_date",
+    "successor_contract_number",
+  ],
+  contract_auto_renewal_blocked: [
+    "contract_number",
+    "end_date",
+    "successor_contract_number",
+  ],
   maintenance_overdue: ["elevator_name", "next_maintenance_date"],
   visit_assigned: ["period", "count"],
   invoice_drafts_ready: ["period", "count"],
@@ -38,10 +47,24 @@ const REQUIRED: Record<string, readonly string[]> = {
   fault_assigned: ["reference", "elevator_name", "building_name"],
   fault_resolved: ["reference", "elevator_name", "building_name"],
   inspection_due: ["elevator_name", "building_name", "next_inspection_date"],
-  correction_deadline_near: ["elevator_name", "building_name", "correction_deadline"],
-  correction_deadline_passed: ["elevator_name", "building_name", "correction_deadline"],
-  inspection_red_label: ["elevator_name", "building_name", "inspected_on", "correction_deadline"],
+  correction_deadline_near: [
+    "elevator_name",
+    "building_name",
+    "correction_deadline",
+  ],
+  correction_deadline_passed: [
+    "elevator_name",
+    "building_name",
+    "correction_deadline",
+  ],
+  inspection_red_label: [
+    "elevator_name",
+    "building_name",
+    "inspected_on",
+    "correction_deadline",
+  ],
   visit_attention: ["elevator_name", "building_name", "visit_date", "count"],
+  stock_critical: ["part_code", "part_name", "quantity", "critical_level"],
 };
 
 export interface NotificationText {
@@ -56,7 +79,9 @@ export interface NotificationText {
 /** A value out of `data` as text. `data` is JSON, so anything may be in there. */
 function text(data: AppNotification["data"], key: string): string {
   const value = data[key];
-  return typeof value === "string" || typeof value === "number" ? String(value).trim() : "";
+  return typeof value === "string" || typeof value === "number"
+    ? String(value).trim()
+    : "";
 }
 
 /**
@@ -81,11 +106,18 @@ function contractRef(data: AppNotification["data"], t: TFunction): string {
  * needs, because a sentence with a hole in it ("the contract numbered  has
  * expired") is worse than one that admits it cannot say.
  */
-export function describeNotification(notification: AppNotification, t: TFunction): NotificationText {
+export function describeNotification(
+  notification: AppNotification,
+  t: TFunction,
+): NotificationText {
   const { kind, data } = notification;
   const required = REQUIRED[kind];
   if (!required || required.some((key) => !text(data, key))) {
-    return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+    return {
+      title: t("notification.unknown.title"),
+      body: t("notification.unknown.body"),
+      known: false,
+    };
   }
 
   const number = text(data, "contract_number");
@@ -128,7 +160,11 @@ export function describeNotification(notification: AppNotification, t: TFunction
       return {
         title: t("notification.subject.maintenance_overdue", { elevator }),
         body: building
-          ? t("notification.body.maintenance_overdue_withBuilding", { elevator, building, date })
+          ? t("notification.body.maintenance_overdue_withBuilding", {
+              elevator,
+              building,
+              date,
+            })
           : t("notification.body.maintenance_overdue", { elevator, date }),
         known: true,
       };
@@ -145,16 +181,23 @@ export function describeNotification(notification: AppNotification, t: TFunction
     case "inspection_red_label":
       return { ...describeInspection(kind, data, t), known: true };
     case "invoice_drafts_ready": {
-      const month = monthYearLabel(`${text(data, "period")}-01`) || text(data, "period");
+      const month =
+        monthYearLabel(`${text(data, "period")}-01`) || text(data, "period");
       const count = Number(text(data, "count"));
       const unpriced = Number(text(data, "needs_price") || "0");
       if (!Number.isInteger(count)) {
-        return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+        return {
+          title: t("notification.unknown.title"),
+          body: t("notification.unknown.body"),
+          known: false,
+        };
       }
       return {
         title: t("notification.subject.invoice_drafts_ready", { month, count }),
         body: t(
-          unpriced > 0 ? "notification.body.invoice_drafts_ready_unpriced" : "notification.body.invoice_drafts_ready",
+          unpriced > 0
+            ? "notification.body.invoice_drafts_ready_unpriced"
+            : "notification.body.invoice_drafts_ready",
           { month, count, unpriced },
         ),
         known: true,
@@ -162,7 +205,9 @@ export function describeNotification(notification: AppNotification, t: TFunction
     }
     case "billing_vat_missing":
       return {
-        title: t("notification.subject.billing_vat_missing", { number: text(data, "contract_number") }),
+        title: t("notification.subject.billing_vat_missing", {
+          number: text(data, "contract_number"),
+        }),
         body: t("notification.body.billing_vat_missing", {
           contract: contractRef(data, t),
           start: toDisplay(text(data, "period_start")),
@@ -173,7 +218,8 @@ export function describeNotification(notification: AppNotification, t: TFunction
     case "monthly_reports_ready": {
       // Worded as the e-mail is: what was sent always, and each kind of
       // "not sent" only when there was some.
-      const month = monthYearLabel(`${text(data, "period")}-01`) || text(data, "period");
+      const month =
+        monthYearLabel(`${text(data, "period")}-01`) || text(data, "period");
       const counts = {
         sent: Number(text(data, "sent")),
         noRecipient: Number(text(data, "no_recipient") || "0"),
@@ -181,14 +227,23 @@ export function describeNotification(notification: AppNotification, t: TFunction
         failed: Number(text(data, "failed") || "0"),
       };
       if (!Object.values(counts).every(Number.isInteger)) {
-        return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+        return {
+          title: t("notification.unknown.title"),
+          body: t("notification.unknown.body"),
+          known: false,
+        };
       }
       const parts = (Object.keys(counts) as (keyof typeof counts)[])
         .filter((key) => key === "sent" || counts[key] > 0)
-        .map((key) => t(`notification.monthlyReports.${key}`, { count: counts[key] }));
+        .map((key) =>
+          t(`notification.monthlyReports.${key}`, { count: counts[key] }),
+        );
       return {
         title: t("notification.subject.monthly_reports_ready", { month }),
-        body: t("notification.body.monthly_reports_ready", { month, parts: parts.join(", ") }),
+        body: t("notification.body.monthly_reports_ready", {
+          month,
+          parts: parts.join(", "),
+        }),
         known: true,
       };
     }
@@ -197,10 +252,16 @@ export function describeNotification(notification: AppNotification, t: TFunction
       // server sent only the first few.
       const count = Number(text(data, "count"));
       if (!Number.isInteger(count)) {
-        return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+        return {
+          title: t("notification.unknown.title"),
+          body: t("notification.unknown.body"),
+          known: false,
+        };
       }
       const raw = data.items;
-      const items = Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
+      const items = Array.isArray(raw)
+        ? raw.filter((item): item is string => typeof item === "string")
+        : [];
       const base = {
         elevator: text(data, "elevator_name"),
         building: text(data, "building_name"),
@@ -209,11 +270,21 @@ export function describeNotification(notification: AppNotification, t: TFunction
         count,
       };
       const parts = [
-        t(base.technician ? "notification.body.visit_attention_byTechnician" : "notification.body.visit_attention", base),
+        t(
+          base.technician
+            ? "notification.body.visit_attention_byTechnician"
+            : "notification.body.visit_attention",
+          base,
+        ),
         items.length > 0 &&
-          t(items.length < count ? "notification.body.visit_attention_itemsMore" : "notification.body.visit_attention_items", {
-            items: items.join(", "),
-          }),
+          t(
+            items.length < count
+              ? "notification.body.visit_attention_itemsMore"
+              : "notification.body.visit_attention_items",
+            {
+              items: items.join(", "),
+            },
+          ),
         t("notification.body.visit_attention_next"),
       ];
       return {
@@ -222,14 +293,33 @@ export function describeNotification(notification: AppNotification, t: TFunction
         known: true,
       };
     }
+    case "stock_critical": {
+      // F4: a part fell to its critical level across every store.
+      const values = {
+        code: text(data, "part_code"),
+        name: text(data, "part_name"),
+        quantity: formatQuantity(text(data, "quantity")),
+        level: formatQuantity(text(data, "critical_level")),
+      };
+      return {
+        title: t("notification.subject.stock_critical", values),
+        body: t("notification.body.stock_critical", values),
+        known: true,
+      };
+    }
     case "visit_assigned": {
       // The month as the e-mail spells it — month name and year — from Intl rather
       // than a list of month names in this file.
-      const month = monthYearLabel(`${text(data, "period")}-01`) || text(data, "period");
+      const month =
+        monthYearLabel(`${text(data, "period")}-01`) || text(data, "period");
       // A number for i18next, which reserves `count` for plurals.
       const count = Number(text(data, "count"));
       if (!Number.isInteger(count)) {
-        return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+        return {
+          title: t("notification.unknown.title"),
+          body: t("notification.unknown.body"),
+          known: false,
+        };
       }
       return {
         title: t("notification.subject.visit_assigned", { count, month }),
@@ -238,7 +328,11 @@ export function describeNotification(notification: AppNotification, t: TFunction
       };
     }
     default:
-      return { title: t("notification.unknown.title"), body: t("notification.unknown.body"), known: false };
+      return {
+        title: t("notification.unknown.title"),
+        body: t("notification.unknown.body"),
+        known: false,
+      };
   }
 }
 
@@ -248,7 +342,11 @@ export function describeNotification(notification: AppNotification, t: TFunction
  * independent of, so that sentence is left out here.
  */
 function describeInspection(
-  kind: "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label",
+  kind:
+    | "inspection_due"
+    | "correction_deadline_near"
+    | "correction_deadline_passed"
+    | "inspection_red_label",
   data: AppNotification["data"],
   t: TFunction,
 ): Omit<NotificationText, "known"> {
@@ -264,11 +362,16 @@ function describeInspection(
     const inspector = text(data, "inspection_body");
     return {
       title,
-      body: t(inspector ? "notification.body.inspection_due_withBody" : "notification.body.inspection_due", {
-        ...base,
-        date: toDisplay(text(data, "next_inspection_date")),
-        inspector,
-      }),
+      body: t(
+        inspector
+          ? "notification.body.inspection_due_withBody"
+          : "notification.body.inspection_due",
+        {
+          ...base,
+          date: toDisplay(text(data, "next_inspection_date")),
+          inspector,
+        },
+      ),
     };
   }
   if (kind === "correction_deadline_near") {
@@ -282,7 +385,11 @@ function describeInspection(
       ),
     };
   }
-  if (kind === "correction_deadline_passed") return { title, body: t("notification.body.correction_deadline_passed", base) };
+  if (kind === "correction_deadline_passed")
+    return {
+      title,
+      body: t("notification.body.correction_deadline_passed", base),
+    };
   return {
     title,
     body: t("notification.body.inspection_red_label", {
@@ -301,7 +408,12 @@ function describeInspection(
  * with a part missing still reads as a sentence.
  */
 function describeFault(
-  kind: "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved",
+  kind:
+    | "fault_reported"
+    | "fault_emergency"
+    | "fault_escalated"
+    | "fault_assigned"
+    | "fault_resolved",
   data: AppNotification["data"],
   t: TFunction,
 ): Omit<NotificationText, "known"> {
@@ -312,22 +424,39 @@ function describeFault(
   };
   const priority = text(data, "priority");
   const description = text(data, "description");
-  const quoted = description ? ` ${t("notification.fragment.description", { description })}` : "";
-  const title = t(`notification.subject.${kind}`, { ...base, minutes: text(data, "minutes") });
+  const quoted = description
+    ? ` ${t("notification.fragment.description", { description })}`
+    : "";
+  const title = t(`notification.subject.${kind}`, {
+    ...base,
+    minutes: text(data, "minutes"),
+  });
 
   if (kind === "fault_reported") {
     const body = t("notification.body.fault_reported", {
       ...base,
-      via: text(data, "channel") === "public_qr" ? t("notification.fragment.viaQr") : "",
+      via:
+        text(data, "channel") === "public_qr"
+          ? t("notification.fragment.viaQr")
+          : "",
       stopped: priority === "high" ? t("notification.fragment.notRunning") : "",
     });
     return { title, body: `${body}${quoted}` };
   }
   if (kind === "fault_emergency") {
-    return { title, body: `${t("notification.body.fault_emergency", base)}${quoted}` };
+    return {
+      title,
+      body: `${t("notification.body.fault_emergency", base)}${quoted}`,
+    };
   }
   if (kind === "fault_escalated") {
-    return { title, body: t("notification.body.fault_escalated", { ...base, minutes: text(data, "minutes") }) };
+    return {
+      title,
+      body: t("notification.body.fault_escalated", {
+        ...base,
+        minutes: text(data, "minutes"),
+      }),
+    };
   }
   if (kind === "fault_assigned") {
     const severity =
@@ -336,7 +465,10 @@ function describeFault(
         : priority === "high"
           ? ` ${t("notification.fragment.notRunningSentence")}`
           : "";
-    return { title, body: `${t("notification.body.fault_assigned", base)}${severity}` };
+    return {
+      title,
+      body: `${t("notification.body.fault_assigned", base)}${severity}`,
+    };
   }
   const technician = text(data, "technician_name");
   return {
@@ -358,11 +490,13 @@ function describeFault(
  * their "today" screen, which is where newly assigned lifts are worked from.
  */
 export function notificationTarget(
-  notification: Pick<AppNotification, "subject_type" | "subject_id"> & { data?: AppNotification["data"] },
+  notification: Pick<AppNotification, "subject_type" | "subject_id"> & {
+    data?: AppNotification["data"];
+  },
 ):
   | { to: "/contracts/$id" | "/elevators/$id"; params: { id: string } }
   | { to: "/faults/$id" | "/maintenance-visits/$id"; params: { id: string } }
-  | { to: "/today" | "/billing"; params?: undefined }
+  | { to: "/today" | "/billing" | "/stock"; params?: undefined }
   | { to: "/reports"; params?: undefined; search: { period?: string } }
   | null {
   if (notification.subject_type === "plan") return { to: "/today" };
@@ -375,12 +509,16 @@ export function notificationTarget(
   }
   // The firm's billing as a whole, not one draft: the drafts are listed there.
   if (notification.subject_type === "billing") return { to: "/billing" };
+  if (notification.subject_type === "part") return { to: "/stock" };
   if (!notification.subject_id) return null;
   if (notification.subject_type === "fault") {
     return { to: "/faults/$id", params: { id: notification.subject_id } };
   }
   if (notification.subject_type === "maintenance_visit") {
-    return { to: "/maintenance-visits/$id", params: { id: notification.subject_id } };
+    return {
+      to: "/maintenance-visits/$id",
+      params: { id: notification.subject_id },
+    };
   }
   if (notification.subject_type === "contract") {
     return { to: "/contracts/$id", params: { id: notification.subject_id } };
@@ -395,7 +533,9 @@ const MINUTE = 60;
 const HOUR = 60 * MINUTE;
 const DAY = 24 * HOUR;
 
-const relative = new Intl.RelativeTimeFormat(DEFAULT_LOCALE, { numeric: "auto" });
+const relative = new Intl.RelativeTimeFormat(DEFAULT_LOCALE, {
+  numeric: "auto",
+});
 
 /**
  * When it happened, the way people say it: "5 minutes ago", "yesterday".
@@ -406,16 +546,23 @@ const relative = new Intl.RelativeTimeFormat(DEFAULT_LOCALE, { numeric: "auto" }
  * containing any — except "just now", which Intl would phrase as "0 minutes
  * ago", which nobody says. The Turkish they produce is asserted in the tests.
  */
-export function relativeTime(iso: string, t: TFunction, now: number = Date.now()): string {
+export function relativeTime(
+  iso: string,
+  t: TFunction,
+  now: number = Date.now(),
+): string {
   const then = new Date(iso).getTime();
   if (Number.isNaN(then)) return "";
   const seconds = Math.round((then - now) / 1000);
   const distance = Math.abs(seconds);
 
   if (distance < 45) return t("notification.justNow");
-  if (distance < HOUR) return relative.format(Math.round(seconds / MINUTE), "minute");
-  if (distance < DAY) return relative.format(Math.round(seconds / HOUR), "hour");
-  if (distance < 7 * DAY) return relative.format(Math.round(seconds / DAY), "day");
+  if (distance < HOUR)
+    return relative.format(Math.round(seconds / MINUTE), "minute");
+  if (distance < DAY)
+    return relative.format(Math.round(seconds / HOUR), "hour");
+  if (distance < 7 * DAY)
+    return relative.format(Math.round(seconds / DAY), "day");
   return formatDate(iso);
 }
 

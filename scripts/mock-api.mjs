@@ -632,6 +632,21 @@ function resolve(path, search, method, body) {
     if (movements) {
       return page([{ id: "mv1", date: "2026-11-10", account: "la1", cash_account: movements[1], direction: "credit", cash_direction: "in", amount: "500.00", currency: "TRY", source: "collection", document_type: "ledger.collection", document_id: "co1", reverses: null, description: "Tahsilat T-0001", created_at: "2026-11-10T09:00:00Z" }]);
     }
+    // F4: stock.
+    if (path === "/api/v1/stock/parts/") {
+      return page([{ id: "pt1", code: "KP-01", name: "Kapı paleti", unit: "piece", sale_price: "150.00", cost_price: "100.00", vat_rate: "20.00", critical_level: "5.00", is_active: true, notes: "", on_hand: "3.00", created_at: "2026-11-01T09:00:00Z" }]);
+    }
+    if (path === "/api/v1/stock/stores/") {
+      return page([{ id: "st1", kind: "main", name: "Depo", technician: null, technician_name: null, is_active: true }]);
+    }
+    if (path === "/api/v1/stock/levels/") {
+      return page([{ id: "lv1", part: "pt1", part_code: "KP-01", part_name: "Kapı paleti", unit: "piece", store: "st1", store_name: "Depo", quantity: "3.00" }]);
+    }
+    if (path === "/api/v1/stock/purchases/") return page([]);
+    if (path === "/api/v1/stock/part-usages/") return page([]);
+    if (path === "/api/v1/stock/report/") {
+      return { total_value: "300.00", critical_count: 1, rows: [{ part: "pt1", code: "KP-01", name: "Kapı paleti", unit: "piece", cost_price: "100.00", critical_level: "5.00", quantity: "3.00", value: "300.00", critical: true, stores: [{ store: "st1", store_name: "Depo", quantity: "3.00" }] }] };
+    }
     if (path === "/api/v1/ledger/suppliers/") {
       return page([{ id: "s1", name: "Asansör Parça Ltd", tax_office: "Kadıköy", tax_number: "1234567890", phone: "+902161234567", email: "satis@example.com", address_note: "", notes: "", account: "la2", created_at: "2026-10-01T09:00:00Z" }]);
     }

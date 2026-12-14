@@ -152,6 +152,8 @@ const PATHS = [
   "/finance/cash",
   "/finance/cash/ca1",
   "/finance/suppliers",
+  // F4: the stock screen, parts tab first.
+  "/stock",
   "/finance/settings",
   "/my-collections",
   // F2: this phone's printer. Node has no Web Bluetooth, so this is the iPhone view.
