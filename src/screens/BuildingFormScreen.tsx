@@ -1,8 +1,13 @@
 import { useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { Link, useNavigate, useParams, useSearch } from "@tanstack/react-router";
+import {
+  Link,
+  useNavigate,
+  useParams,
+  useSearch,
+} from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronRight } from "lucide-react";
+import { ChevronRight, Layers } from "lucide-react";
 import {
   buildingKeys,
   buildingQuery,
@@ -28,6 +33,7 @@ import {
   type PickWrote,
 } from "@/lib/address-book";
 import { AddressSelect } from "@/components/forms/AddressSelect";
+import { BulkElevatorsDialog } from "@/components/onboarding/BulkElevatorsDialog";
 import { SavedAddressPicker } from "@/components/forms/SavedAddressPicker";
 import { Button } from "@/components/ui/button";
 import { Field, Input, Textarea } from "@/components/ui/field";
@@ -52,6 +58,7 @@ export function BuildingFormScreen() {
   const { id } = useParams({ strict: false }) as { id?: string };
   const search = useSearch({ strict: false }) as { customer?: string };
   const editing = Boolean(id);
+  const [bulk, setBulk] = useState(false);
 
   const existing = useQuery({ ...buildingQuery(id ?? ""), enabled: editing });
   const idempotencyKey = useIdempotencyKey();
@@ -74,7 +81,11 @@ export function BuildingFormScreen() {
   // The last pick, and a counter that remounts the address block so its
   // uncontrolled fields take the picked values. It is never cleared: changing
   // the customer resets the picker, not what was already filled in.
-  const [picked, setPicked] = useState<{ fill: FilledAddress; wrote: PickWrote; n: number } | null>(null);
+  const [picked, setPicked] = useState<{
+    fill: FilledAddress;
+    wrote: PickWrote;
+    n: number;
+  } | null>(null);
   const formRef = useRef<HTMLFormElement>(null);
 
   // A building's customer must match its complex's customer — the server checks
@@ -95,11 +106,16 @@ export function BuildingFormScreen() {
   const complexRecord = selectedComplex
     ? complexes.data?.results.find((c) => c.id === selectedComplex)
     : undefined;
-  const addressOptions = pickOptions(customerDetail.data?.addresses ?? [], complexRecord ?? null);
+  const addressOptions = pickOptions(
+    customerDetail.data?.addresses ?? [],
+    complexRecord ?? null,
+  );
 
   const { submit, state } = useSubmit<BuildingWrite, Building>({
     mutationFn: (body) =>
-      editing ? updateBuilding(id as string, body) : createBuilding(body, idempotencyKey),
+      editing
+        ? updateBuilding(id as string, body)
+        : createBuilding(body, idempotencyKey),
     invalidate: [buildingKeys.all],
     onSuccess: () => void navigate({ to: "/buildings" }),
   });
@@ -107,7 +123,11 @@ export function BuildingFormScreen() {
   if (editing && existing.isPending) return <DetailSkeleton />;
   if (editing && (existing.isError || !existing.data)) {
     return (
-      <DetailError error={existing.error} onRetry={() => void existing.refetch()} back={{ to: "/buildings", labelKey: "building.title" }} />
+      <DetailError
+        error={existing.error}
+        onRetry={() => void existing.refetch()}
+        back={{ to: "/buildings", labelKey: "building.title" }}
+      />
     );
   }
 
@@ -122,9 +142,24 @@ export function BuildingFormScreen() {
             {t("building.title")}
           </Link>
           <ChevronRight className="size-3" aria-hidden="true" />
-          <span className="text-foreground">{editing ? t("common.edit") : t("building.add")}</span>
+          <span className="text-foreground">
+            {editing ? t("common.edit") : t("building.add")}
+          </span>
         </nav>
-        <h1 className="text-title">{editing ? record?.name : t("building.add")}</h1>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h1 className="text-title">
+            {editing ? record?.name : t("building.add")}
+          </h1>
+          {editing && id && (
+            <Button variant="secondary" onClick={() => setBulk(true)}>
+              <Layers aria-hidden="true" />
+              {t("bulkElevators.title")}
+            </Button>
+          )}
+        </div>
+        {bulk && id && (
+          <BulkElevatorsDialog building={id} onClose={() => setBulk(false)} />
+        )}
       </div>
 
       <form
@@ -132,21 +167,27 @@ export function BuildingFormScreen() {
         className="flex max-w-2xl flex-col gap-5"
         onSubmit={(event) => {
           event.preventDefault();
-          const values: Record<string, unknown> = formValues(event.currentTarget);
+          const values: Record<string, unknown> = formValues(
+            event.currentTarget,
+          );
           if (editing && record) {
             // formValues drops an empty string, which is right for a field left
             // blank and wrong for one deliberately cleared: a PATCH without the
             // key leaves the old value. The pin is the same case: the picker
             // renders its hidden inputs only while it holds one.
-            const body = editWriteBody(values, record, ["street", "building_number", "address_note"]);
-            if (record.complex_id && body.complex === undefined) body.complex = null;
+            const body = editWriteBody(values, record, [
+              "street",
+              "building_number",
+              "address_note",
+            ]);
+            if (record.complex_id && body.complex === undefined)
+              body.complex = null;
             submit(body as unknown as BuildingWrite);
             return;
           }
           submit(values as unknown as BuildingWrite);
         }}
       >
-
         <Field
           label={t("customer.singular")}
           htmlFor="bf-customer"
@@ -256,8 +297,16 @@ export function BuildingFormScreen() {
           onPick={(fill) => {
             // `wrote` is what this pick supplies of its own; the next pick
             // uses it to tell its pin and note from ones the user set.
-            const resolved = resolvePick(fill, currentAddressInput(formRef.current), picked?.wrote ?? null);
-            setPicked({ fill: resolved, wrote: pickWrote(fill), n: (picked?.n ?? 0) + 1 });
+            const resolved = resolvePick(
+              fill,
+              currentAddressInput(formRef.current),
+              picked?.wrote ?? null,
+            );
+            setPicked({
+              fill: resolved,
+              wrote: pickWrote(fill),
+              n: (picked?.n ?? 0) + 1,
+            });
           }}
         />
 
@@ -275,15 +324,27 @@ export function BuildingFormScreen() {
           />
 
           <div className="grid gap-5 sm:grid-cols-2">
-            <Field label={t("building.fields.street")} htmlFor="bf-street" error={state.fields.street}>
-              <Input name="street" maxLength={150} defaultValue={address.street} />
+            <Field
+              label={t("building.fields.street")}
+              htmlFor="bf-street"
+              error={state.fields.street}
+            >
+              <Input
+                name="street"
+                maxLength={150}
+                defaultValue={address.street}
+              />
             </Field>
             <Field
               label={t("building.fields.buildingNumber")}
               htmlFor="bf-number"
               error={state.fields.building_number}
             >
-              <Input name="building_number" maxLength={20} defaultValue={address.buildingNumber} />
+              <Input
+                name="building_number"
+                maxLength={20}
+                defaultValue={address.buildingNumber}
+              />
             </Field>
           </div>
 
@@ -295,7 +356,11 @@ export function BuildingFormScreen() {
             hint={t("building.addressNoteHint")}
             error={state.fields.address_note}
           >
-            <Textarea name="address_note" rows={2} defaultValue={address.addressNote} />
+            <Textarea
+              name="address_note"
+              rows={2}
+              defaultValue={address.addressNote}
+            />
           </Field>
         </div>
 
@@ -317,7 +382,12 @@ export function BuildingFormScreen() {
             htmlFor="bf-units"
             error={state.fields.unit_count}
           >
-            <Input name="unit_count" type="number" min={1} defaultValue={record?.unit_count ?? ""} />
+            <Input
+              name="unit_count"
+              type="number"
+              min={1}
+              defaultValue={record?.unit_count ?? ""}
+            />
           </Field>
         </div>
 
@@ -325,7 +395,10 @@ export function BuildingFormScreen() {
           <Button type="submit" disabled={state.pending}>
             {state.pending ? t("common.saving") : t("common.save")}
           </Button>
-          <Link to="/buildings" className="text-body text-muted-foreground hover:underline">
+          <Link
+            to="/buildings"
+            className="text-body text-muted-foreground hover:underline"
+          >
             {t("common.cancel")}
           </Link>
         </div>

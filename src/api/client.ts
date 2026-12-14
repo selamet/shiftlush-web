@@ -61,7 +61,9 @@ export class ApiError extends Error {
   }
 }
 
-const BASE_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
+const BASE_URL = (
+  import.meta.env.VITE_API_URL ?? "http://localhost:8000"
+).replace(/\/$/, "");
 
 /**
  * The header the API puts on every response, honouring one the client sent if
@@ -198,7 +200,10 @@ export interface RequestOptions {
 }
 
 /** Shared with the portal client: one base URL, one way of spelling a query. */
-export function buildUrl(path: string, query?: RequestOptions["query"]): string {
+export function buildUrl(
+  path: string,
+  query?: RequestOptions["query"],
+): string {
   const url = new URL(`${BASE_URL}/api/v1${path}`);
   for (const [key, value] of Object.entries(query ?? {})) {
     if (value !== undefined && value !== null && value !== "") {
@@ -210,9 +215,14 @@ export function buildUrl(path: string, query?: RequestOptions["query"]): string 
 
 async function send(path: string, options: RequestOptions): Promise<Response> {
   const headers: Record<string, string> = {};
-  if (options.body !== undefined) headers["Content-Type"] = "application/json";
-  if (options.idempotencyKey) headers["Idempotency-Key"] = options.idempotencyKey;
-  if (!options.anonymous && accessToken) headers.Authorization = `Bearer ${accessToken}`;
+  // A FormData body (a file upload) sets its own multipart boundary.
+  const form = options.body instanceof FormData;
+  if (options.body !== undefined && !form)
+    headers["Content-Type"] = "application/json";
+  if (options.idempotencyKey)
+    headers["Idempotency-Key"] = options.idempotencyKey;
+  if (!options.anonymous && accessToken)
+    headers.Authorization = `Bearer ${accessToken}`;
 
   const response = await fetch(buildUrl(path, options.query), {
     method: options.method ?? "GET",
@@ -220,7 +230,12 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
     // Always included: the refresh cookie has to reach /auth/refresh, and
     // varying this per call is how one endpoint quietly stops working.
     credentials: "include",
-    body: options.body === undefined ? undefined : JSON.stringify(options.body),
+    body:
+      options.body === undefined
+        ? undefined
+        : form
+          ? (options.body as FormData)
+          : JSON.stringify(options.body),
     signal: options.signal,
   });
   noteRequestId(response.headers.get(REQUEST_ID_HEADER));
@@ -239,14 +254,18 @@ async function send(path: string, options: RequestOptions): Promise<Response> {
  * post-refresh replay — the attempt most likely to be running on a connection
  * that is already struggling — outside it.
  */
-async function attempt(path: string, options: RequestOptions): Promise<Response> {
+async function attempt(
+  path: string,
+  options: RequestOptions,
+): Promise<Response> {
   try {
     return await send(path, options);
   } catch (error) {
     // An aborted request is the caller changing its mind, not a failure to
     // report; letting it surface as NETWORK_ERROR would flash an error toast
     // every time someone types in a search box.
-    if (error instanceof DOMException && error.name === "AbortError") throw error;
+    if (error instanceof DOMException && error.name === "AbortError")
+      throw error;
     throw new ApiError({ code: "NETWORK_ERROR", status: 0 });
   }
 }
@@ -263,7 +282,10 @@ async function attempt(path: string, options: RequestOptions): Promise<Response>
  * response is good" is identical for both, and that is the part with the token,
  * the refresh and the error envelope in it — the part that must not exist twice.
  */
-async function sendWithAuth(path: string, options: RequestOptions): Promise<Response> {
+async function sendWithAuth(
+  path: string,
+  options: RequestOptions,
+): Promise<Response> {
   if (isPortalPath(path)) {
     // Checked here rather than in `send`, whose caller turns any throw into
     // NETWORK_ERROR. A programming error, not a failure to report to a person: the staff
@@ -286,11 +308,17 @@ async function sendWithAuth(path: string, options: RequestOptions): Promise<Resp
   return response;
 }
 
-export async function request<T>(path: string, options: RequestOptions = {}): Promise<T> {
+export async function request<T>(
+  path: string,
+  options: RequestOptions = {},
+): Promise<T> {
   const response = await sendWithAuth(path, options);
 
   // 204, and 200s with an empty body.
-  if (response.status === 204 || response.headers.get("Content-Length") === "0") {
+  if (
+    response.status === 204 ||
+    response.headers.get("Content-Length") === "0"
+  ) {
     return undefined as T;
   }
   return (await response.json()) as T;
@@ -305,7 +333,10 @@ export async function request<T>(path: string, options: RequestOptions = {}): Pr
  * the bearer token, which an anchor cannot carry. What the caller does with the
  * blob is the caller's problem; this only promises it arrived.
  */
-export async function requestFile(path: string, options: RequestOptions = {}): Promise<Blob> {
+export async function requestFile(
+  path: string,
+  options: RequestOptions = {},
+): Promise<Blob> {
   const response = await sendWithAuth(path, options);
   return await response.blob();
 }
@@ -313,16 +344,30 @@ export async function requestFile(path: string, options: RequestOptions = {}): P
 export const api = {
   get: <T>(path: string, options?: Omit<RequestOptions, "method" | "body">) =>
     request<T>(path, { ...options, method: "GET" }),
-  post: <T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">) =>
-    request<T>(path, { ...options, method: "POST", body }),
-  patch: <T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">) =>
-    request<T>(path, { ...options, method: "PATCH", body }),
-  put: <T>(path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">) =>
-    request<T>(path, { ...options, method: "PUT", body }),
-  delete: <T>(path: string, options?: Omit<RequestOptions, "method" | "body">) =>
-    request<T>(path, { ...options, method: "DELETE" }),
-  postFile: (path: string, body?: unknown, options?: Omit<RequestOptions, "method" | "body">) =>
-    requestFile(path, { ...options, method: "POST", body }),
+  post: <T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ) => request<T>(path, { ...options, method: "POST", body }),
+  patch: <T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ) => request<T>(path, { ...options, method: "PATCH", body }),
+  put: <T>(
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ) => request<T>(path, { ...options, method: "PUT", body }),
+  delete: <T>(
+    path: string,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ) => request<T>(path, { ...options, method: "DELETE" }),
+  postFile: (
+    path: string,
+    body?: unknown,
+    options?: Omit<RequestOptions, "method" | "body">,
+  ) => requestFile(path, { ...options, method: "POST", body }),
   /** A file behind the bearer token — a CSV export, a PDF — fetched, not linked. */
   getFile: (path: string, options?: Omit<RequestOptions, "method" | "body">) =>
     requestFile(path, { ...options, method: "GET" }),

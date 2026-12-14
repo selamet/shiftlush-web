@@ -854,7 +854,12 @@
     "endSession": "Oturumu kapat",
     "sessionEnded": "Oturum kapatıldı.",
     "otherSessionsEnded": "Diğer oturumlar kapatıldı.",
-    "formTab": "Bakım föyü"
+    "formTab": "Bakım föyü",
+    "importTab": "İçe aktar",
+    "support": {
+      "title": "Destek kanalınız",
+      "body": "Sorularınız için size açtığımız kanala buradan ulaşın."
+    }
   },
   "errors": {
     "VALIDATION_ERROR": "Girdiğiniz bilgilerde hata var",
@@ -2687,5 +2692,45 @@
       "pickPart": "Parça seçin",
       "takeBack": "Geri al: {{part}}"
     }
+  },
+  "import": {
+    "intro": "Kayıtlarınızı Excel'den aktarın: şablonu indirin, doldurun, önizleyin ve kaydedin. Bütün satırlar doğru olana kadar hiçbir şey kaydedilmez.",
+    "notAllowed": "İçe aktarma yetkiniz yok.",
+    "kind": "Ne aktarılacak",
+    "template": "Şablonu indir",
+    "file": "Dosya",
+    "fileHint": "Excel (.xlsx) ya da CSV, en fazla 2000 satır.",
+    "preview": "Önizle",
+    "checking": "Kontrol ediliyor…",
+    "someInvalid": "{{total}} satırdan {{invalid}} tanesinde hata var. Düzeltip yeniden yükleyin.",
+    "row": "Satır",
+    "errors": "Hatalar",
+    "kinds": {
+      "customers": "Müşteriler",
+      "contacts": "Müşteri yetkilileri",
+      "buildings": "Binalar",
+      "elevators": "Asansörler",
+      "contracts": "Sözleşmeler",
+      "openings": "Açılış bakiyeleri"
+    },
+    "commit": "{{count}} satırı kaydet",
+    "saved": "{{count}} kayıt eklendi.",
+    "committed": "{{count}} satır kaydedildi.",
+    "allValid": "{{count}} satırın hepsi doğru; kaydedebilirsiniz."
+  },
+  "bulkElevators": {
+    "title": "Toplu asansör ekle",
+    "defaultPattern": "Asansör {n}",
+    "count": "Adet",
+    "pattern": "İsim kalıbı",
+    "patternHint": "{n} yerine numara yazılır.",
+    "start": "İlk numara",
+    "preview": "Eklenecek: {{names}}",
+    "category": "Kategori",
+    "drive": "Tahrik",
+    "capacity": "Kapasite (kg)",
+    "stops": "Durak sayısı",
+    "submit": "{{count}} asansör ekle",
+    "done": "{{count}} asansör eklendi."
   }
 }
