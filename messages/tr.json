@@ -957,6 +957,9 @@
     "ADDRESS_EMPTY": "Adres için mahalle, sokak, numara veya tarif alanlarından en az biri doldurulmalı.",
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
     "SMS_NOT_SET_UP": "SMS hesabı henüz girilmemiş; önce SMS ayarlarını tamamlayın",
+    "EINVOICE_NOT_SET_UP": "e-Fatura entegratörü bağlı değil; önce e-Fatura ayarlarını tamamlayın",
+    "EINVOICE_REFUSED": "Entegratör isteği reddetti ya da şu an ulaşılamıyor; biraz sonra yeniden deneyin",
+    "EINVOICE_NOT_CANCELLABLE": "Bu e-fatura artık buradan iptal edilemez",
     "SMS_OPT_OUT_MISSING": "Ticari mesaj için SMS ayarlarında İYS ret satırı gerekli",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
     "REPORT_FILE_CANNOT_BE_DELETED": "Aylık raporun dosyası rapora aittir ve silinemez",
@@ -1919,7 +1922,8 @@
       "lifts": "Asansörlerim",
       "faults": "Arızalar",
       "reports": "Raporlar",
-      "quotes": "Teklifler"
+      "quotes": "Teklifler",
+      "invoices": "Faturalar"
     },
     "fields": {
       "email": "E-posta",
@@ -2020,6 +2024,12 @@
       "reasonHint": "Firmanın teklifi gözden geçirmesine yardımcı olur.",
       "approved": "Teklif onaylandı.",
       "rejected": "Teklif reddedildi."
+    },
+    "invoices": {
+      "title": "Faturalar",
+      "intro": "Firmanın size kestiği e-Fatura ve e-Arşiv faturaları.",
+      "empty": "Henüz e-fatura yok.",
+      "download": "PDF indir"
     }
   },
   "portalAccess": {
@@ -2929,5 +2939,40 @@
       "comment": "Açıklama"
     }
   },
-  "notifications": {}
+  "notifications": {},
+  "einvoice": {
+    "send": "e-Fatura olarak gönder",
+    "sendTitle": "Fatura gönderilsin mi?",
+    "sendBody": "Taslak entegratöre gönderilir; dönen numarayla kesilir ve cari hesaba işlenir. Gönderilen fatura geri alınamaz.",
+    "sent": "Fatura gönderildi: {{number}}",
+    "notConnected": "e-Fatura entegratörü bağlı değil. Faturayı başka programda kesip numarasını girebilirsiniz.",
+    "refresh": "Durumu güncelle",
+    "pdf": "e-Fatura PDF",
+    "cancel": "e-Arşivi iptal et",
+    "cancelTitle": "e-Arşiv faturası iptal edilsin mi?",
+    "cancelBody": "e-Arşiv faturası kesildiği günden itibaren 7 gün içinde iptal edilebilir. Cari hesaptaki borç da geri alınır.",
+    "cancelReason": "İptal nedeni",
+    "cancelled": "e-Arşiv faturası iptal edildi.",
+    "kinds": {
+      "e_fatura": "e-Fatura",
+      "e_arsiv": "e-Arşiv"
+    },
+    "status": {
+      "sent": "Gönderildi",
+      "accepted": "Kabul edildi",
+      "rejected": "Reddedildi",
+      "cancelled": "İptal edildi"
+    },
+    "settings": {
+      "title": "e-Fatura ayarları",
+      "connected": "Entegratör bağlı; faturalar buradan gönderilebilir.",
+      "notConnected": "Henüz bir entegratör bağlı değil. Firmanızın entegratör sözleşmesinin bilgilerini girin; bağlantı açıldığında faturalar buradan gönderilir.",
+      "username": "Kullanıcı adı",
+      "password": "Şifre",
+      "passwordKept": "Şifre kayıtlı; değiştirmek için yenisini yazın.",
+      "senderAlias": "Gönderici etiketi",
+      "senderAliasHint": "Entegratörün verdiği GB etiketi (ör. urn:mail:defaultgb@firma.com).",
+      "saved": "e-Fatura ayarları kaydedildi."
+    }
+  }
 }

@@ -92,6 +92,7 @@ import {
   portalInspectionsQuery,
   portalQuotesQuery,
   portalReportsQuery,
+  portalEInvoicesQuery,
   portalVisitsQuery,
   type PortalMe,
 } from "@/api/portal-queries";
@@ -458,6 +459,10 @@ const PortalQuotesScreen = lazyRouteComponent(
 const PortalReportsScreen = lazyRouteComponent(
   () => import("@/screens/portal/PortalReportsScreen"),
   "PortalReportsScreen",
+);
+const PortalInvoicesScreen = lazyRouteComponent(
+  () => import("@/screens/portal/PortalInvoicesScreen"),
+  "PortalInvoicesScreen",
 );
 const RegisterScreen = lazyRouteComponent(
   () => import("@/screens/RegisterScreen"),
@@ -912,6 +917,9 @@ const portalTree = portalRoute.addChildren([
     }),
     portalChild("/reports", PortalReportsScreen, () =>
       queryClient.ensureQueryData(portalReportsQuery()),
+    ),
+    portalChild("/invoices", PortalInvoicesScreen, () =>
+      queryClient.ensureQueryData(portalEInvoicesQuery()),
     ),
     portalChild("/quotes", PortalQuotesScreen, () =>
       queryClient.ensureQueryData(portalQuotesQuery()),

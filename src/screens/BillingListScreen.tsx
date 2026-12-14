@@ -9,10 +9,11 @@ import { formatMoney } from "@/lib/format";
 import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { useListSearch } from "@/lib/list-search";
-import { canUseBilling, needsPriceFirst, totalsByStatus } from "@/lib/billing";
+import { canEditEInvoiceSettings, canUseBilling, needsPriceFirst, totalsByStatus } from "@/lib/billing";
 import { billingFilters as filters } from "@/screens/list-searches";
 import { ListPage, Stacked, type ListColumn } from "@/components/list/ListPage";
 import { FileOffer } from "@/components/billing/FileOffer";
+import { EInvoiceSettingsButton } from "@/components/billing/EInvoiceSettingsButton";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { InvoiceStatusChip, StatusChip } from "@/components/ui/status-chip";
 
@@ -158,11 +159,14 @@ export function BillingListScreen() {
               </div>
             </div>
           )}
-          <FileOffer
-            label={t("billing.exportCsv")}
-            filename="fatura-taslaklari.csv"
-            fetchFile={() => fetchInvoiceCsv(exportParams)}
-          />
+          <div className="flex flex-wrap items-center gap-2">
+            <FileOffer
+              label={t("billing.exportCsv")}
+              filename="fatura-taslaklari.csv"
+              fetchFile={() => fetchInvoiceCsv(exportParams)}
+            />
+            {canEditEInvoiceSettings(role) && <EInvoiceSettingsButton />}
+          </div>
         </div>
       }
     />

@@ -25,6 +25,7 @@ import { parseMoneyInput, parseQuantityInput } from "@/lib/money";
 import { useSession } from "@/lib/session";
 import { canUseBilling, draftActions, issueBlocker } from "@/lib/billing";
 import { FileOffer } from "@/components/billing/FileOffer";
+import { EInvoicePanel } from "@/components/billing/EInvoicePanel";
 import { MoneyDialog } from "@/components/ledger/MoneyDialog";
 import { DetailSkeleton, DetailError } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
@@ -169,6 +170,9 @@ export function BillingDetailScreen() {
           <Button size="lg" variant="ghost" onClick={() => setDialog("cancel")}>
             {t("billing.actions.cancel")}
           </Button>
+        )}
+        {(draft.status === "draft" ? actions.includes("issue") : true) && (
+          <EInvoicePanel draft={draft} blocked={Boolean(blocker)} />
         )}
         {actions.includes("pdf") && (
           <FileOffer

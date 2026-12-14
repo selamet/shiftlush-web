@@ -17,6 +17,11 @@ export function canUseBilling(role: string | null): boolean {
   return role === "owner" || role === "admin" || role === "accountant";
 }
 
+/** F9: the integrator account is kept by whoever issues invoices. */
+export function canEditEInvoiceSettings(role: string | null): boolean {
+  return canUseBilling(role);
+}
+
 export type DraftAction = "editLines" | "issue" | "markPaid" | "cancel" | "pdf";
 
 /**
