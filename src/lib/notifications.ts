@@ -17,7 +17,7 @@
 import type { TFunction } from "i18next";
 import type { AppNotification } from "@/api/queries";
 import { monthYearLabel, toDisplay } from "@/lib/date";
-import { formatDate } from "@/lib/format";
+import { formatDate, formatMoney } from "@/lib/format";
 import { DEFAULT_LOCALE } from "@/lib/i18n";
 import { isPeriod } from "@/lib/plan";
 import { formatQuantity } from "@/lib/stock";
@@ -65,6 +65,7 @@ const REQUIRED: Record<string, readonly string[]> = {
   ],
   visit_attention: ["elevator_name", "building_name", "visit_date", "count"],
   stock_critical: ["part_code", "part_name", "quantity", "critical_level"],
+  note_due: ["number", "party_name", "amount", "due_date"],
 };
 
 export interface NotificationText {
@@ -293,6 +294,25 @@ export function describeNotification(
         known: true,
       };
     }
+    case "note_due": {
+      // F6: a cheque or note falls due within three days.
+      const kind = text(data, "note_kind") === "promissory" ? "promissory" : "cheque";
+      const values = {
+        kind: t(`notes.kinds.${kind}`),
+        number: text(data, "number"),
+        party: text(data, "party_name"),
+        amount: formatMoney(text(data, "amount"), text(data, "currency") || "TRY"),
+        date: formatDate(text(data, "due_date")),
+      };
+      return {
+        title: t("notification.subject.note_due", values),
+        body: t(
+          text(data, "side") === "given" ? "notification.body.note_due_given" : "notification.body.note_due",
+          values,
+        ),
+        known: true,
+      };
+    }
     case "stock_critical": {
       // F4: a part fell to its critical level across every store.
       const values = {
@@ -510,6 +530,7 @@ export function notificationTarget(
   // The firm's billing as a whole, not one draft: the drafts are listed there.
   if (notification.subject_type === "billing") return { to: "/billing" };
   if (notification.subject_type === "part") return { to: "/stock" };
+  if (notification.subject_type === "note") return { to: "/finance/notes" };
   if (!notification.subject_id) return null;
   if (notification.subject_type === "fault") {
     return { to: "/faults/$id", params: { id: notification.subject_id } };

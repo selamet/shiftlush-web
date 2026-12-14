@@ -2948,6 +2948,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/balance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_balance_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Texts the picked customers' primary contacts. A service message needs no consent; a commercial one goes only to contacts who gave it, with the firm's opt-out line. */
+        post: operations["messaging_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/messages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every message the firm sent or tried to, newest first. */
+        get: operations["messaging_messages_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["messaging_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/messaging/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sends one message to the given number, whatever the switches say. */
+        post: operations["messaging_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/neighborhoods/": {
         parameters: {
             query?: never;
@@ -3006,6 +3089,58 @@ export interface paths {
          *     defect already had one, which is returned instead of a second.
          */
         post: operations["nonconformities_open_fault_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Cheques and promissory notes received from customers or given to suppliers. */
+        get: operations["notes_list"];
+        put?: never;
+        /** @description Record a note received or given; it posts to the ledger at once. */
+        post: operations["notes_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Cheques and promissory notes received from customers or given to suppliers. */
+        get: operations["notes_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/notes/{id}/move/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Move a note on: to the bank, endorsed, collected, paid, bounced or returned. */
+        post: operations["notes_move_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -4595,6 +4730,18 @@ export interface components {
             readonly created_at: string;
         };
         /**
+         * @description * `visit_done` - visit_done
+         *     * `fault_received` - fault_received
+         *     * `fault_assigned` - fault_assigned
+         *     * `fault_resolved` - fault_resolved
+         * @enum {string}
+         */
+        AutomaticSmsEvent: "visit_done" | "fault_received" | "fault_assigned" | "fault_resolved";
+        Balance: {
+            balance: string | null;
+            error: string;
+        };
+        /**
          * @description * `monthly` - Monthly
          *     * `quarterly` - Quarterly
          *     * `semiannual` - Semiannual
@@ -4692,6 +4839,31 @@ export interface components {
         BulkAssignResult: {
             readonly count: number;
         };
+        BulkResult: {
+            /** @description Numbers that get (or would get) the message. */
+            queued: number;
+            /** @description Customers with no mobile number. */
+            no_phone: number;
+            /** @description Customers left out of a commercial send. */
+            no_consent: number;
+        };
+        BulkSmsRequest: {
+            /** @description Leave out with `all_active` to text every active customer. */
+            customers?: string[];
+            /** @default false */
+            all_active: boolean;
+            text: string;
+            /**
+             * @description Marketing: only to contacts with consent, with the opt-out line added.
+             * @default false
+             */
+            commercial: boolean;
+            /**
+             * @description Count only; send nothing.
+             * @default false
+             */
+            dry_run: boolean;
+        };
         CancelRequest: {
             reason: string;
         };
@@ -4699,9 +4871,10 @@ export interface components {
          * @description * `cash` - Cash
          *     * `bank` - Bank
          *     * `card` - Card
+         *     * `notes` - Cheques and notes
          * @enum {string}
          */
-        CashAccountKind: "cash" | "bank" | "card";
+        CashAccountKind: "cash" | "bank" | "card" | "notes";
         CashAccountListItem: components["schemas"]["CashAccountRead"] | components["schemas"]["CashAccountPicker"];
         /**
          * @description A cash account to pick, for a role that records money but does not read
@@ -4740,9 +4913,11 @@ export interface components {
          * @description * `default` - Default till
          *     * `carried_over` - Carried over from M7
          *     * `pocket` - Pocket
+         *     * `notes_in` - Notes received
+         *     * `notes_out` - Notes given
          * @enum {string}
          */
-        CashAccountRole: "default" | "carried_over" | "pocket";
+        CashAccountRole: "default" | "carried_over" | "pocket" | "notes_in" | "notes_out";
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
          *
@@ -5226,6 +5401,7 @@ export interface components {
             email?: string;
             is_primary?: boolean;
             receives_monthly_report?: boolean;
+            commercial_sms_consent?: boolean;
             notes?: string;
         };
         CustomerContactRead: {
@@ -5240,6 +5416,7 @@ export interface components {
             readonly email: string;
             readonly is_primary: boolean;
             readonly receives_monthly_report: boolean;
+            readonly commercial_sms_consent: boolean;
             readonly notes: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -5262,6 +5439,7 @@ export interface components {
             email?: string;
             is_primary?: boolean;
             receives_monthly_report?: boolean;
+            commercial_sms_consent?: boolean;
             notes?: string;
         };
         CustomerRead: {
@@ -5708,6 +5886,20 @@ export interface components {
         EmailVerifyRequest: {
             token: string;
         };
+        EventChangeRequest: {
+            event: components["schemas"]["AutomaticSmsEvent"];
+            enabled?: boolean;
+            /** @description Blank goes back to the default. */
+            template?: string;
+        };
+        EventTemplate: {
+            event: components["schemas"]["AutomaticSmsEvent"];
+            enabled: boolean;
+            /** @description The firm's wording, or the default. */
+            template: string;
+            default: string;
+            placeholders: string[];
+        };
         /**
          * @description * `staff` - Staff
          *     * `public_qr` - Public QR report
@@ -5895,6 +6087,8 @@ export interface components {
              *     * `default` - Default till
              *     * `carried_over` - Carried over from M7
              *     * `pocket` - Pocket
+             *     * `notes_in` - Notes received
+             *     * `notes_out` - Notes given
              */
             role: components["schemas"]["CashAccountRole"] | components["schemas"]["BlankEnum"];
             /** @description An inactive cash account is listed while it holds money or moved. */
@@ -6660,6 +6854,15 @@ export interface components {
                 [key: string]: "done" | "missed" | "planned" | "cancelled";
             };
         };
+        MessagingSettings: {
+            provider?: components["schemas"]["ProviderEnum"];
+            username?: string;
+            /** @description The approved sender name (baslik). */
+            sender?: string;
+            opt_out_text?: string;
+            readonly has_password: boolean;
+            readonly events: components["schemas"]["EventTemplate"][];
+        };
         /**
          * @description * `application/pdf` - application/pdf
          *     * `image/jpeg` - image/jpeg
@@ -6702,9 +6905,10 @@ export interface components {
          *     * `opening` - Opening balance
          *     * `reversal` - Reversal
          *     * `purchase` - Purchase
+         *     * `note` - Cheque or note
          * @enum {string}
          */
-        MovementSource: "invoice" | "invoice_cancel" | "collection" | "payment_out" | "manual" | "transfer" | "opening" | "reversal" | "purchase";
+        MovementSource: "invoice" | "invoice_cancel" | "collection" | "payment_out" | "manual" | "transfer" | "opening" | "reversal" | "purchase" | "note";
         Neighborhood: {
             /** Format: int64 */
             id: number;
@@ -6752,6 +6956,138 @@ export interface components {
          * @enum {string}
          */
         NonConformityStatus: "open" | "fixed" | "waived";
+        Note: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly side: components["schemas"]["NoteSide"];
+            readonly kind: components["schemas"]["NoteKind"];
+            readonly number: string;
+            readonly bank: string;
+            readonly branch: string;
+            readonly drawer: string;
+            /** Format: uuid */
+            readonly account: string;
+            readonly party_name: string;
+            /** Format: decimal */
+            readonly amount: string;
+            readonly currency: string;
+            /** Format: date */
+            readonly date: string;
+            /** Format: date */
+            readonly due_date: string;
+            readonly status: components["schemas"]["NoteStatus"];
+            /** Format: uuid */
+            readonly endorsed_to: string | null;
+            readonly endorsed_to_name: string;
+            /** Format: uuid */
+            readonly settled_through: string | null;
+            readonly settled_through_name: string;
+            readonly note: string;
+            readonly events: components["schemas"]["NoteEvent"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description Rejects a field the client sent that this serializer does not declare.
+         *
+         *     Copied rather than imported, as in every other app.
+         */
+        NoteCreateRequest: {
+            side: components["schemas"]["NoteSide"];
+            kind: components["schemas"]["NoteKind"];
+            number: string;
+            /** @default  */
+            bank: string;
+            /** @default  */
+            branch: string;
+            /**
+             * @description Who signed it. The customer's name when omitted on a received note.
+             * @default
+             */
+            drawer: string;
+            /**
+             * Format: uuid
+             * @description The customer's account (received) or the supplier's (given).
+             */
+            account: string;
+            /** Format: decimal */
+            amount: string;
+            /** Format: date */
+            date?: string;
+            /** Format: date */
+            due_date: string;
+            /** @default  */
+            note: string;
+        };
+        NoteEvent: {
+            /** Format: uuid */
+            readonly id: string;
+            status: components["schemas"]["NoteStatus"];
+            /** Format: date */
+            date: string;
+            comment?: string;
+            readonly by_name: string;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        /**
+         * @description * `cheque` - Cheque
+         *     * `promissory` - Promissory note
+         * @enum {string}
+         */
+        NoteKind: "cheque" | "promissory";
+        /**
+         * @description Rejects a field the client sent that this serializer does not declare.
+         *
+         *     Copied rather than imported, as in every other app.
+         */
+        NoteMoveRequest: {
+            /**
+             * @description Where the note goes; in_hand takes one back from the bank.
+             *
+             *     * `in_hand` - In hand
+             *     * `at_bank` - Sent for collection
+             *     * `endorsed` - Endorsed
+             *     * `collected` - Collected
+             *     * `given` - Given
+             *     * `paid` - Paid
+             *     * `bounced` - Bounced
+             *     * `returned` - Returned
+             */
+            to: components["schemas"]["NoteStatus"];
+            /** Format: date */
+            date?: string;
+            /**
+             * Format: uuid
+             * @description For collected or paid: the bank or till.
+             */
+            cash_account?: string;
+            /**
+             * Format: uuid
+             * @description For endorsed: the supplier's account.
+             */
+            endorsed_to?: string;
+            /** @default  */
+            comment: string;
+        };
+        /**
+         * @description * `received` - Received
+         *     * `given` - Given
+         * @enum {string}
+         */
+        NoteSide: "received" | "given";
+        /**
+         * @description * `in_hand` - In hand
+         *     * `at_bank` - Sent for collection
+         *     * `endorsed` - Endorsed
+         *     * `collected` - Collected
+         *     * `given` - Given
+         *     * `paid` - Paid
+         *     * `bounced` - Bounced
+         *     * `returned` - Returned
+         * @enum {string}
+         */
+        NoteStatus: "in_hand" | "at_bank" | "endorsed" | "collected" | "given" | "paid" | "bounced" | "returned";
         Notification: {
             /** Format: uuid */
             readonly id: string;
@@ -6788,9 +7124,10 @@ export interface components {
          *     * `monthly_reports_ready` - Monthly reports ready
          *     * `visit_attention` - Visit recorded with attention answers
          *     * `stock_critical` - Part at its critical level
+         *     * `note_due` - Cheque or note falling due
          * @enum {string}
          */
-        NotificationKind: "contract_renewal_due" | "contract_expired" | "contract_auto_renewed" | "contract_auto_renewal_blocked" | "maintenance_overdue" | "visit_assigned" | "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved" | "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label" | "billing_vat_missing" | "invoice_drafts_ready" | "monthly_reports_ready" | "visit_attention" | "stock_critical";
+        NotificationKind: "contract_renewal_due" | "contract_expired" | "contract_auto_renewed" | "contract_auto_renewal_blocked" | "maintenance_overdue" | "visit_assigned" | "fault_reported" | "fault_emergency" | "fault_escalated" | "fault_assigned" | "fault_resolved" | "inspection_due" | "correction_deadline_near" | "correction_deadline_passed" | "inspection_red_label" | "billing_vat_missing" | "invoice_drafts_ready" | "monthly_reports_ready" | "visit_attention" | "stock_critical" | "note_due";
         NotificationPreference: {
             kind: components["schemas"]["NotificationKind"];
             email: boolean;
@@ -7175,6 +7512,19 @@ export interface components {
                 total_pages: number;
             };
         };
+        PaginatedNoteList: {
+            results: components["schemas"]["Note"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
         PaginatedNotificationList: {
             results: components["schemas"]["Notification"][];
             pagination: {
@@ -7359,6 +7709,19 @@ export interface components {
         };
         PaginatedRepairQuoteReadList: {
             results: components["schemas"]["RepairQuoteRead"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
+        PaginatedSmsMessageList: {
+            results: components["schemas"]["SmsMessage"][];
             pagination: {
                 /** @example 1 */
                 page: number;
@@ -7728,6 +8091,7 @@ export interface components {
             email?: string;
             is_primary?: boolean;
             receives_monthly_report?: boolean;
+            commercial_sms_consent?: boolean;
             notes?: string;
         };
         /**
@@ -7913,6 +8277,15 @@ export interface components {
             rating?: number | null;
             /** @description The building's comment, with the rating. Optional. */
             rating_comment?: string;
+        };
+        PatchedMessagingSettingsWriteRequest: {
+            provider?: components["schemas"]["ProviderEnum"];
+            username?: string;
+            /** @description Write-only. Omit to keep the stored one. */
+            password?: string;
+            sender?: string;
+            opt_out_text?: string;
+            events?: components["schemas"]["EventChangeRequest"][];
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -8486,6 +8859,12 @@ export interface components {
          * @enum {string}
          */
         PricingTypeEnum: "per_elevator" | "flat";
+        /**
+         * @description * `none` - None
+         *     * `netgsm` - Netgsm
+         * @enum {string}
+         */
+        ProviderEnum: "none" | "netgsm";
         Province: {
             /** Format: int64 */
             id: number;
@@ -8922,6 +9301,41 @@ export interface components {
          * @enum {string}
          */
         SignerRoleEnum: "manager" | "caretaker" | "staff" | "other";
+        /**
+         * @description * `visit_done` - Visit done
+         *     * `fault_received` - Fault received
+         *     * `fault_assigned` - Fault assigned
+         *     * `fault_resolved` - Fault resolved
+         *     * `bulk_service` - Bulk, service
+         *     * `bulk_commercial` - Bulk, commercial
+         *     * `test` - Test
+         * @enum {string}
+         */
+        SmsEvent: "visit_done" | "fault_received" | "fault_assigned" | "fault_resolved" | "bulk_service" | "bulk_commercial" | "test";
+        SmsMessage: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description 905XXXXXXXXX */
+            readonly phone: string;
+            readonly text: string;
+            readonly event: components["schemas"]["SmsEvent"];
+            readonly status: components["schemas"]["SmsMessageStatusEnum"];
+            readonly error: string;
+            readonly subject_type: string;
+            /** Format: uuid */
+            readonly subject_id: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+        };
+        /**
+         * @description * `queued` - Queued
+         *     * `sent` - Sent
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        SmsMessageStatusEnum: "queued" | "sent" | "failed";
         StaffRow: {
             /** Format: uuid */
             user: string | null;
@@ -9154,6 +9568,9 @@ export interface components {
             /** Format: date */
             terminated_at: string;
             reason: string;
+        };
+        TestSmsRequest: {
+            phone: string;
         };
         /**
          * @description The body of a successful sign-in.
@@ -9436,6 +9853,9 @@ export interface components {
          *     * `CURRENCY_MISMATCH` - The amount's currency differs from its account's or its cash account's
          *     * `PERIOD_CLOSED` - The date falls in a period the firm has closed
          *     * `STOCK_INSUFFICIENT` - The store does not hold that many of this part
+         *     * `SMS_NOT_SET_UP` - No SMS provider is set up for this firm
+         *     * `SMS_OPT_OUT_MISSING` - A commercial SMS needs the firm's opt-out line in its settings
+         *     * `NOTE_MOVE_NOT_ALLOWED` - The cheque or note cannot move to that status from where it is
          *     * `PART_USE_CLOSED` - Parts can no longer be added to or taken off this job
          *     * `ALREADY_REVERSED` - This document has already been cancelled
          *     * `LINK_ALREADY_REVOKED` - This document link has already been revoked
@@ -9453,7 +9873,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "SMS_NOT_SET_UP" | "SMS_OPT_OUT_MISSING" | "NOTE_MOVE_NOT_ALLOWED" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -12868,8 +13288,9 @@ export interface operations {
                  * @description * `cash` - Cash
                  *     * `bank` - Bank
                  *     * `card` - Card
+                 *     * `notes` - Cheques and notes
                  */
-                kind?: "bank" | "card" | "cash";
+                kind?: "bank" | "card" | "cash" | "notes";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -12976,8 +13397,9 @@ export interface operations {
                  * @description * `cash` - Cash
                  *     * `bank` - Bank
                  *     * `card` - Card
+                 *     * `notes` - Cheques and notes
                  */
-                kind?: "bank" | "card" | "cash";
+                kind?: "bank" | "card" | "cash" | "notes";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
@@ -14444,6 +14866,167 @@ export interface operations {
             };
         };
     };
+    messaging_balance_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
+                };
+            };
+        };
+    };
+    messaging_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A send retried with the same key is not sent twice. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkSmsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BulkSmsRequest"];
+                "multipart/form-data": components["schemas"]["BulkSmsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+        };
+    };
+    messaging_messages_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `visit_done` - Visit done
+                 *     * `fault_received` - Fault received
+                 *     * `fault_assigned` - Fault assigned
+                 *     * `fault_resolved` - Fault resolved
+                 *     * `bulk_service` - Bulk, service
+                 *     * `bulk_commercial` - Bulk, commercial
+                 *     * `test` - Test
+                 */
+                event?: "bulk_commercial" | "bulk_service" | "fault_assigned" | "fault_received" | "fault_resolved" | "test" | "visit_done";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `queued` - Queued
+                 *     * `sent` - Sent
+                 *     * `failed` - Failed
+                 */
+                status?: "failed" | "queued" | "sent";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSmsMessageList"];
+                };
+            };
+        };
+    };
+    messaging_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagingSettings"];
+                };
+            };
+        };
+    };
+    messaging_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMessagingSettingsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMessagingSettingsWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMessagingSettingsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagingSettings"];
+                };
+            };
+        };
+    };
+    messaging_test_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A send retried with the same key is not sent twice. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestSmsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TestSmsRequest"];
+                "multipart/form-data": components["schemas"]["TestSmsRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsMessage"];
+                };
+            };
+        };
+    };
     neighborhoods_list: {
         parameters: {
             query: {
@@ -14549,6 +15132,140 @@ export interface operations {
             };
         };
     };
+    notes_list: {
+        parameters: {
+            query?: {
+                account?: string;
+                due_from?: string;
+                due_to?: string;
+                /**
+                 * @description * `cheque` - Cheque
+                 *     * `promissory` - Promissory note
+                 */
+                kind?: "cheque" | "promissory";
+                /** @description Still waiting on its due date */
+                open?: boolean;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                q?: string;
+                /**
+                 * @description * `received` - Received
+                 *     * `given` - Given
+                 */
+                side?: "given" | "received";
+                /**
+                 * @description * `in_hand` - In hand
+                 *     * `at_bank` - Sent for collection
+                 *     * `endorsed` - Endorsed
+                 *     * `collected` - Collected
+                 *     * `given` - Given
+                 *     * `paid` - Paid
+                 *     * `bounced` - Bounced
+                 *     * `returned` - Returned
+                 */
+                status?: ("at_bank" | "bounced" | "collected" | "endorsed" | "given" | "in_hand" | "paid" | "returned")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedNoteList"];
+                };
+            };
+        };
+    };
+    notes_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The same key with the same body answers what the first request did. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteCreateRequest"];
+                "multipart/form-data": components["schemas"]["NoteCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+        };
+    };
+    notes_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this note. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+        };
+    };
+    notes_move_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The same key with the same body answers what the first request did. */
+                "Idempotency-Key": string;
+            };
+            path: {
+                /** @description A UUID string identifying this note. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["NoteMoveRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["NoteMoveRequest"];
+                "multipart/form-data": components["schemas"]["NoteMoveRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Note"];
+                };
+            };
+        };
+    };
     notifications_list: {
         parameters: {
             query?: {
@@ -14573,8 +15290,9 @@ export interface operations {
                  *     * `monthly_reports_ready` - Monthly reports ready
                  *     * `visit_attention` - Visit recorded with attention answers
                  *     * `stock_critical` - Part at its critical level
+                 *     * `note_due` - Cheque or note falling due
                  */
-                kind?: "billing_vat_missing" | "contract_auto_renewal_blocked" | "contract_auto_renewed" | "contract_expired" | "contract_renewal_due" | "correction_deadline_near" | "correction_deadline_passed" | "fault_assigned" | "fault_emergency" | "fault_escalated" | "fault_reported" | "fault_resolved" | "inspection_due" | "inspection_red_label" | "invoice_drafts_ready" | "maintenance_overdue" | "monthly_reports_ready" | "stock_critical" | "visit_assigned" | "visit_attention";
+                kind?: "billing_vat_missing" | "contract_auto_renewal_blocked" | "contract_auto_renewed" | "contract_expired" | "contract_renewal_due" | "correction_deadline_near" | "correction_deadline_passed" | "fault_assigned" | "fault_emergency" | "fault_escalated" | "fault_reported" | "fault_resolved" | "inspection_due" | "inspection_red_label" | "invoice_drafts_ready" | "maintenance_overdue" | "monthly_reports_ready" | "note_due" | "stock_critical" | "visit_assigned" | "visit_attention";
                 /** @description Which field to use when ordering the results. */
                 ordering?: string;
                 /** @description A page number within the paginated result set. */
