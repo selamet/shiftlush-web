@@ -1,4 +1,5 @@
 import {
+  Banknote,
   MessageSquareText,
   House,
   HandCoins,
@@ -227,6 +228,13 @@ export const NAV_GROUPS: NavGroup[] = [
         to: "/finance/suppliers",
         labelKey: "ledger.suppliers.title",
         icon: Truck,
+        roles: ["owner", "admin", "accountant"],
+      },
+      {
+        // F6: cheques and notes, by due date. The books' people only.
+        to: "/finance/notes",
+        labelKey: "notes.title",
+        icon: Banknote,
         roles: ["owner", "admin", "accountant"],
       },
       {

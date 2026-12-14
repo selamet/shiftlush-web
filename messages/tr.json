@@ -975,7 +975,8 @@
     "QUOTE_NONCONFORMITY_OTHER_ELEVATOR": "Uygunsuzluk başka bir asansöre ait.",
     "CHECKLIST_NOTE_REQUIRED": "\"Hayır\" denen bazı maddeler açıklama istiyor.",
     "STOCK_INSUFFICIENT": "Depoda bu parçadan o kadar yok.",
-    "PART_USE_CLOSED": "Bu işe artık parça eklenemez ya da çıkarılamaz."
+    "PART_USE_CLOSED": "Bu işe artık parça eklenemez ya da çıkarılamaz.",
+    "NOTE_MOVE_NOT_ALLOWED": "Çek/senet bulunduğu durumdan bu duruma geçemez."
   },
   "nav": {
     "groups": {
@@ -1499,7 +1500,8 @@
       "monthly_reports_ready": "{{month}} raporları hazır",
       "visit_attention": "Bakımda \"Hayır\" işaretlendi: {{elevator}} ({{building}})",
       "fault_escalated": "ACİL: {{elevator}} ({{building}}) — {{minutes}} dakikadır kimse gönderilmedi",
-      "stock_critical": "Kritik stok: {{name}} ({{code}})"
+      "stock_critical": "Kritik stok: {{name}} ({{code}})",
+      "note_due": "Vadesi yaklaşan {{kind}}: {{number}} ({{party}})"
     },
     "body": {
       "contract_renewal_due": "{{contract}} sözleşmenin süresi {{date}} tarihinde doluyor.",
@@ -1532,11 +1534,14 @@
       "visit_attention_itemsMore": "Maddeler: {{items}} ve diğerleri.",
       "visit_attention_next": "Gerekiyorsa bakım kaydından arıza açabilirsiniz.",
       "fault_escalated": "{{building}} binasındaki {{elevator}} asansöründe mahsur kalan bildirimi ({{reference}}) {{minutes}} dakikadır açık ve henüz bir teknisyen atanmadı. Lütfen hemen birini gönderin.",
-      "stock_critical": "{{code}} · {{name}} kritik seviyeye indi: tüm depolarda {{quantity}} kaldı (kritik seviye {{level}})."
+      "stock_critical": "{{code}} · {{name}} kritik seviyeye indi: tüm depolarda {{quantity}} kaldı (kritik seviye {{level}}).",
+      "note_due": "{{party}} tarafından verilen {{kind}} ({{number}}, {{amount}}) {{date}} tarihinde vadesini dolduruyor.",
+      "note_due_given": "{{party}} firmasına verdiğiniz {{kind}} ({{number}}, {{amount}}) {{date}} tarihinde vadesini dolduruyor."
     },
     "unknown": {
       "title": "Yeni bildirim",
-      "body": "Bu bildirimin ayrıntıları uygulamanın bu sürümünde gösterilemiyor."
+      "body": "Bu bildirimin ayrıntıları uygulamanın bu sürümünde gösterilemiyor.",
+      "note_due": "Vadesi yaklaşan çek/senet"
     },
     "kind": {
       "contract_renewal_due": "Sözleşme süresi doluyor",
@@ -2849,5 +2854,80 @@
     },
     "whatsapp": "WhatsApp ile gönder",
     "whatsappText": "Merhaba, belgeniz: {{url}}"
-  }
+  },
+  "notes": {
+    "title": "Çek ve senetler",
+    "intro": "Müşterilerden alınan ve tedarikçilere verilen çek/senetler, vadeye göre. Her adım cari hesaplara ve kasalara işlenir.",
+    "restricted": "Çek ve senetler sahip, yönetici ve muhasebe içindir.",
+    "add": "Çek/senet ekle",
+    "side": "Yön",
+    "show": "Gösterilen",
+    "kind": "Tür",
+    "sides": {
+      "received": "Alınan",
+      "given": "Verilen"
+    },
+    "open": "Vadesi bekleyenler",
+    "closed": "Kapananlar",
+    "kinds": {
+      "cheque": "Çek",
+      "promissory": "Senet"
+    },
+    "empty": "Bu listede çek/senet yok.",
+    "total": "{{count}} adet, toplam {{amount}}",
+    "due": "Vade {{date}}",
+    "overdue": "vadesi geçti",
+    "dueSoon": "vadesi yaklaştı",
+    "move": "Durumu değiştir",
+    "moveTo": "Yeni durum",
+    "moveSubmit": "Kaydet",
+    "saved": "Kaydedildi.",
+    "status": {
+      "in_hand": "Portföyde",
+      "at_bank": "Tahsile verildi",
+      "endorsed": "Ciro edildi",
+      "collected": "Tahsil edildi",
+      "given": "Verildi",
+      "paid": "Ödendi",
+      "bounced": "Karşılıksız",
+      "returned": "İade edildi"
+    },
+    "moves": {
+      "in_hand": "Bankadan geri alındı",
+      "at_bank": "Tahsile ver",
+      "endorsed": "Tedarikçiye ciro et",
+      "collected": "Tahsil edildi",
+      "paid": "Ödendi",
+      "bounced": "Karşılıksız çıktı",
+      "returned": "İade edildi",
+      "given": "Verildi"
+    },
+    "moveHints": {
+      "in_hand": "Para hareketi olmaz; çek yeniden portföye döner.",
+      "at_bank": "Para hareketi olmaz; çek bankada tahsilde görünür.",
+      "endorsed": "Tedarikçinin borcu düşer, çek portföyden çıkar.",
+      "collected": "Tutar portföyden seçtiğiniz banka hesabına veya kasaya geçer.",
+      "paid": "Tutar seçtiğiniz banka hesabından veya kasadan çıkar, borç kapanır.",
+      "bounced": "Çek/senedin tüm kayıtları geri alınır; borç yeniden açılır.",
+      "returned": "Çek/senedin tüm kayıtları geri alınır.",
+      "given": ""
+    },
+    "fields": {
+      "customer": "Müşteri",
+      "supplier": "Tedarikçi",
+      "number": "Seri no",
+      "amount": "Tutar",
+      "date": "Alış/veriliş tarihi",
+      "dueDate": "Vade",
+      "bank": "Banka",
+      "branch": "Şube",
+      "drawer": "Keşideci",
+      "drawerHint": "Boş bırakılırsa alınan çekte müşterinin adı yazılır.",
+      "note": "Not",
+      "cashAccount": "Banka hesabı / kasa",
+      "moveDate": "Tarih",
+      "comment": "Açıklama"
+    }
+  },
+  "notifications": {}
 }

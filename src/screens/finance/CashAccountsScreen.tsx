@@ -141,7 +141,9 @@ export function CashAccountsScreen() {
 
 function CashAccountForm({ record, onClose }: { record?: CashAccount; onClose: () => void }) {
   const { t } = useTranslation();
-  const [kind, setKind] = useState<(typeof KINDS)[number]>(record?.kind ?? "cash");
+  const [kind, setKind] = useState<(typeof KINDS)[number]>(
+    record?.kind && record.kind !== "notes" ? record.kind : "cash",
+  );
   const [active, setActive] = useState(record?.is_active ?? true);
   const { submit, state } = useSubmit({
     mutationFn: (body: Record<string, unknown>) =>
