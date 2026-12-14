@@ -1280,6 +1280,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/elevators/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Add N lifts to one building at once (F13): numbered names, the shared fields on each. All of them or none. */
+        post: operations["elevators_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/elevators/by-qr/{token}/": {
         parameters: {
             query?: never;
@@ -1529,6 +1546,40 @@ export interface paths {
          *     shortcoming of it — see `apps.address.matching`.
          */
         get: operations["geocode_reverse_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Checks every row of the sheet and, with commit, writes them: all or nothing. The answer lists each row's values and errors either way. */
+        post: operations["imports_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/imports/template/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The empty sheet for one kind, with a second sheet of instructions. */
+        get: operations["imports_template_retrieve"];
         put?: never;
         post?: never;
         delete?: never;
@@ -4827,6 +4878,8 @@ export interface components {
             logo?: string | null;
             readonly logo_url: string;
             monthly_reports_enabled?: boolean;
+            /** Format: uri */
+            readonly support_channel_url: string;
             readonly is_active: boolean;
             /** Format: date-time */
             readonly created_at: string;
@@ -5388,6 +5441,48 @@ export interface components {
             open_nonconformities: number;
             sealed_if_missed: boolean;
         };
+        ElevatorBulkCreateRequest: {
+            /** Format: uuid */
+            building: string;
+            count: number;
+            /** @description The name of each lift, "{n}" replaced by its number: "A Blok {n}". */
+            name_pattern: string;
+            /** @default 1 */
+            start: number;
+            shared?: components["schemas"]["ElevatorBulkSharedRequest"];
+        };
+        ElevatorBulkResult: {
+            created: number;
+            ids: string[];
+        };
+        /** @description What every lift of a bulk add shares. Checked per lift on save. */
+        ElevatorBulkSharedRequest: {
+            category?: components["schemas"]["ElevatorCategory"] | components["schemas"]["BlankEnum"];
+            drive_type?: components["schemas"]["DriveTypeEnum"] | components["schemas"]["BlankEnum"];
+            control_type?: components["schemas"]["ControlTypeEnum"] | components["schemas"]["BlankEnum"];
+            door_type?: components["schemas"]["DoorTypeEnum"] | components["schemas"]["BlankEnum"];
+            has_car_door?: boolean | null;
+            machine_room?: components["schemas"]["MachineRoomEnum"] | components["schemas"]["BlankEnum"];
+            /** Format: int64 */
+            capacity_kg?: number | null;
+            /** Format: int64 */
+            capacity_persons?: number | null;
+            /** Format: int64 */
+            stop_count?: number | null;
+            /** Format: int64 */
+            entrance_count?: number | null;
+            /** Format: decimal */
+            speed_mps?: string | null;
+            brand?: string;
+            model?: string;
+            manufacturer?: string;
+            installer?: string;
+            /** Format: date */
+            installation_date?: string | null;
+            /** Format: int64 */
+            maintenance_interval_days?: number;
+            notes?: string;
+        };
         /**
          * @description The six values that decide what happens next on site.
          *
@@ -5926,6 +6021,53 @@ export interface components {
             amount?: string;
             /** @default  */
             note: string;
+        };
+        ImportCellError: {
+            /** @description The column's header; empty for the whole row. */
+            column: string;
+            message: string;
+        };
+        /**
+         * @description * `customers` - customers
+         *     * `contacts` - contacts
+         *     * `buildings` - buildings
+         *     * `elevators` - elevators
+         *     * `contracts` - contracts
+         *     * `openings` - openings
+         * @enum {string}
+         */
+        ImportKind: "customers" | "contacts" | "buildings" | "elevators" | "contracts" | "openings";
+        ImportRequestRequest: {
+            kind: components["schemas"]["ImportKind"];
+            /**
+             * Format: binary
+             * @description Excel (.xlsx) or CSV, the header on the first row.
+             */
+            file: string;
+            /**
+             * @description False previews: every row is checked and nothing is kept.
+             * @default false
+             */
+            commit: boolean;
+        };
+        ImportResult: {
+            kind: components["schemas"]["ImportKind"];
+            /** @description Why the file itself could not be read, in Turkish; empty when it was. */
+            problem: string;
+            columns: string[];
+            total: number;
+            invalid: number;
+            /** @description True only when every row was valid and the caller asked to commit. */
+            committed: boolean;
+            rows: components["schemas"]["ImportRow"][];
+        };
+        ImportRow: {
+            /** @description The row's number in the sheet, the header being 1. */
+            row: number;
+            values: {
+                [key: string]: string;
+            };
+            errors: components["schemas"]["ImportCellError"][];
         };
         /** @description What the inspector's report says. The deadline is the server's. */
         InspectionCreateRequest: {
@@ -11438,6 +11580,34 @@ export interface operations {
             };
         };
     };
+    elevators_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description The same key with the same body answers what the first request did. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ElevatorBulkCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ElevatorBulkCreateRequest"];
+                "multipart/form-data": components["schemas"]["ElevatorBulkCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ElevatorBulkResult"];
+                };
+            };
+        };
+    };
     elevators_by_qr_retrieve: {
         parameters: {
             query?: never;
@@ -11780,6 +11950,53 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ReverseGeocode"];
+                };
+            };
+        };
+    };
+    imports_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A commit retried with the same key is not written twice. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["ImportRequestRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ImportResult"];
+                };
+            };
+        };
+    };
+    imports_template_retrieve: {
+        parameters: {
+            query: {
+                kind: "buildings" | "contacts" | "contracts" | "customers" | "elevators" | "openings";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": string;
                 };
             };
         };

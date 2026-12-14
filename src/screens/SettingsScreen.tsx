@@ -1,5 +1,7 @@
 import { useRef, useState } from "react";
 import { ChecklistTemplateSettings } from "@/screens/ChecklistTemplateSettings";
+import { MessageCircle } from "lucide-react";
+import { ImportSettings } from "@/components/onboarding/ImportSettings";
 import { useTranslation } from "react-i18next";
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
@@ -30,7 +32,13 @@ import { DetailSkeleton, ListError } from "@/components/list/ListStates";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { canToggleMonthlyReports } from "@/lib/reports";
 
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
+function Section({
+  title,
+  children,
+}: {
+  title: string;
+  children: React.ReactNode;
+}) {
   return (
     <section className="rounded-lg border border-border-subtle bg-card p-5">
       <h2 className="mb-4 text-cardtitle">{title}</h2>
@@ -78,7 +86,8 @@ function baseline(record: Company): Record<string, string> {
     phone: record.phone ?? "",
     email: record.email ?? "",
     website: record.website ?? "",
-    neighborhood: record.neighborhood == null ? "" : String(record.neighborhood),
+    neighborhood:
+      record.neighborhood == null ? "" : String(record.neighborhood),
     street: record.street ?? "",
     building_number: record.building_number ?? "",
     unit_number: record.unit_number ?? "",
@@ -91,8 +100,17 @@ function baseline(record: Company): Record<string, string> {
 // an invitation to delete a string that is very much on the screen.
 const TABS = [
   { key: "company", path: "/settings", labelKey: "settings.companyTab" },
-  { key: "profile", path: "/settings/profile", labelKey: "settings.profileTab" },
-  { key: "form", path: "/settings/maintenance-form", labelKey: "settings.formTab" },
+  {
+    key: "profile",
+    path: "/settings/profile",
+    labelKey: "settings.profileTab",
+  },
+  {
+    key: "form",
+    path: "/settings/maintenance-form",
+    labelKey: "settings.formTab",
+  },
+  { key: "import", path: "/settings/import", labelKey: "settings.importTab" },
 ] as const;
 
 /**
@@ -122,6 +140,11 @@ export function MaintenanceFormSettingsScreen() {
   return <Settings tab="form" />;
 }
 
+/** F13: bringing records in from Excel. */
+export function ImportSettingsScreen() {
+  return <Settings tab="import" />;
+}
+
 function Settings({ tab }: { tab: (typeof TABS)[number]["key"] }) {
   const { t } = useTranslation();
 
@@ -149,6 +172,7 @@ function Settings({ tab }: { tab: (typeof TABS)[number]["key"] }) {
       {tab === "company" && <CompanyTab />}
       {tab === "profile" && <ProfileTab />}
       {tab === "form" && <ChecklistTemplateSettings />}
+      {tab === "import" && <ImportSettings />}
     </div>
   );
 }
@@ -175,7 +199,28 @@ function CompanyTab() {
     );
   }
 
-  return <CompanyForm record={company.data} />;
+  return (
+    <>
+      {company.data.support_channel_url && (
+        // F13: the channel we run for the firm, opened from settings.
+        <a
+          href={company.data.support_channel_url}
+          target="_blank"
+          rel="noreferrer"
+          className="flex max-w-2xl items-center gap-2 rounded-lg border border-border-subtle bg-card p-3 text-body hover:bg-accent focus-ring"
+        >
+          <MessageCircle className="size-4 text-primary" aria-hidden="true" />
+          <span className="flex flex-col">
+            <span className="font-medium">{t("settings.support.title")}</span>
+            <span className="text-help text-muted-foreground">
+              {t("settings.support.body")}
+            </span>
+          </span>
+        </a>
+      )}
+      <CompanyForm record={company.data} />
+    </>
+  );
 }
 
 /**
@@ -246,7 +291,8 @@ function CompanyForm({ record }: { record: Company }) {
       (name) => String(data.get(name) ?? "").trim() !== before[name].trim(),
     );
     setChanged((previous) =>
-      previous.length === next.length && previous.every((name, index) => name === next[index])
+      previous.length === next.length &&
+      previous.every((name, index) => name === next[index])
         ? previous
         : next,
     );
@@ -282,7 +328,9 @@ function CompanyForm({ record }: { record: Company }) {
     });
   }
 
-  const currentLogo = logos.data?.results.find((file) => file.id === record.logo);
+  const currentLogo = logos.data?.results.find(
+    (file) => file.id === record.logo,
+  );
   // Assumed to be an image while the list is still in flight: the URL exists
   // only because the record points at something, and blanking the logo until
   // its type is confirmed would flash an empty frame on every visit.
@@ -290,7 +338,9 @@ function CompanyForm({ record }: { record: Company }) {
 
   return (
     <div className="flex max-w-4xl flex-col gap-4">
-      {!canEditCompany && <Alert tone="info" title={t("settings.readOnlyForRole")} />}
+      {!canEditCompany && (
+        <Alert tone="info" title={t("settings.readOnlyForRole")} />
+      )}
 
       <form
         key={formVersion}
@@ -458,7 +508,12 @@ function CompanyForm({ record }: { record: Company }) {
                   name="neighborhood"
                   required={false}
                   error={details.state.fields.neighborhood}
-                  location={{ initial: parseCoordinates(record.latitude, record.longitude) }}
+                  location={{
+                    initial: parseCoordinates(
+                      record.latitude,
+                      record.longitude,
+                    ),
+                  }}
                   initial={{
                     neighborhoodId: record.neighborhood ?? null,
                     districtName: null,
@@ -470,7 +525,9 @@ function CompanyForm({ record }: { record: Company }) {
                     {t("settings.neighborhoodKept")}
                   </p>
                 )}
-                <p className="text-help text-muted-foreground">{t("settings.startPointHint")}</p>
+                <p className="text-help text-muted-foreground">
+                  {t("settings.startPointHint")}
+                </p>
               </div>
             )}
 
@@ -528,7 +585,9 @@ function CompanyForm({ record }: { record: Company }) {
             <span className="mr-auto text-help text-muted-foreground">
               {changed.length > 0
                 ? t("settings.changedFields", {
-                    fields: changed.map((name) => t(FIELD_LABELS[name])).join(", "),
+                    fields: changed
+                      .map((name) => t(FIELD_LABELS[name]))
+                      .join(", "),
                   })
                 : saved
                   ? t("settings.saved")
@@ -564,7 +623,6 @@ function CompanyForm({ record }: { record: Company }) {
           submit the page. */}
       <Section title={t("settings.branding")}>
         <div className="flex flex-col gap-4">
-
           <div className="flex flex-wrap items-center gap-4">
             {record.logo_url && logoIsImage ? (
               <img
@@ -577,7 +635,9 @@ function CompanyForm({ record }: { record: Company }) {
                 {t("settings.logoNone")}
               </span>
             )}
-            <p className="text-help text-muted-foreground">{t("settings.logoHint")}</p>
+            <p className="text-help text-muted-foreground">
+              {t("settings.logoHint")}
+            </p>
           </div>
 
           <AttachmentsPanel
@@ -613,7 +673,8 @@ function MonthlyReportsSwitch({ record }: { record: Company }) {
   const [confirming, setConfirming] = useState(false);
 
   const toggle = useSubmit<boolean, Company>({
-    mutationFn: (enabled) => updateCompany({ monthly_reports_enabled: enabled }),
+    mutationFn: (enabled) =>
+      updateCompany({ monthly_reports_enabled: enabled }),
     invalidate: [companyKeys.all],
   });
 
@@ -622,8 +683,13 @@ function MonthlyReportsSwitch({ record }: { record: Company }) {
   return (
     <Section title={t("report.settings.title")}>
       <div className="flex flex-col gap-3">
-        <p className="text-help text-muted-foreground">{t("report.settings.hint")}</p>
-        <label className="flex items-center gap-2.5" htmlFor="co-monthly-reports">
+        <p className="text-help text-muted-foreground">
+          {t("report.settings.hint")}
+        </p>
+        <label
+          className="flex items-center gap-2.5"
+          htmlFor="co-monthly-reports"
+        >
           <input
             id="co-monthly-reports"
             type="checkbox"
@@ -637,9 +703,15 @@ function MonthlyReportsSwitch({ record }: { record: Company }) {
             }}
             className="checkbox"
           />
-          <span className="text-body">{enabled ? t("report.settings.on") : t("report.settings.off")}</span>
+          <span className="text-body">
+            {enabled ? t("report.settings.on") : t("report.settings.off")}
+          </span>
         </label>
-        {!canToggle && <p className="text-help text-muted-foreground">{t("report.settings.ownerOnly")}</p>}
+        {!canToggle && (
+          <p className="text-help text-muted-foreground">
+            {t("report.settings.ownerOnly")}
+          </p>
+        )}
       </div>
       <ConfirmDialog
         open={confirming}
@@ -702,14 +774,19 @@ function ProfileTab() {
               <Input type="tel" defaultValue={user.phone} readOnly />
             </Field>
             <Field label={t("user.fields.role")} htmlFor="pr-role">
-              <Input defaultValue={role ? enumLabel("user.role", role) : ""} readOnly />
+              <Input
+                defaultValue={role ? enumLabel("user.role", role) : ""}
+                readOnly
+              />
             </Field>
           </div>
           {/* Read-only rather than editable-looking. These fields live on the
               user record, and the only endpoint that writes them is the one
               user management uses — a form here that could not save would be
               the fault this screen was opened to fix, in miniature. */}
-          <p className="text-help text-muted-foreground">{t("settings.profileReadOnly")}</p>
+          <p className="text-help text-muted-foreground">
+            {t("settings.profileReadOnly")}
+          </p>
         </div>
       </Section>
 

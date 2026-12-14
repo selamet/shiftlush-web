@@ -160,6 +160,8 @@ const PATHS = [
   "/my-collections",
   // F2: this phone's printer. Node has no Web Bluetooth, so this is the iPhone view.
   "/settings/printer",
+  // F13: spreadsheet import, before anything is chosen.
+  "/settings/import",
   "/reports",
   // The two the office acts on, and a month from before the switch was on —
   // the way the bell's monthly notice arrives here.

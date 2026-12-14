@@ -257,6 +257,10 @@ const MaintenanceFormSettingsScreen = lazyRouteComponent(
   () => import("@/screens/SettingsScreen"),
   "MaintenanceFormSettingsScreen",
 );
+const ImportSettingsScreen = lazyRouteComponent(
+  () => import("@/screens/SettingsScreen"),
+  "ImportSettingsScreen",
+);
 const PrinterSettingsScreen = lazyRouteComponent(
   () => import("@/screens/PrinterSettingsScreen"),
   "PrinterSettingsScreen",
@@ -1453,6 +1457,8 @@ export const routeTree = rootRoute.addChildren([
       MaintenanceFormSettingsScreen,
       () => queryClient.prefetchQuery(checklistTemplateQuery()),
     ),
+    // F13: spreadsheet import.
+    shellChild("/settings/import", ImportSettingsScreen),
     // F2: this phone's printer; kept in the browser, so nothing to prefetch.
     shellChild("/settings/printer", PrinterSettingsScreen),
     shellChild("/settings/profile", ProfileSettingsScreen, async () => {
