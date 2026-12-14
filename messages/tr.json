@@ -957,9 +957,6 @@
     "ADDRESS_EMPTY": "Adres için mahalle, sokak, numara veya tarif alanlarından en az biri doldurulmalı.",
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
     "SMS_NOT_SET_UP": "SMS hesabı henüz girilmemiş; önce SMS ayarlarını tamamlayın",
-    "EINVOICE_NOT_SET_UP": "e-Fatura entegratörü bağlı değil; önce e-Fatura ayarlarını tamamlayın",
-    "EINVOICE_REFUSED": "Entegratör isteği reddetti ya da şu an ulaşılamıyor; biraz sonra yeniden deneyin",
-    "EINVOICE_NOT_CANCELLABLE": "Bu e-fatura artık buradan iptal edilemez",
     "SMS_OPT_OUT_MISSING": "Ticari mesaj için SMS ayarlarında İYS ret satırı gerekli",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
     "REPORT_FILE_CANNOT_BE_DELETED": "Aylık raporun dosyası rapora aittir ve silinemez",
@@ -979,7 +976,10 @@
     "CHECKLIST_NOTE_REQUIRED": "\"Hayır\" denen bazı maddeler açıklama istiyor.",
     "STOCK_INSUFFICIENT": "Depoda bu parçadan o kadar yok.",
     "PART_USE_CLOSED": "Bu işe artık parça eklenemez ya da çıkarılamaz.",
-    "NOTE_MOVE_NOT_ALLOWED": "Çek/senet bulunduğu durumdan bu duruma geçemez."
+    "NOTE_MOVE_NOT_ALLOWED": "Çek/senet bulunduğu durumdan bu duruma geçemez.",
+    "EINVOICE_NOT_SET_UP": "e-Fatura entegratörü bağlı değil; önce e-Fatura ayarlarını tamamlayın",
+    "EINVOICE_REFUSED": "Entegratör isteği reddetti ya da şu an ulaşılamıyor; biraz sonra yeniden deneyin",
+    "EINVOICE_NOT_CANCELLABLE": "Bu e-fatura artık buradan iptal edilemez"
   },
   "nav": {
     "groups": {
