@@ -154,6 +154,8 @@ const PATHS = [
   "/finance/suppliers",
   "/finance/settings",
   "/my-collections",
+  // F2: this phone's printer. Node has no Web Bluetooth, so this is the iPhone view.
+  "/settings/printer",
   "/reports",
   // The two the office acts on, and a month from before the switch was on —
   // the way the bell's monthly notice arrives here.
@@ -448,9 +450,10 @@ const EXPECT_BY_ROLE = {
       technician: [LEDGER_RESTRICTED],
     },
   },
+  "/settings/printer": ["Kağıt genişliği", "Bu tarayıcı Bluetooth yazıcıya bağlanamıyor", "Test sayfası yazdır"],
   "/my-collections": {
     replace: {
-      technician: ["Cebimdeki nakit", "₺750,00", "T-000009"],
+      technician: ["Cebimdeki nakit", "₺750,00", "T-000009", "Makbuz yazdır"],
       operations: ["Tahsilatlarım", "T-000009"],
       owner: ["Tahsilatlarım"],
       accountant: ["Tahsilat rolünüzde görünmüyor"],

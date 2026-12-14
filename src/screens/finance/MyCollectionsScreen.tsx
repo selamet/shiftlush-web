@@ -9,6 +9,8 @@ import { enumLabel } from "@/lib/i18n";
 import { canCollectInField } from "@/lib/ledger";
 import { useSession } from "@/lib/session";
 import { FileOffer } from "@/components/billing/FileOffer";
+import { PrintSlipButton } from "@/components/printing/PrintSlipButton";
+import { receiptSlip } from "@/lib/slip-documents";
 import { ListError, TableSkeleton } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { Button } from "@/components/ui/button";
@@ -23,7 +25,7 @@ const PAGE_SIZE = 25;
  */
 export function MyCollectionsScreen() {
   const { t } = useTranslation();
-  const { role, userId } = useSession();
+  const { role, userId, companyName } = useSession();
   const allowed = canCollectInField(role);
   const [page, setPage] = useState(1);
   const pocket = useQuery({ ...pocketQuery(), enabled: allowed });
@@ -90,6 +92,10 @@ export function MyCollectionsScreen() {
                   filename={`makbuz-${row.number}.pdf`}
                   fetchFile={() => fetchReceipt(row.id)}
                   canOpen
+                />
+                <PrintSlipButton
+                  label={t("printing.receipt")}
+                  build={async () => receiptSlip({ t, companyName: companyName ?? "" }, row)}
                 />
               </div>
             </li>
