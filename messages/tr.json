@@ -2693,6 +2693,47 @@
       "takeBack": "Geri al: {{part}}"
     }
   },
+  "financeReports": {
+    "title": "Raporlar",
+    "csv": "CSV indir",
+    "empty": "Bu dönem için kayıt yok.",
+    "tabs": {
+      "day-end": "Gün sonu",
+      "aging": "Alacak yaşlandırma",
+      "staff-collections": "Personel tahsilatı",
+      "maintenance-matrix": "Bakım çizelgesi"
+    },
+    "date": "Tarih",
+    "asOf": "Tarih itibarıyla",
+    "start": "Başlangıç",
+    "end": "Bitiş",
+    "year": "Yıl",
+    "moneyIn": "Giren",
+    "moneyOut": "Çıkan",
+    "net": "Net",
+    "byCash": "Kasa ve bankalar",
+    "byUser": "Kaydeden kişiler",
+    "name": "Ad",
+    "customer": "Müşteri",
+    "balance": "Bakiye",
+    "buckets": {
+      "days_0_30": "0–30 gün",
+      "days_31_60": "31–60 gün",
+      "days_61_90": "61–90 gün",
+      "days_90_plus": "90+ gün"
+    },
+    "staff": "Personel",
+    "collected": "Tahsil etti",
+    "handedOver": "Teslim etti",
+    "inPocket": "Üzerinde",
+    "elevator": "Asansör",
+    "marks": {
+      "done": "Yapıldı",
+      "missed": "Kaçırıldı",
+      "planned": "Planlı",
+      "cancelled": "İptal"
+    }
+  },
   "import": {
     "intro": "Kayıtlarınızı Excel'den aktarın: şablonu indirin, doldurun, önizleyin ve kaydedin. Bütün satırlar doğru olana kadar hiçbir şey kaydedilmez.",
     "notAllowed": "İçe aktarma yetkiniz yok.",

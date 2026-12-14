@@ -632,6 +632,19 @@ function resolve(path, search, method, body) {
     if (movements) {
       return page([{ id: "mv1", date: "2026-11-10", account: "la1", cash_account: movements[1], direction: "credit", cash_direction: "in", amount: "500.00", currency: "TRY", source: "collection", document_type: "ledger.collection", document_id: "co1", reverses: null, description: "Tahsilat T-0001", created_at: "2026-11-10T09:00:00Z" }]);
     }
+    // F8: the finance reports.
+    if (path === "/api/v1/ledger/finance/day-end/") {
+      return [{ date: "2026-11-10", currency: "TRY", money_in: "500.00", money_out: "0.00", net: "500.00", cash_accounts: [{ id: "ca1", name: "Merkez kasa", money_in: "500.00", money_out: "0.00", net: "500.00" }], users: [{ id: "u1", name: "Nur Owner", money_in: "500.00", money_out: "0.00", net: "500.00" }] }];
+    }
+    if (path === "/api/v1/ledger/finance/aging/") {
+      return [{ account: "la1", name: "Site A", currency: "TRY", balance: "2500.00", buckets: { days_0_30: "500.00", days_31_60: "0.00", days_61_90: "0.00", days_90_plus: "2000.00" } }];
+    }
+    if (path === "/api/v1/ledger/finance/staff-collections/") {
+      return [{ user: "u2", name: "Ali Teknisyen", currency: "TRY", collected: "800.00", handed_over: "500.00", in_pocket: "300.00" }];
+    }
+    if (path === "/api/v1/ledger/finance/maintenance-matrix/") {
+      return [{ elevator: "e1", elevator_name: "Sol", building_name: "A Blok", customer_name: "Site A", months: { "2026-01": "done", "2026-02": "missed", "2026-03": "planned" } }];
+    }
     // F4: stock.
     if (path === "/api/v1/stock/parts/") {
       return page([{ id: "pt1", code: "KP-01", name: "Kapı paleti", unit: "piece", sale_price: "150.00", cost_price: "100.00", vat_rate: "20.00", critical_level: "5.00", is_active: true, notes: "", on_hand: "3.00", created_at: "2026-11-01T09:00:00Z" }]);
