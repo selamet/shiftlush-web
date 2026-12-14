@@ -425,6 +425,7 @@ const MyCollectionsScreen = lazyRouteComponent(
   () => import("@/screens/finance/MyCollectionsScreen"),
   "MyCollectionsScreen",
 );
+const MessagesScreen = lazyRouteComponent(() => import("@/screens/messaging/MessagesScreen"), "MessagesScreen");
 const FinanceReportsScreen = lazyRouteComponent(
   () => import("@/screens/finance/FinanceReportsScreen"),
   "FinanceReportsScreen",
@@ -1273,6 +1274,7 @@ export const routeTree = rootRoute.addChildren([
     shellChild("/finance/settings", LedgerSettingsScreen),
     // F8: day-end, aging, staff collections and the maintenance matrix.
     shellChild("/finance/reports", FinanceReportsScreen),
+    shellChild("/messages", MessagesScreen),
     // F4: parts, stores and vans, purchases and the stock report.
     shellChild("/stock", StockScreen),
     shellChild("/my-collections", MyCollectionsScreen, async () => {
