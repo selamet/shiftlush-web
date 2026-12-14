@@ -38,6 +38,7 @@ const NO_POLICY = [
   // F7: the firm's SMS provider password. It is the provider's, not one of ours,
   // so our policy does not apply to it.
   "PatchedMessagingSettingsWriteRequest",
+  "PatchedEInvoiceSettingsWriteRequest",
 ];
 
 /**

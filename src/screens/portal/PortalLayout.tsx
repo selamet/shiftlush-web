@@ -47,6 +47,7 @@ export function PortalLayout() {
           <PortalNavLink to="/portal/faults" label={t("portal.nav.faults")} />
           <PortalNavLink to="/portal/quotes" label={t("portal.nav.quotes")} />
           <PortalNavLink to="/portal/reports" label={t("portal.nav.reports")} />
+          <PortalNavLink to="/portal/invoices" label={t("portal.nav.invoices")} />
           <button
             type="button"
             onClick={() =>

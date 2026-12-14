@@ -23,6 +23,7 @@ export type PortalFault = Schemas["PortalFault"];
 export type PortalFaultReport = Schemas["PortalFaultReportRequest"];
 export type PortalReport = Schemas["PortalReport"];
 export type PortalRepairQuote = Schemas["PortalRepairQuote"];
+export type PortalEInvoice = Schemas["PortalEInvoice"];
 
 /** A file a visit carries, as the portal describes it: enough to name it and fetch it. */
 export interface PortalFile {
@@ -42,6 +43,7 @@ export const portalKeys = {
   quotes: ["portal", "repair-quotes"] as const,
   faults: (params: ListParams) => ["portal", "faults", params] as const,
   reports: ["portal", "reports"] as const,
+  invoices: ["portal", "e-invoices"] as const,
 } as const;
 
 /** A customer's lifts fit in one page; a building manager is not paging through a fleet. */
@@ -164,4 +166,17 @@ export function portalRejectQuote(id: string, reason: string) {
 /** The quote as its A4 page, for the building's file. */
 export function portalQuotePdf(id: string): Promise<Blob> {
   return portalRequestFile(`/portal/repair-quotes/${id}/pdf/`);
+}
+
+/** F9: the customer's sent and accepted e-invoices. */
+export function portalEInvoicesQuery() {
+  return queryOptions({
+    queryKey: portalKeys.invoices,
+    queryFn: ({ signal }) =>
+      portal.api.get<Paginated<PortalEInvoice>>("/portal/e-invoices/", { query: ALL, signal }),
+  });
+}
+
+export function fetchPortalEInvoicePdf(id: string): Promise<Blob> {
+  return portalRequestFile(`/portal/e-invoices/${id}/pdf/`);
 }
