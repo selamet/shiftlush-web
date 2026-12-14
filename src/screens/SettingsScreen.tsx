@@ -31,6 +31,7 @@ import { NotificationPreferencesForm } from "@/components/settings/NotificationP
 import { DetailSkeleton, ListError } from "@/components/list/ListStates";
 import { ConfirmDialog } from "@/components/ui/confirm-dialog";
 import { canToggleMonthlyReports } from "@/lib/reports";
+import { AssistantSettingsSection } from "@/components/settings/AssistantSettingsSection";
 
 function Section({
   title,
@@ -219,6 +220,7 @@ function CompanyTab() {
         </a>
       )}
       <CompanyForm record={company.data} />
+      <AssistantSettingsSection />
     </>
   );
 }

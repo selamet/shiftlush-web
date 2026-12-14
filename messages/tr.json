@@ -959,6 +959,9 @@
     "CHECK_IN_EXISTS": "Bu iş için konum onayı zaten alınmış",
     "PROJECT_CLOSED": "Bu proje teslim edilmiş veya iptal edilmiş; artık değiştirilemez",
     "PROJECT_STAGE_NOT_ALLOWED": "Proje yalnızca sırayla ileri gider ve en son teslim edilir",
+    "ASSISTANT_NOT_SET_UP": "Asistan bu sunucuda henüz bağlanmadı",
+    "ASSISTANT_OFF": "Asistan firmanız için kapalı; sahip veya yönetici Ayarlar'dan açabilir",
+    "ASSISTANT_LIMIT_REACHED": "Firmanızın bu ayki asistan soru hakkı doldu",
     "SMS_NOT_SET_UP": "SMS hesabı henüz girilmemiş; önce SMS ayarlarını tamamlayın",
     "SMS_OPT_OUT_MISSING": "Ticari mesaj için SMS ayarlarında İYS ret satırı gerekli",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
@@ -3067,6 +3070,40 @@
       "instalmentLabel": "Açıklama",
       "dueDate": "Vade",
       "cancelReason": "İptal nedeni"
+    }
+  },
+  "assistant": {
+    "title": "Asistan",
+    "intro": "Firmanızın kayıtları hakkında soru sorun. Asistan yalnızca sizin görebildiğiniz kayıtlardan yanıt verir ve kullandığı kayıtları gösterir.",
+    "newChat": "Yeni sohbet",
+    "tryAsking": "Şunları sorabilirsiniz:",
+    "suggestions": {
+      "today": "Bugünün özeti",
+      "openFaults": "Açık arızalar hangileri?",
+      "maintenanceWeek": "Bu hafta bakımlar kimde?"
+    },
+    "thinking": "Yanıt hazırlanıyor…",
+    "question": "Sorunuz",
+    "placeholder": "Örneğin: Murat Demir carisinin bakiyesi ne?",
+    "send": "Sor",
+    "readOnly": "Asistan kayıtları yalnızca okur; değişiklikleri ilgili ekrandan yaparsınız.",
+    "remaining": "Bu ay {{count}} soru hakkı kaldı.",
+    "sourceTypes": {
+      "fault": "Arıza",
+      "customer": "Müşteri",
+      "planned_visit": "Planlı bakım"
+    },
+    "settings": {
+      "title": "Asistan",
+      "hint": "Açıldığında sorular ve yanıt için okunan kayıtlar (isimler, arıza açıklamaları, bakiyeler) yanıt üretmesi için yapay zekâ sağlayıcısına gönderilir. Asistan kayıtları yalnızca okur.",
+      "notConfigured": "Asistan bu sunucuda henüz bağlanmadı; açılamaz.",
+      "on": "Asistan açık",
+      "off": "Asistan kapalı",
+      "usage": "Bu ay {{used}} / {{limit}} soru kullanıldı.",
+      "saved": "Asistan ayarı kaydedildi",
+      "enableTitle": "Asistan açılsın mı?",
+      "enableBody": "Sorular ve yanıt için okunan kayıtlar yapay zekâ sağlayıcısına gönderilecek. Bunun KVKK aydınlatma metninizde yer aldığından emin olun.",
+      "enableConfirm": "Asistanı aç"
     }
   }
 }
