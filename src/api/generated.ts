@@ -4062,6 +4062,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/projects/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description New lifts and modernisations, from the quote to the handover. */
+        get: operations["projects_list"];
+        put?: never;
+        /** @description A project with its stages and, optionally, its payment schedule. */
+        post: operations["projects_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description New lifts and modernisations, from the quote to the handover. */
+        get: operations["projects_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** @description New lifts and modernisations, from the quote to the handover. */
+        patch: operations["projects_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/advance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Close the current stage and open the next. */
+        post: operations["projects_advance_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/cancel/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Stop the project; posted instalments are reversed. */
+        post: operations["projects_cancel_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/handover/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The lift is delivered and becomes an elevator in the building. */
+        post: operations["projects_handover_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/projects/{id}/step/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Plan a stage: its date, the person on it, a note. */
+        post: operations["projects_step_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/provinces/": {
         parameters: {
             query?: never;
@@ -6494,6 +6598,21 @@ export interface components {
             /** @default  */
             note: string;
         };
+        HandoverRequest: {
+            name?: string;
+            registration_number?: string;
+            brand?: string;
+            serial_number?: string;
+            ce_certificate_number?: string;
+            /** Format: date */
+            installation_date?: string | null;
+            /** Format: date */
+            commissioning_date?: string | null;
+            /** Format: date */
+            warranty_end_date?: string | null;
+            /** Format: date */
+            next_inspection_date?: string | null;
+        };
         ImportCellError: {
             /** @description The column's header; empty for the whole row. */
             column: string;
@@ -6626,6 +6745,13 @@ export interface components {
          * @enum {string}
          */
         InspectionResultLabel: "green" | "blue" | "yellow" | "red";
+        InstalmentWriteRequest: {
+            label: string;
+            /** Format: date */
+            due_date: string;
+            /** Format: decimal */
+            amount: string;
+        };
         /**
          * @description * `none` - None
          * @enum {string}
@@ -7189,9 +7315,10 @@ export interface components {
          *     * `reversal` - Reversal
          *     * `purchase` - Purchase
          *     * `note` - Cheque or note
+         *     * `project` - Project instalment
          * @enum {string}
          */
-        MovementSource: "invoice" | "invoice_cancel" | "collection" | "payment_out" | "manual" | "transfer" | "opening" | "reversal" | "purchase" | "note";
+        MovementSource: "invoice" | "invoice_cancel" | "collection" | "payment_out" | "manual" | "transfer" | "opening" | "reversal" | "purchase" | "note" | "project";
         Neighborhood: {
             /** Format: int64 */
             id: number;
@@ -8016,6 +8143,19 @@ export interface components {
                 total_pages: number;
             };
         };
+        PaginatedProjectList: {
+            results: components["schemas"]["Project"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
         PaginatedPurchaseList: {
             results: components["schemas"]["Purchase"][];
             pagination: {
@@ -8664,6 +8804,14 @@ export interface components {
             /** Format: date */
             planned_date?: string | null;
         };
+        PatchedProjectUpdateRequest: {
+            title?: string;
+            /** Format: uuid */
+            manager?: string | null;
+            /** Format: date */
+            planned_handover?: string | null;
+            notes?: string;
+        };
         /** @description A draft's terms. One of `elevator` or `nonconformity` on create. */
         PatchedRepairQuoteWriteRequest: {
             /** Format: uuid */
@@ -9203,6 +9351,107 @@ export interface components {
          * @enum {string}
          */
         PricingTypeEnum: "per_elevator" | "flat";
+        Project: {
+            /** Format: uuid */
+            readonly id: string;
+            /** Format: uuid */
+            readonly customer: string;
+            readonly customer_name: string;
+            /** Format: uuid */
+            readonly building: string;
+            readonly building_name: string;
+            readonly kind: components["schemas"]["ProjectKind"];
+            readonly title: string;
+            readonly stage: components["schemas"]["ProjectStage"];
+            readonly status: components["schemas"]["ProjectStatus"];
+            /** Format: uuid */
+            readonly manager: string | null;
+            readonly manager_name: string;
+            readonly currency: string;
+            /** Format: decimal */
+            readonly amount: string;
+            /** Format: date */
+            readonly planned_handover: string | null;
+            /** Format: date */
+            readonly handed_over_on: string | null;
+            /** Format: uuid */
+            readonly elevator: string | null;
+            readonly elevator_name: string;
+            readonly notes: string;
+            readonly cancel_reason: string;
+            readonly steps: components["schemas"]["ProjectStep"][];
+            readonly instalments: components["schemas"]["ProjectInstalment"][];
+            /** Format: date-time */
+            readonly created_at: string;
+        };
+        ProjectCancelRequest: {
+            reason: string;
+        };
+        ProjectInstalment: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly label: string;
+            /** Format: date */
+            readonly due_date: string;
+            /** Format: decimal */
+            readonly amount: string;
+            /** Format: date */
+            readonly posted_on: string | null;
+        };
+        /**
+         * @description * `installation` - New installation
+         *     * `modernisation` - Modernisation
+         * @enum {string}
+         */
+        ProjectKind: "installation" | "modernisation";
+        /**
+         * @description * `quote` - Quote
+         *     * `contract` - Contract
+         *     * `design` - Design and permit
+         *     * `manufacture` - Manufacture and order
+         *     * `installation` - Installation
+         *     * `testing` - Testing and CE
+         *     * `handover` - Handover
+         * @enum {string}
+         */
+        ProjectStage: "quote" | "contract" | "design" | "manufacture" | "installation" | "testing" | "handover";
+        /**
+         * @description * `active` - Active
+         *     * `handed_over` - Handed over
+         *     * `cancelled` - Cancelled
+         * @enum {string}
+         */
+        ProjectStatus: "active" | "handed_over" | "cancelled";
+        ProjectStep: {
+            readonly stage: components["schemas"]["ProjectStage"];
+            /** Format: date */
+            readonly planned_on: string | null;
+            /** Format: date */
+            readonly done_on: string | null;
+            /** Format: uuid */
+            readonly responsible: string | null;
+            readonly responsible_name: string;
+            readonly note: string;
+        };
+        ProjectWriteRequest: {
+            /** Format: uuid */
+            customer: string;
+            /** Format: uuid */
+            building: string;
+            kind: components["schemas"]["ProjectKind"];
+            title: string;
+            /** Format: uuid */
+            manager?: string | null;
+            currency?: string;
+            /** Format: decimal */
+            amount?: string;
+            /** Format: date */
+            planned_handover?: string | null;
+            /** Format: uuid */
+            elevator?: string | null;
+            notes?: string;
+            instalments?: components["schemas"]["InstalmentWriteRequest"][];
+        };
         /**
          * @description * `none` - None
          *     * `netgsm` - Netgsm
@@ -9756,6 +10005,14 @@ export interface components {
             /** @description Each address the statement was sent to. */
             recipients: string[];
         };
+        StepWriteRequest: {
+            stage: components["schemas"]["ProjectStage"];
+            /** Format: date */
+            planned_on?: string | null;
+            /** Format: uuid */
+            responsible?: string | null;
+            note?: string;
+        };
         StockLevel: {
             /** Format: uuid */
             readonly id: string;
@@ -10211,6 +10468,8 @@ export interface components {
          *     * `EINVOICE_REFUSED` - The e-invoice integrator refused the request or could not be reached
          *     * `EINVOICE_NOT_CANCELLABLE` - This e-invoice can no longer be cancelled from here
          *     * `CHECK_IN_EXISTS` - This visit or fault already has a location check-in
+         *     * `PROJECT_CLOSED` - This project is handed over or cancelled and can no longer change
+         *     * `PROJECT_STAGE_NOT_ALLOWED` - A project only moves forward, one stage at a time, and is handed over last
          *     * `PART_USE_CLOSED` - Parts can no longer be added to or taken off this job
          *     * `ALREADY_REVERSED` - This document has already been cancelled
          *     * `LINK_ALREADY_REVOKED` - This document link has already been revoked
@@ -10228,7 +10487,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "SMS_NOT_SET_UP" | "SMS_OPT_OUT_MISSING" | "NOTE_MOVE_NOT_ALLOWED" | "EINVOICE_NOT_SET_UP" | "EINVOICE_REFUSED" | "EINVOICE_NOT_CANCELLABLE" | "CHECK_IN_EXISTS" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "SMS_NOT_SET_UP" | "SMS_OPT_OUT_MISSING" | "NOTE_MOVE_NOT_ALLOWED" | "EINVOICE_NOT_SET_UP" | "EINVOICE_REFUSED" | "EINVOICE_NOT_CANCELLABLE" | "CHECK_IN_EXISTS" | "PROJECT_CLOSED" | "PROJECT_STAGE_NOT_ALLOWED" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -16942,6 +17201,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QrSvg"];
+                };
+            };
+        };
+    };
+    projects_list: {
+        parameters: {
+            query?: {
+                customer?: string;
+                /**
+                 * @description * `installation` - New installation
+                 *     * `modernisation` - Modernisation
+                 */
+                kind?: "installation" | "modernisation";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `quote` - Quote
+                 *     * `contract` - Contract
+                 *     * `design` - Design and permit
+                 *     * `manufacture` - Manufacture and order
+                 *     * `installation` - Installation
+                 *     * `testing` - Testing and CE
+                 *     * `handover` - Handover
+                 */
+                stage?: ("contract" | "design" | "handover" | "installation" | "manufacture" | "quote" | "testing")[];
+                /**
+                 * @description * `active` - Active
+                 *     * `handed_over` - Handed over
+                 *     * `cancelled` - Cancelled
+                 */
+                status?: ("active" | "cancelled" | "handed_over")[];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedProjectList"];
+                };
+            };
+        };
+    };
+    projects_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description The same key with the same body answers what the first request did. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectWriteRequest"];
+                "multipart/form-data": components["schemas"]["ProjectWriteRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this project. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this project. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedProjectUpdateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedProjectUpdateRequest"];
+                "multipart/form-data": components["schemas"]["PatchedProjectUpdateRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_advance_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this project. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_cancel_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this project. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProjectCancelRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["ProjectCancelRequest"];
+                "multipart/form-data": components["schemas"]["ProjectCancelRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_handover_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this project. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["HandoverRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HandoverRequest"];
+                "multipart/form-data": components["schemas"]["HandoverRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
+                };
+            };
+        };
+    };
+    projects_step_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this project. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["StepWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["StepWriteRequest"];
+                "multipart/form-data": components["schemas"]["StepWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Project"];
                 };
             };
         };
