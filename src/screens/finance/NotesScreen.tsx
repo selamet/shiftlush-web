@@ -409,7 +409,7 @@ function MoveNote({ note, onClose }: { note: Note; onClose: () => void }) {
               value={cash}
               onChange={setCash}
               required
-              options={(cashAccounts.data ?? [])
+              options={(cashAccounts.data?.results ?? [])
                 .filter((one) => one.kind !== "notes" && one.currency === note.currency && one.is_active)
                 .map((one) => ({ value: one.id, label: one.name }))}
             />

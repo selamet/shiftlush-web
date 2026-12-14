@@ -1,5 +1,5 @@
 import {
-  ScrollText,
+  Banknote,
   MessageSquareText,
   House,
   HandCoins,
@@ -234,7 +234,7 @@ export const NAV_GROUPS: NavGroup[] = [
         // F6: cheques and notes, by due date. The books' people only.
         to: "/finance/notes",
         labelKey: "notes.title",
-        icon: ScrollText,
+        icon: Banknote,
         roles: ["owner", "admin", "accountant"],
       },
       {

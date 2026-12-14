@@ -516,7 +516,7 @@ export function notificationTarget(
 ):
   | { to: "/contracts/$id" | "/elevators/$id"; params: { id: string } }
   | { to: "/faults/$id" | "/maintenance-visits/$id"; params: { id: string } }
-  | { to: "/today" | "/billing" | "/stock"; params?: undefined }
+  | { to: "/today" | "/billing" | "/stock" | "/finance/notes"; params?: undefined }
   | { to: "/reports"; params?: undefined; search: { period?: string } }
   | null {
   if (notification.subject_type === "plan") return { to: "/today" };
