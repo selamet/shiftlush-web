@@ -1,5 +1,6 @@
 import {
   House,
+  HandCoins,
   Building2,
   Users,
   LayoutGrid,
@@ -108,6 +109,12 @@ export const NAV_GROUPS: NavGroup[] = [
         labelKey: "fault.mine",
         icon: Wrench,
         roles: ["technician"],
+      },
+      {
+        to: "/my-collections",
+        labelKey: "fieldCollection.mine",
+        icon: HandCoins,
+        roles: ["technician", "operations"],
       },
       {
         // The board. The technician sees it too — narrowed by the server to

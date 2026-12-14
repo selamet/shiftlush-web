@@ -352,7 +352,8 @@
       "deliveredWithGaps": "Gönderildi, fotoğraf eksik"
     },
     "kind": {
-      "maintenance-visit": "Bakım kaydı"
+      "maintenance-visit": "Bakım kaydı",
+      "field-collection": "Tahsilat"
     },
     "indicatorGaps": "Eksik fotoğraflı kayıt ({{count}})",
     "photosSkipped": "Kayıt gönderildi ama {{count}} fotoğraf sunucu tarafından kabul edilmedi:",
@@ -2286,7 +2287,12 @@
       "out": "Çıkış",
       "openAccount": "Cariyi aç",
       "newer": "Daha yeni",
-      "older": "Daha eski"
+      "older": "Daha eski",
+      "pocketOf": "Cep kasası · {{name}}",
+      "takeHandover": "Teslim al",
+      "handoverTitle": "Teslim al · {{name}}",
+      "handoverIntro": "Teknisyenin cebindeki {{amount}} merkez kasaya geçer. Daha az saydıysanız tutarı düzeltin.",
+      "handoverDone": "Nakit kasaya alındı."
     },
     "suppliers": {
       "title": "Tedarikçiler",
@@ -2312,7 +2318,11 @@
       "openingFor": "Açılış bakiyesi",
       "forAccount": "Cari",
       "forCash": "Kasa / banka",
-      "enterOpening": "Açılış gir"
+      "enterOpening": "Açılış gir",
+      "limitTitle": "Sahada tahsilat sınırı",
+      "limitIntro": "Teknisyenin tek seferde alabileceği en yüksek tutar. Boş bırakırsanız sınır yoktur.",
+      "limit": "En yüksek tutar (TRY)",
+      "limitHint": "Boş: sınır yok"
     },
     "fields": {
       "name": "Ad",
@@ -2457,5 +2467,21 @@
         "done": "Açılış bakiyesi kaydedildi."
       }
     }
+  },
+  "fieldCollection": {
+    "title": "Tahsilat al · {{name}}",
+    "submit": "Tahsilatı kaydet",
+    "done": "Tahsilat kaydedildi.",
+    "queued": "Bağlantı yok. Tahsilat cihazda bekliyor, bağlantı gelince gönderilecek.",
+    "toPocket": "Nakit sizin cebinize yazılır; ofise teslim edince kasaya geçer.",
+    "toOffice": "Havale ve kart doğrudan firmanın kasasına yazılır.",
+    "mine": "Tahsilatlarım",
+    "mineIntro": "Aldığınız tahsilatlar ve makbuzları. Nakit, ofise teslim edene kadar cebinizde görünür.",
+    "inPocket": "Cebimdeki nakit",
+    "empty": "Henüz tahsilat almadınız.",
+    "cancelled": "İptal",
+    "receipt": "Makbuz",
+    "restricted": "Tahsilat rolünüzde görünmüyor",
+    "today": "Bugün {{count}} tahsilat"
   }
 }

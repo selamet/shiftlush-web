@@ -7,6 +7,8 @@ import { elevatorKeys, visitKeys, type MaintenanceVisitWrite } from "@/api/queri
 import type { Sender } from "@/lib/outbox";
 import { useOutboxDriver, useOutboxEntries } from "@/lib/use-outbox";
 import { sendVisit } from "@/lib/visit-outbox";
+import { sendFieldCollection } from "@/lib/field-collection-outbox";
+import { ledgerKeys } from "@/api/ledger-queries";
 import { cn } from "@/lib/utils";
 
 /**
@@ -24,6 +26,14 @@ export function useOutboxSender(): Sender {
   const queryClient = useQueryClient();
   return useCallback<Sender>(
     async (entry, saveProgress) => {
+      if (entry.kind === "field-collection") {
+        await sendFieldCollection(entry, saveProgress);
+        await Promise.all([
+          queryClient.invalidateQueries({ queryKey: ledgerKeys.all }),
+          queryClient.invalidateQueries({ queryKey: ["customers"] }),
+        ]);
+        return;
+      }
       await sendVisit(entry, saveProgress);
       const body = entry.body as MaintenanceVisitWrite;
       await Promise.all([

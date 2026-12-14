@@ -83,11 +83,13 @@ import {
 import { canManagePortal } from "@/lib/portal";
 import { canUseBilling } from "@/lib/billing";
 import { canReadQuotes } from "@/lib/quotes";
-import { canReadLedger, defaultStatementRange } from "@/lib/ledger";
+import { canCollectInField, canReadLedger, defaultStatementRange } from "@/lib/ledger";
 import {
   cashAccountsQuery,
   cashMovementsQuery,
+  fieldCollectionsQuery,
   financeSummaryQuery,
+  pocketQuery,
   ledgerAccountQuery,
   ledgerAccountsQuery,
   statementQuery,
@@ -378,6 +380,10 @@ const CashAccountMovementsScreen = lazyRouteComponent(
 const SuppliersScreen = lazyRouteComponent(
   () => import("@/screens/finance/SuppliersScreen"),
   "SuppliersScreen",
+);
+const MyCollectionsScreen = lazyRouteComponent(
+  () => import("@/screens/finance/MyCollectionsScreen"),
+  "MyCollectionsScreen",
 );
 const LedgerSettingsScreen = lazyRouteComponent(
   () => import("@/screens/finance/LedgerSettingsScreen"),
@@ -1083,6 +1089,16 @@ export const routeTree = rootRoute.addChildren([
       await queryClient.ensureQueryData(suppliersQuery());
     }),
     shellChild("/finance/settings", LedgerSettingsScreen),
+    shellChild("/my-collections", MyCollectionsScreen, async () => {
+      const user = sessionOverride ? null : await ensureSession();
+      const role = sessionOverride ? sessionOverride.role : user?.role;
+      const userId = sessionOverride ? sessionOverride.userId : user?.id;
+      if (!userId || !canCollectInField(role ?? null)) return;
+      await Promise.all([
+        queryClient.ensureQueryData(pocketQuery()),
+        queryClient.ensureQueryData(fieldCollectionsQuery({ page: 1, page_size: 25, collected_by: userId })),
+      ]);
+    }),
     shellChild(
       "/repair-quotes",
       RepairQuoteListScreen,

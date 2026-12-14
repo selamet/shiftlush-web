@@ -12,6 +12,7 @@ import {
 import { errorMessage } from "@/api/errors";
 import { toDisplay, todayIso } from "@/lib/date";
 import { formatMoney } from "@/lib/format";
+import { parseMoneyInput } from "@/lib/money";
 import { enumLabel } from "@/lib/i18n";
 import { canAdminLedger } from "@/lib/ledger";
 import { useSession } from "@/lib/session";
@@ -21,7 +22,7 @@ import { DetailSkeleton } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/ui/date-picker";
-import { Field } from "@/components/ui/field";
+import { Field, Input } from "@/components/ui/field";
 import { SearchableSelect } from "@/components/ui/searchable-select";
 import { Segmented } from "@/components/ui/segmented";
 
@@ -43,9 +44,11 @@ export function LedgerSettingsScreen() {
   const [side, setSide] = useState<"account" | "cash">("account");
   const [picked, setPicked] = useState("");
   const [opening, setOpening] = useState(false);
+  const [limit, setLimit] = useState<string | null>(null);
 
   const save = useMutation({
-    mutationFn: (value: string | null) => updateLedgerSettings({ closed_through: value }),
+    mutationFn: (body: { closed_through?: string | null; field_collection_limit?: string | null }) =>
+      updateLedgerSettings(body),
     onSuccess: async () => {
       toast.success(t("ledger.settings.saved"));
       setClosed(null);
@@ -58,6 +61,7 @@ export function LedgerSettingsScreen() {
   if (settings.isPending) return <DetailSkeleton />;
 
   const current = settings.data?.closed_through ?? "";
+  const currentLimit = settings.data?.field_collection_limit ?? null;
   const value = closed ?? current;
   const accountRows = accounts.data?.results ?? [];
   const cashRows = (cash.data?.results ?? []).filter((one) => one.is_active);
@@ -80,14 +84,42 @@ export function LedgerSettingsScreen() {
           <Field label={t("ledger.settings.closedThrough")} htmlFor="closed-through" bindChild={false}>
             <DatePicker id="closed-through" value={value} onChange={setClosed} max={todayIso()} className="w-44" />
           </Field>
-          <Button disabled={save.isPending || value === current} onClick={() => save.mutate(value || null)}>
+          <Button disabled={save.isPending || value === current} onClick={() => save.mutate({ closed_through: value || null })}>
             {t("common.save")}
           </Button>
           {current && (
-            <Button variant="ghost" disabled={save.isPending} onClick={() => save.mutate(null)}>
+            <Button variant="ghost" disabled={save.isPending} onClick={() => save.mutate({ closed_through: null })}>
               {t("ledger.settings.reopen")}
             </Button>
           )}
+        </div>
+      </section>
+
+      <section className="flex flex-col gap-3 rounded-lg border border-border-subtle bg-card p-4">
+        <h2 className="text-cardtitle">{t("ledger.settings.limitTitle")}</h2>
+        <p className="text-help text-muted-foreground">{t("ledger.settings.limitIntro")}</p>
+        <div className="flex flex-wrap items-end gap-2">
+          <Field label={t("ledger.settings.limit")} htmlFor="field-limit" hint={t("ledger.settings.limitHint")}>
+            <Input
+              inputMode="decimal"
+              className="w-44"
+              value={limit ?? (currentLimit ? currentLimit.replace(".", ",") : "")}
+              onChange={(event) => setLimit(event.target.value)}
+            />
+          </Field>
+          <Button
+            disabled={save.isPending || limit === null}
+            onClick={() => {
+              const parsed = limit ? parseMoneyInput(limit) : null;
+              if (limit && (!parsed || Number(parsed) <= 0)) {
+                toast.error(t("ledger.dialog.amountInvalid"));
+                return;
+              }
+              save.mutate({ field_collection_limit: parsed }, { onSuccess: () => setLimit(null) });
+            }}
+          >
+            {t("common.save")}
+          </Button>
         </div>
       </section>
 
