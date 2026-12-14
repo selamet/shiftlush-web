@@ -1112,6 +1112,84 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/document-links/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Protects whichever `create` a viewset actually ends up running.
+         *
+         *     The decorator alone protects the method it is written on. A viewset that
+         *     writes its own `create` — the usual reason being that the record is not a
+         *     plain row — replaces that method with an unprotected one, and nothing about
+         *     the class says so. The endpoint then accepts `Idempotency-Key` the way any
+         *     endpoint accepts any header, and ignores it: the invisible failure, one
+         *     viewset later.
+         *
+         *     Hooking subclass creation turns "remember the decorator" into "declare the
+         *     exemption". Anything that inherits this gets its create wrapped, including a
+         *     subclass several levels down that overrides an already-protected one.
+         */
+        get: operations["document_links_list"];
+        put?: never;
+        /** @description The record's live link; a new one only when it has none. Answers 201 either way. */
+        post: operations["document_links_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-links/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Protects whichever `create` a viewset actually ends up running.
+         *
+         *     The decorator alone protects the method it is written on. A viewset that
+         *     writes its own `create` — the usual reason being that the record is not a
+         *     plain row — replaces that method with an unprotected one, and nothing about
+         *     the class says so. The endpoint then accepts `Idempotency-Key` the way any
+         *     endpoint accepts any header, and ignores it: the invisible failure, one
+         *     viewset later.
+         *
+         *     Hooking subclass creation turns "remember the decorator" into "declare the
+         *     exemption". Anything that inherits this gets its create wrapped, including a
+         *     subclass several levels down that overrides an already-protected one.
+         */
+        get: operations["document_links_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/document-links/{id}/revoke/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Stops the link opening, at once. `409 LINK_ALREADY_REVOKED` the second time. */
+        post: operations["document_links_revoke_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/elevators/": {
         parameters: {
             query?: never;
@@ -1389,6 +1467,23 @@ export interface paths {
          *     invoice line arrives priced.
          */
         post: operations["faults_close_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/faults/{id}/report.pdf/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The A4 service report (F3). `503` where the renderer is not installed. */
+        get: operations["faults_report.pdf_retrieve"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -3520,6 +3615,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/public/documents/{token}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Open a shared document, without an account */
+        get: operations["public_documents_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/public/documents/{token}/document.pdf": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** The shared document's PDF, without an account */
+        get: operations["public_documents_document.pdf_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/public/elevators/{qr_token}/faults/": {
         parameters: {
             query?: never;
@@ -3873,10 +4002,6 @@ export interface components {
              * @description What this collection pays of it.
              */
             amount: string;
-        };
-        AssignRequest: {
-            /** Format: uuid */
-            technician: string;
         };
         AssignedCustomersRequest: {
             customer_ids: string[];
@@ -4758,6 +4883,40 @@ export interface components {
             /** Format: int64 */
             readonly province_id: number;
             name: string;
+        };
+        /**
+         * @description * `visit` - Maintenance visit form
+         *     * `fault` - Fault service report
+         * @enum {string}
+         */
+        DocumentKind: "visit" | "fault";
+        /**
+         * @description Exactly one of `visit` and `fault`. Both are resolved within what the
+         *     caller may see: a scoped technician's customers only.
+         */
+        DocumentLinkCreateRequest: {
+            /** Format: uuid */
+            visit?: string;
+            /** Format: uuid */
+            fault?: string;
+        };
+        DocumentLinkRead: {
+            /** Format: uuid */
+            readonly id: string;
+            kind: components["schemas"]["DocumentKind"];
+            /** Format: uuid */
+            visit?: string | null;
+            /** Format: uuid */
+            fault?: string | null;
+            readonly url: string;
+            /** Format: date-time */
+            expires_at: string;
+            /** Format: date-time */
+            revoked_at?: string | null;
+            readonly is_live: boolean;
+            /** Format: date-time */
+            readonly created_at: string;
+            readonly created_by_name: string;
         };
         /**
          * @description * `automatic_center` - Automatic centre opening
@@ -5789,6 +5948,8 @@ export interface components {
             readonly technician_signature_status: components["schemas"]["TechnicianSignatureStatusEnum"];
             /** @description signed, pending (marked signed, image not arrived yet) or none. */
             readonly technician_signature_state: components["schemas"]["TechnicianSignatureStateEnum"];
+            readonly rating: number | null;
+            readonly rating_comment: string;
             /** @description The faults opened from this visit (POST /faults/ with source_visit). */
             readonly opened_faults: components["schemas"]["OpenedFault"][];
             /** Format: date-time */
@@ -5853,6 +6014,10 @@ export interface components {
              *     * `signed` - Signed
              */
             technician_signature_status?: components["schemas"]["TechnicianSignatureStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description The building's rating of the visit, 1 to 5 (F3). Optional. */
+            rating?: number | null;
+            /** @description The building's comment, with the rating. Optional. */
+            rating_comment?: string;
         };
         /** @description What every document takes: an amount and a business date. */
         ManualEntryCreateRequest: {
@@ -6263,6 +6428,19 @@ export interface components {
         };
         PaginatedCustomerReportReadList: {
             results: components["schemas"]["CustomerReportRead"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
+        PaginatedDocumentLinkReadList: {
+            results: components["schemas"]["DocumentLinkRead"][];
             pagination: {
                 /** @example 1 */
                 page: number;
@@ -6929,6 +7107,10 @@ export interface components {
              *     * `signed` - Signed
              */
             technician_signature_status?: components["schemas"]["TechnicianSignatureStatusEnum"] | components["schemas"]["BlankEnum"];
+            /** @description The building's rating of the visit, 1 to 5 (F3). Optional. */
+            rating?: number | null;
+            /** @description The building's comment, with the rating. Optional. */
+            rating_comment?: string;
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -7482,6 +7664,28 @@ export interface components {
             /** Format: int64 */
             id: number;
             name: string;
+        };
+        /** @description What the public page shows: the document's summary and its PDF. */
+        PublicDocument: {
+            kind: components["schemas"]["DocumentKind"];
+            company_name: string;
+            company_phone: string;
+            customer_name: string;
+            building_name: string;
+            elevator_name: string;
+            /** Format: date */
+            date: string;
+            /** @description The fault's reference; blank for a visit. */
+            reference: string;
+            technician_name: string;
+            status: string;
+            /** @description The visit's notes or the fault's resolution. */
+            summary: string;
+            rating: number | null;
+            /** Format: date-time */
+            expires_at: string;
+            /** @description The PDF's path under the API root. */
+            pdf_path: string;
         };
         PublicFaultReceipt: {
             /** @description Six characters to quote when calling about the fault. Nothing else is returned. */
@@ -8164,6 +8368,7 @@ export interface components {
          *     * `CURRENCY_MISMATCH` - The amount's currency differs from its account's or its cash account's
          *     * `PERIOD_CLOSED` - The date falls in a period the firm has closed
          *     * `ALREADY_REVERSED` - This document has already been cancelled
+         *     * `LINK_ALREADY_REVOKED` - This document link has already been revoked
          *     * `INVOICE_HAS_COLLECTIONS` - Collections are applied to this invoice; cancel them first
          *     * `OVERPAYMENT_ON_INVOICE` - The amount applied exceeds the invoice's remaining balance
          *     * `INVALID_CREDENTIALS` - E-mail or password is incorrect
@@ -8178,7 +8383,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -10031,6 +10236,108 @@ export interface operations {
             };
         };
     };
+    document_links_list: {
+        parameters: {
+            query?: {
+                fault?: string;
+                /**
+                 * @description * `visit` - Maintenance visit form
+                 *     * `fault` - Fault service report
+                 */
+                kind?: "fault" | "visit";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                visit?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedDocumentLinkReadList"];
+                };
+            };
+        };
+    };
+    document_links_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["DocumentLinkCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["DocumentLinkCreateRequest"];
+                "multipart/form-data": components["schemas"]["DocumentLinkCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLinkRead"];
+                };
+            };
+        };
+    };
+    document_links_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this document link. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLinkRead"];
+                };
+            };
+        };
+    };
+    document_links_revoke_create: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this document link. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DocumentLinkRead"];
+                };
+            };
+        };
+    };
     elevators_list: {
         parameters: {
             query?: {
@@ -10409,13 +10716,7 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AssignRequest"];
-                "application/x-www-form-urlencoded": components["schemas"]["AssignRequest"];
-                "multipart/form-data": components["schemas"]["AssignRequest"];
-            };
-        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -10472,6 +10773,28 @@ export interface operations {
                 "multipart/form-data": components["schemas"]["CloseRequest"];
             };
         };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FaultRead"];
+                };
+            };
+        };
+    };
+    "faults_report.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this fault. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
         responses: {
             200: {
                 headers: {
@@ -13913,6 +14236,62 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["Province"][];
                 };
+            };
+        };
+    };
+    public_documents_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PublicDocument"];
+                };
+            };
+            /** @description No such link. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    "public_documents_document.pdf_retrieve": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                token: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+            /** @description No response body */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
         };
     };

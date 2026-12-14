@@ -107,6 +107,9 @@ const PATHS = [
   // which is the branch worth asserting: it must still offer a way through.
   "/q/qr-demo-token",
   "/q/qr-unknown-token",
+  // F3: a shared document opens without an account; a revoked one says so.
+  "/d/doc-demo-token",
+  "/d/doc-revoked-token",
   "/users",
   "/users/invite",
   // Three colleagues on purpose. Each one puts a different set of controls on
@@ -256,6 +259,8 @@ const EXPECT = {
   // and the screen has to turn that into something a person can act on rather
   // than into a raw error.
   "/q/qr-unknown-token": ["Bu QR bir asansöre çözümlenmedi", "Kimlik numarasıyla bul"],
+  "/d/doc-demo-token": ["Bakım formu", "Sol asansör", "Yükseliş Asansör"],
+  "/d/doc-revoked-token": "Bu belge artık açık değil",
   "/buildings": "Blok",
   "/complexes": "Dadaş Konakları",
   // The blocks inside the estate, not the estate's own name: this asserts the

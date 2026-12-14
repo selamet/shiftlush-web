@@ -14,6 +14,7 @@ import { formatDateTime } from "@/lib/format";
 import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
+import { DocumentShareCard } from "@/components/documents/DocumentShareCard";
 import { cn } from "@/lib/utils";
 import {
   attentionCount,
@@ -129,6 +130,15 @@ export function VisitDetailScreen() {
     [t("visit.fields.checked"), <span className="tnum">{visit.items.length}</span>],
     [t("visit.fields.recordedAt"), <span className="tnum">{formatDateTime(visit.created_at)}</span>],
   ];
+  // F3: what the building thought of it, when they said.
+  if (visit.rating !== null) {
+    facts.push([
+      t("visit.rating.shown"),
+      <span className="tnum">
+        {visit.rating} / 5{visit.rating_comment ? ` · ${visit.rating_comment}` : ""}
+      </span>,
+    ]);
+  }
 
   return (
     <div className="mx-auto flex w-full max-w-3xl flex-col gap-4 p-4 md:p-6">
@@ -178,6 +188,7 @@ export function VisitDetailScreen() {
             />
           </div>
         )}
+        {visit.status === "completed" && <DocumentShareCard record={{ visit: visit.id }} />}
       </div>
 
       {/* Up here rather than beside the photos: it is what the person arriving

@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import type { MaintenanceVisitStatus } from "@/api/enums";
 import { enumLabel } from "@/lib/i18n";
 import { SIGNER_ROLES, type SignatureAnswer, type SignatureChoice, type SignerRole } from "@/lib/signature";
-import { Field, Input } from "@/components/ui/field";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import { Segmented } from "@/components/ui/segmented";
 import { SignaturePad, type SignaturePadHandle } from "@/components/visits/SignaturePad";
 
@@ -73,6 +73,27 @@ export function SignatureStep({
             />
             {errors.signer_role && <p className="text-help text-destructive">{errors.signer_role}</p>}
           </div>
+          <div className="flex flex-col gap-1">
+            <Segmented
+              name="rating"
+              label={t("visit.rating.label")}
+              options={[1, 2, 3, 4, 5].map((value) => ({ value: String(value), label: String(value) }))}
+              value={answer.rating === null ? undefined : String(answer.rating)}
+              onChange={(value: string) => set({ rating: Number(value) })}
+            />
+            <p className="text-help text-muted-foreground">{t("visit.rating.hint")}</p>
+          </div>
+          {answer.rating !== null && (
+            <Field label={t("visit.rating.comment")} htmlFor="visit-rating-comment">
+              <Textarea
+                id="visit-rating-comment"
+                value={answer.comment}
+                maxLength={1000}
+                rows={2}
+                onChange={(event) => set({ comment: event.target.value })}
+              />
+            </Field>
+          )}
           <p className="text-help text-muted-foreground">{t("visit.signature.privacy")}</p>
         </div>
       )}

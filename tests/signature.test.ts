@@ -4,7 +4,14 @@
 import { describe, expect, it } from "vitest";
 import { EMPTY_SIGNATURE, signatureBlocker, signatureFields, type SignatureAnswer } from "@/lib/signature";
 
-const signed: SignatureAnswer = { choice: "signed", name: "Ayşe Yılmaz", role: "manager", hasInk: true };
+const signed: SignatureAnswer = {
+  choice: "signed",
+  name: "Ayşe Yılmaz",
+  role: "manager",
+  hasInk: true,
+  rating: null,
+  comment: "",
+};
 
 describe("signatureBlocker", () => {
   it("asks a completed visit for an answer", () => {
@@ -38,5 +45,19 @@ describe("signatureFields", () => {
   it("sends only the reason otherwise, and nothing with no answer", () => {
     expect(signatureFields({ ...signed, choice: "declined" }, "x")).toEqual({ signature_status: "declined" });
     expect(signatureFields(EMPTY_SIGNATURE, "x")).toEqual({});
+  });
+});
+
+describe("the building's rating (F3)", () => {
+  it("is sent with the signature when given, and left out otherwise", () => {
+    const at = "2026-12-14T10:00:00Z";
+    expect(signatureFields(signed, at)).not.toHaveProperty("rating");
+    expect(signatureFields({ ...signed, rating: 4, comment: "  Quick  " }, at)).toMatchObject({
+      rating: 4,
+      rating_comment: "Quick",
+    });
+    expect(signatureFields({ ...signed, choice: "declined", rating: 2 }, at)).toEqual({
+      signature_status: "declined",
+    });
   });
 });
