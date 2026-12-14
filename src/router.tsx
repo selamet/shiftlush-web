@@ -427,6 +427,7 @@ const MyCollectionsScreen = lazyRouteComponent(
   "MyCollectionsScreen",
 );
 const NotesScreen = lazyRouteComponent(() => import("@/screens/finance/NotesScreen"), "NotesScreen");
+const CheckInsScreen = lazyRouteComponent(() => import("@/screens/CheckInsScreen"), "CheckInsScreen");
 const MessagesScreen = lazyRouteComponent(() => import("@/screens/messaging/MessagesScreen"), "MessagesScreen");
 const FinanceReportsScreen = lazyRouteComponent(
   () => import("@/screens/finance/FinanceReportsScreen"),
@@ -1284,6 +1285,8 @@ export const routeTree = rootRoute.addChildren([
     // F8: day-end, aging, staff collections and the maintenance matrix.
     shellChild("/finance/reports", FinanceReportsScreen),
     shellChild("/finance/notes", NotesScreen),
+    // F10: the office's list of location check-ins.
+    shellChild("/check-ins", CheckInsScreen),
     shellChild("/messages", MessagesScreen),
     // F4: parts, stores and vans, purchases and the stock report.
     shellChild("/stock", StockScreen),

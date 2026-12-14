@@ -956,6 +956,7 @@
     "SIGNATURE_CANNOT_BE_DELETED": "Bakım imzası kalıcıdır ve silinemez",
     "ADDRESS_EMPTY": "Adres için mahalle, sokak, numara veya tarif alanlarından en az biri doldurulmalı.",
     "MONTHLY_REPORT_NEEDS_EMAIL": "Aylık rapor e-postayla gönderilir; e-posta adresi olmayan kişi raporu alamaz",
+    "CHECK_IN_EXISTS": "Bu iş için konum onayı zaten alınmış",
     "SMS_NOT_SET_UP": "SMS hesabı henüz girilmemiş; önce SMS ayarlarını tamamlayın",
     "SMS_OPT_OUT_MISSING": "Ticari mesaj için SMS ayarlarında İYS ret satırı gerekli",
     "REPORT_NO_RECIPIENT": "Bu müşteride aylık raporu alan kimse yok. Önce bir iletişim kişisini “Aylık raporu alır” olarak işaretleyin",
@@ -2973,6 +2974,23 @@
       "senderAlias": "Gönderici etiketi",
       "senderAliasHint": "Entegratörün verdiği GB etiketi (ör. urn:mail:defaultgb@firma.com).",
       "saved": "e-Fatura ayarları kaydedildi."
+    }
+  },
+  "checkIns": {
+    "title": "Konum onayları",
+    "intro": "Teknisyen bakımı kaydettiğinde veya arızaya vardığında telefonun nerede olduğu. Binanın konumuna göre değerlendirilir.",
+    "show": "Göster",
+    "all": "Tümü",
+    "empty": "Bu filtreye uyan konum onayı yok.",
+    "restricted": "Konum onayları",
+    "verdicts": {
+      "away": "Binadan uzakta",
+      "unknown": "Belirlenemedi",
+      "on_site": "Binada"
+    },
+    "subjects": {
+      "visit": "Bakım",
+      "fault": "Arızaya varış"
     }
   }
 }

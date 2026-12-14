@@ -13,6 +13,7 @@
  */
 import { queryOptions } from "@tanstack/react-query";
 import { api, requestFile } from "@/api/client";
+import { checkInQuietly } from "@/lib/check-in";
 // Router endpoints carry a trailing slash and the auth endpoints do not — that
 // is what the contract declares, and it is not cosmetic. Django's APPEND_SLASH
 // answers a slashless POST with a 301, and a browser turns a redirected POST
@@ -765,10 +766,13 @@ export function visitTechniciansQuery() {
  * Answers with the visit as it is read back, id included — which is what the
  * photos are attached to and where the form goes next.
  */
-export function createVisit(body: MaintenanceVisitWrite, idempotencyKey: string) {
-  return api.post<
+export async function createVisit(body: MaintenanceVisitWrite, idempotencyKey: string) {
+  const visit = await api.post<
     operations["maintenance_visits_create"]["responses"][201]["content"]["application/json"]
   >("/maintenance-visits/", body, { idempotencyKey });
+  // F10: where the phone was, in the background; the visit is already saved.
+  void checkInQuietly({ visit: visit.id }, visit.technician);
+  return visit;
 }
 
 /** The parts of a recorded visit the office may correct: its day and its notes. */
@@ -1500,8 +1504,11 @@ export function assignFault(id: string, technician: string) {
   return api.post<Fault>(`/faults/${id}/assign/`, { technician });
 }
 
-export function arriveAtFault(id: string) {
-  return api.post<Fault>(`/faults/${id}/arrive/`);
+export async function arriveAtFault(id: string) {
+  const fault = await api.post<Fault>(`/faults/${id}/arrive/`);
+  // F10: where the phone was, in the background; the arrival is already saved.
+  void checkInQuietly({ fault: fault.id }, fault.technician);
+  return fault;
 }
 
 export function resolveFault(id: string, body: Schemas["ResolveRequest"]) {
