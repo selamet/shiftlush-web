@@ -32,7 +32,13 @@ const CONSTANT = join(root, "src", "lib", "password.ts");
  * Listed by name so that a new schema carrying a password is checked by
  * default. Silence should mean "checked", never "forgotten".
  */
-const NO_POLICY = ["LoginRequest", "PortalLoginRequest"];
+const NO_POLICY = [
+  "LoginRequest",
+  "PortalLoginRequest",
+  // F7: the firm's SMS provider password. It is the provider's, not one of ours,
+  // so our policy does not apply to it.
+  "PatchedMessagingSettingsWriteRequest",
+];
 
 /**
  * Property names that carry the password policy.

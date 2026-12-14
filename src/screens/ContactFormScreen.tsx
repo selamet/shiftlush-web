@@ -122,6 +122,8 @@ function ContactForm({ customer, record }: { customer: Customer; record?: Custom
       // Sent either way, for the same reason; never true without an address,
       // which the server would refuse with MONTHLY_REPORT_NEEDS_EMAIL.
       receives_monthly_report: receives && canReceiveReport(values.email ?? ""),
+      // F7: sent either way, so unticking withdraws the consent.
+      commercial_sms_consent: (form.elements.namedItem("commercial_sms_consent") as HTMLInputElement).checked,
     });
   }
 
@@ -239,6 +241,20 @@ function ContactForm({ customer, record }: { customer: Customer; record?: Custom
             {state.fields.receives_monthly_report && (
               <span className="text-help text-destructive">{state.fields.receives_monthly_report}</span>
             )}
+          </span>
+        </label>
+
+        <label className="flex items-start gap-2.5" htmlFor="kf-sms-consent">
+          <input
+            id="kf-sms-consent"
+            name="commercial_sms_consent"
+            type="checkbox"
+            defaultChecked={record?.commercial_sms_consent ?? false}
+            className="checkbox mt-0.5"
+          />
+          <span className="flex flex-col leading-tight">
+            <span className="text-body">{t("contact.fields.commercialSmsConsent")}</span>
+            <span className="text-help text-muted-foreground">{t("contact.commercialSmsConsentHint")}</span>
           </span>
         </label>
 

@@ -2948,6 +2948,89 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/messaging/balance/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_balance_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/bulk/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Texts the picked customers' primary contacts. A service message needs no consent; a commercial one goes only to contacts who gave it, with the firm's opt-out line. */
+        post: operations["messaging_bulk_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/messages/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Every message the firm sent or tried to, newest first. */
+        get: operations["messaging_messages_list"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/messaging/settings/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get: operations["messaging_settings_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch: operations["messaging_settings_partial_update"];
+        trace?: never;
+    };
+    "/api/v1/messaging/test/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description Sends one message to the given number, whatever the switches say. */
+        post: operations["messaging_test_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/neighborhoods/": {
         parameters: {
             query?: never;
@@ -4595,6 +4678,18 @@ export interface components {
             readonly created_at: string;
         };
         /**
+         * @description * `visit_done` - visit_done
+         *     * `fault_received` - fault_received
+         *     * `fault_assigned` - fault_assigned
+         *     * `fault_resolved` - fault_resolved
+         * @enum {string}
+         */
+        AutomaticSmsEvent: "visit_done" | "fault_received" | "fault_assigned" | "fault_resolved";
+        Balance: {
+            balance: string | null;
+            error: string;
+        };
+        /**
          * @description * `monthly` - Monthly
          *     * `quarterly` - Quarterly
          *     * `semiannual` - Semiannual
@@ -4691,6 +4786,31 @@ export interface components {
         /** @description How many rows the bulk assignment covered, including any already theirs. */
         BulkAssignResult: {
             readonly count: number;
+        };
+        BulkResult: {
+            /** @description Numbers that get (or would get) the message. */
+            queued: number;
+            /** @description Customers with no mobile number. */
+            no_phone: number;
+            /** @description Customers left out of a commercial send. */
+            no_consent: number;
+        };
+        BulkSmsRequest: {
+            /** @description Leave out with `all_active` to text every active customer. */
+            customers?: string[];
+            /** @default false */
+            all_active: boolean;
+            text: string;
+            /**
+             * @description Marketing: only to contacts with consent, with the opt-out line added.
+             * @default false
+             */
+            commercial: boolean;
+            /**
+             * @description Count only; send nothing.
+             * @default false
+             */
+            dry_run: boolean;
         };
         CancelRequest: {
             reason: string;
@@ -5226,6 +5346,7 @@ export interface components {
             email?: string;
             is_primary?: boolean;
             receives_monthly_report?: boolean;
+            commercial_sms_consent?: boolean;
             notes?: string;
         };
         CustomerContactRead: {
@@ -5240,6 +5361,7 @@ export interface components {
             readonly email: string;
             readonly is_primary: boolean;
             readonly receives_monthly_report: boolean;
+            readonly commercial_sms_consent: boolean;
             readonly notes: string;
             /** Format: date-time */
             readonly created_at: string;
@@ -5262,6 +5384,7 @@ export interface components {
             email?: string;
             is_primary?: boolean;
             receives_monthly_report?: boolean;
+            commercial_sms_consent?: boolean;
             notes?: string;
         };
         CustomerRead: {
@@ -5707,6 +5830,20 @@ export interface components {
          */
         EmailVerifyRequest: {
             token: string;
+        };
+        EventChangeRequest: {
+            event: components["schemas"]["AutomaticSmsEvent"];
+            enabled?: boolean;
+            /** @description Blank goes back to the default. */
+            template?: string;
+        };
+        EventTemplate: {
+            event: components["schemas"]["AutomaticSmsEvent"];
+            enabled: boolean;
+            /** @description The firm's wording, or the default. */
+            template: string;
+            default: string;
+            placeholders: string[];
         };
         /**
          * @description * `staff` - Staff
@@ -6660,6 +6797,15 @@ export interface components {
                 [key: string]: "done" | "missed" | "planned" | "cancelled";
             };
         };
+        MessagingSettings: {
+            provider?: components["schemas"]["ProviderEnum"];
+            username?: string;
+            /** @description The approved sender name (baslik). */
+            sender?: string;
+            opt_out_text?: string;
+            readonly has_password: boolean;
+            readonly events: components["schemas"]["EventTemplate"][];
+        };
         /**
          * @description * `application/pdf` - application/pdf
          *     * `image/jpeg` - image/jpeg
@@ -7370,6 +7516,19 @@ export interface components {
                 total_pages: number;
             };
         };
+        PaginatedSmsMessageList: {
+            results: components["schemas"]["SmsMessage"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
         PaginatedStockLevelList: {
             results: components["schemas"]["StockLevel"][];
             pagination: {
@@ -7728,6 +7887,7 @@ export interface components {
             email?: string;
             is_primary?: boolean;
             receives_monthly_report?: boolean;
+            commercial_sms_consent?: boolean;
             notes?: string;
         };
         /**
@@ -7913,6 +8073,15 @@ export interface components {
             rating?: number | null;
             /** @description The building's comment, with the rating. Optional. */
             rating_comment?: string;
+        };
+        PatchedMessagingSettingsWriteRequest: {
+            provider?: components["schemas"]["ProviderEnum"];
+            username?: string;
+            /** @description Write-only. Omit to keep the stored one. */
+            password?: string;
+            sender?: string;
+            opt_out_text?: string;
+            events?: components["schemas"]["EventChangeRequest"][];
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -8486,6 +8655,12 @@ export interface components {
          * @enum {string}
          */
         PricingTypeEnum: "per_elevator" | "flat";
+        /**
+         * @description * `none` - None
+         *     * `netgsm` - Netgsm
+         * @enum {string}
+         */
+        ProviderEnum: "none" | "netgsm";
         Province: {
             /** Format: int64 */
             id: number;
@@ -8922,6 +9097,41 @@ export interface components {
          * @enum {string}
          */
         SignerRoleEnum: "manager" | "caretaker" | "staff" | "other";
+        /**
+         * @description * `visit_done` - Visit done
+         *     * `fault_received` - Fault received
+         *     * `fault_assigned` - Fault assigned
+         *     * `fault_resolved` - Fault resolved
+         *     * `bulk_service` - Bulk, service
+         *     * `bulk_commercial` - Bulk, commercial
+         *     * `test` - Test
+         * @enum {string}
+         */
+        SmsEvent: "visit_done" | "fault_received" | "fault_assigned" | "fault_resolved" | "bulk_service" | "bulk_commercial" | "test";
+        SmsMessage: {
+            /** Format: uuid */
+            readonly id: string;
+            /** @description 905XXXXXXXXX */
+            readonly phone: string;
+            readonly text: string;
+            readonly event: components["schemas"]["SmsEvent"];
+            readonly status: components["schemas"]["SmsMessageStatusEnum"];
+            readonly error: string;
+            readonly subject_type: string;
+            /** Format: uuid */
+            readonly subject_id: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+            /** Format: date-time */
+            readonly sent_at: string | null;
+        };
+        /**
+         * @description * `queued` - Queued
+         *     * `sent` - Sent
+         *     * `failed` - Failed
+         * @enum {string}
+         */
+        SmsMessageStatusEnum: "queued" | "sent" | "failed";
         StaffRow: {
             /** Format: uuid */
             user: string | null;
@@ -9154,6 +9364,9 @@ export interface components {
             /** Format: date */
             terminated_at: string;
             reason: string;
+        };
+        TestSmsRequest: {
+            phone: string;
         };
         /**
          * @description The body of a successful sign-in.
@@ -9436,6 +9649,8 @@ export interface components {
          *     * `CURRENCY_MISMATCH` - The amount's currency differs from its account's or its cash account's
          *     * `PERIOD_CLOSED` - The date falls in a period the firm has closed
          *     * `STOCK_INSUFFICIENT` - The store does not hold that many of this part
+         *     * `SMS_NOT_SET_UP` - No SMS provider is set up for this firm
+         *     * `SMS_OPT_OUT_MISSING` - A commercial SMS needs the firm's opt-out line in its settings
          *     * `PART_USE_CLOSED` - Parts can no longer be added to or taken off this job
          *     * `ALREADY_REVERSED` - This document has already been cancelled
          *     * `LINK_ALREADY_REVOKED` - This document link has already been revoked
@@ -9453,7 +9668,7 @@ export interface components {
          *     * `ATTACHMENT_TARGET_MISMATCH` - Attachment does not belong to the record it is being linked to
          * @enum {string}
          */
-        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
+        ErrorCode: "VALIDATION_ERROR" | "NOT_FOUND" | "PERMISSION_DENIED" | "AUTHENTICATION_FAILED" | "INTERNAL_ERROR" | "THROTTLED" | "SERVICE_UNAVAILABLE" | "CONSTRAINT_VIOLATION" | "API_VERSION_SUNSET" | "INVALID_TAX_NUMBER" | "INVALID_NATIONAL_ID" | "INVALID_PHONE" | "INVALID_POSTAL_CODE" | "END_DATE_BEFORE_START_DATE" | "FINISHED_BEFORE_STARTED" | "INSTALLATION_DATE_IN_FUTURE" | "PLANNED_DATE_OUTSIDE_PERIOD" | "PLANNED_DATE_IN_PAST" | "CHECKLIST_NOTE_REQUIRED" | "CHECKLIST_INCOMPLETE" | "CHECKLIST_ITEM_NOT_IN_PERIOD" | "CHECKLIST_PERIOD_MONTHS_TAKEN" | "CHECKLIST_LAST_PERIOD" | "CHECKLIST_REORDER_MISMATCH" | "RECORD_IN_USE" | "DUPLICATE_REGISTRATION_NUMBER" | "DUPLICATE_CONTRACT_NUMBER" | "DUPLICATE_TAX_NUMBER" | "DUPLICATE_NATIONAL_ID" | "EMAIL_ALREADY_REGISTERED" | "INVITATION_ALREADY_PENDING" | "IDEMPOTENCY_KEY_REUSED" | "IDEMPOTENCY_KEY_REQUIRED" | "IDEMPOTENCY_KEY_IN_FLIGHT" | "ELEVATOR_ALREADY_CONTRACTED" | "CONTRACT_NOT_DRAFT" | "CONTRACT_HAS_NO_ELEVATORS" | "CONTRACT_VAT_MISSING" | "CONTRACT_ALREADY_ENDED" | "CONTRACT_NOT_RENEWABLE" | "CONTRACT_CLOSED" | "ELEVATOR_OF_ANOTHER_CUSTOMER" | "VISIT_DATE_IN_FUTURE" | "NO_ACTIVE_CONTRACT_FOR_ELEVATOR" | "CONTACT_NOT_OF_CUSTOMER" | "CONTACT_HAS_NO_EMAIL" | "PORTAL_ACCOUNT_ALREADY_ACTIVE" | "PORTAL_EMAIL_IN_USE" | "INVOICE_TRANSITION_NOT_ALLOWED" | "SIGNATURE_EXISTS" | "SIGNATURE_NOT_EXPECTED" | "SIGNATURE_CANNOT_BE_DELETED" | "INVOICE_LINES_NEED_PRICE" | "MONTHLY_REPORT_NEEDS_EMAIL" | "ADDRESS_EMPTY" | "REPORT_NO_RECIPIENT" | "REPORT_FILE_CANNOT_BE_DELETED" | "CATEGORY_NOT_UPLOADABLE" | "DUPLICATE_INVOICE_NUMBER" | "PRICE_INCREASE_WITHOUT_TERMS" | "FAULT_VISIT_OTHER_ELEVATOR" | "QUOTE_TRANSITION_NOT_ALLOWED" | "QUOTE_EXPIRED" | "QUOTE_EMPTY" | "QUOTE_NONCONFORMITY_OTHER_ELEVATOR" | "FAULT_TRANSITION_NOT_ALLOWED" | "PLAN_ROW_CLOSED" | "NOTIFICATION_EMAIL_LOCKED" | "LAST_OWNER_CANNOT_BE_DEACTIVATED" | "ONLY_FIELD_STAFF_ARE_ASSIGNED" | "ONLY_TECHNICIANS_ARE_ASSIGNED" | "TECHNICIAN_RECORDS_OWN_VISITS" | "CANNOT_DEACTIVATE_SELF" | "BUILDING_CUSTOMER_MISMATCH" | "TERMINATION_REASON_REQUIRED" | "FIELD_REQUIRED_FOR_CUSTOMER_TYPE" | "FIELD_NOT_VALID_FOR_CUSTOMER_TYPE" | "STATUS_NOT_USER_SELECTABLE" | "CURRENCY_MISMATCH" | "PERIOD_CLOSED" | "STOCK_INSUFFICIENT" | "SMS_NOT_SET_UP" | "SMS_OPT_OUT_MISSING" | "PART_USE_CLOSED" | "ALREADY_REVERSED" | "LINK_ALREADY_REVOKED" | "INVOICE_HAS_COLLECTIONS" | "OVERPAYMENT_ON_INVOICE" | "INVALID_CREDENTIALS" | "ACCOUNT_LOCKED" | "ACCOUNT_INACTIVE" | "TOKEN_INVALID" | "TOKEN_EXPIRED" | "EMAIL_NOT_VERIFIED" | "FILE_TOO_LARGE" | "UNSUPPORTED_MIME_TYPE" | "UPLOAD_NOT_COMPLETED" | "ATTACHMENT_TARGET_MISMATCH";
         /** @description The shape of every error response. There is no `message` field: the backend sends codes, and the words live in the client's translation file, so wording changes in one place and adding a language does not touch the API. */
         ErrorResponse: {
             error: {
@@ -14440,6 +14655,167 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ItemEdit"][];
+                };
+            };
+        };
+    };
+    messaging_balance_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Balance"];
+                };
+            };
+        };
+    };
+    messaging_bulk_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A send retried with the same key is not sent twice. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BulkSmsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["BulkSmsRequest"];
+                "multipart/form-data": components["schemas"]["BulkSmsRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BulkResult"];
+                };
+            };
+        };
+    };
+    messaging_messages_list: {
+        parameters: {
+            query?: {
+                /**
+                 * @description * `visit_done` - Visit done
+                 *     * `fault_received` - Fault received
+                 *     * `fault_assigned` - Fault assigned
+                 *     * `fault_resolved` - Fault resolved
+                 *     * `bulk_service` - Bulk, service
+                 *     * `bulk_commercial` - Bulk, commercial
+                 *     * `test` - Test
+                 */
+                event?: "bulk_commercial" | "bulk_service" | "fault_assigned" | "fault_received" | "fault_resolved" | "test" | "visit_done";
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+                /**
+                 * @description * `queued` - Queued
+                 *     * `sent` - Sent
+                 *     * `failed` - Failed
+                 */
+                status?: "failed" | "queued" | "sent";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedSmsMessageList"];
+                };
+            };
+        };
+    };
+    messaging_settings_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagingSettings"];
+                };
+            };
+        };
+    };
+    messaging_settings_partial_update: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["PatchedMessagingSettingsWriteRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["PatchedMessagingSettingsWriteRequest"];
+                "multipart/form-data": components["schemas"]["PatchedMessagingSettingsWriteRequest"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MessagingSettings"];
+                };
+            };
+        };
+    };
+    messaging_test_create: {
+        parameters: {
+            query?: never;
+            header?: {
+                /** @description A send retried with the same key is not sent twice. */
+                "Idempotency-Key"?: string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TestSmsRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["TestSmsRequest"];
+                "multipart/form-data": components["schemas"]["TestSmsRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmsMessage"];
                 };
             };
         };
