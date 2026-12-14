@@ -2264,6 +2264,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ledger/finance/aging/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What each customer owes, by how long: 0-30, 31-60, 61-90 and 90+ days. */
+        get: operations["ledger_finance_aging_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/finance/day-end/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Money in and out on one day, by cash account and by who recorded it. */
+        get: operations["ledger_finance_day_end_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/finance/maintenance-matrix/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description Lifts by month: done, missed, planned or cancelled. */
+        get: operations["ledger_finance_maintenance_matrix_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/finance/staff-collections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What each technician collected and handed over, and holds now. */
+        get: operations["ledger_finance_staff_collections_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ledger/finance/summary/": {
         parameters: {
             query?: never;
@@ -4302,6 +4370,25 @@ export interface components {
              */
             quantity: string;
         };
+        AgingBuckets: {
+            /** Format: decimal */
+            days_0_30: string;
+            /** Format: decimal */
+            days_31_60: string;
+            /** Format: decimal */
+            days_61_90: string;
+            /** Format: decimal */
+            days_90_plus: string;
+        };
+        AgingRow: {
+            /** Format: uuid */
+            account: string;
+            name: string;
+            currency: string;
+            /** Format: decimal */
+            balance: string;
+            buckets: components["schemas"]["AgingBuckets"];
+        };
         ApplyRequest: {
             /**
              * Format: uuid
@@ -5194,6 +5281,19 @@ export interface components {
             notes?: string;
             is_active?: boolean;
         };
+        DayEnd: {
+            /** Format: date */
+            date: string;
+            currency: string;
+            cash_accounts: components["schemas"]["FlowLine"][];
+            users: components["schemas"]["FlowLine"][];
+            /** Format: decimal */
+            money_in: string;
+            /** Format: decimal */
+            money_out: string;
+            /** Format: decimal */
+            net: string;
+        };
         /** @description The office recording the customer's answer, from a signed PDF. */
         DecisionRequest: {
             decided_by_name: string;
@@ -5747,6 +5847,17 @@ export interface components {
             date_to: string;
             /** @description One entry per currency; amounts in two currencies are never added. */
             currencies: components["schemas"]["FinanceCurrency"][];
+        };
+        FlowLine: {
+            /** Format: uuid */
+            id: string | null;
+            name: string;
+            /** Format: decimal */
+            money_in: string;
+            /** Format: decimal */
+            money_out: string;
+            /** Format: decimal */
+            net: string;
         };
         /** @description One answer on a visit: to an item of the firm's form, or a legacy fixed-list key. */
         FormAnswerRequest: {
@@ -6395,6 +6506,17 @@ export interface components {
             readonly cancelled_at: string | null;
             /** Format: date-time */
             readonly created_at: string;
+        };
+        MatrixRow: {
+            /** Format: uuid */
+            elevator: string;
+            elevator_name: string;
+            building_name: string;
+            customer_name: string;
+            /** @description By "YYYY-MM"; a month with no plan is absent. */
+            months: {
+                [key: string]: "done" | "missed" | "planned" | "cancelled";
+            };
         };
         /**
          * @description * `application/pdf` - application/pdf
@@ -8658,6 +8780,18 @@ export interface components {
          * @enum {string}
          */
         SignerRoleEnum: "manager" | "caretaker" | "staff" | "other";
+        StaffRow: {
+            /** Format: uuid */
+            user: string | null;
+            name: string;
+            currency: string;
+            /** Format: decimal */
+            collected: string;
+            /** Format: decimal */
+            handed_over: string;
+            /** Format: decimal */
+            in_pocket: string;
+        };
         Statement: {
             /** Format: uuid */
             account: string;
@@ -12914,6 +13048,128 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Pocket"];
+                };
+            };
+        };
+    };
+    ledger_finance_aging_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Today when omitted. */
+                as_of?: string;
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AgingRow"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_finance_day_end_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Today when omitted. */
+                date?: string;
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DayEnd"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_finance_maintenance_matrix_retrieve: {
+        parameters: {
+            query?: {
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+                /** @description This year when omitted. */
+                year?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MatrixRow"][];
+                    "text/csv": string;
+                };
+            };
+        };
+    };
+    ledger_finance_staff_collections_retrieve: {
+        parameters: {
+            query?: {
+                /** @description Today when omitted. */
+                end?: string;
+                /**
+                 * @description `csv` for the export.
+                 *
+                 *     * `json` - json
+                 *     * `csv` - csv
+                 */
+                export?: "json" | "csv";
+                /** @description The first of this month when omitted. */
+                start?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["StaffRow"][];
+                    "text/csv": string;
                 };
             };
         };
