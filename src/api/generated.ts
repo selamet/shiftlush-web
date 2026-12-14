@@ -2090,6 +2090,85 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/ledger/field-collections/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Money taken in the field (F1): recorded by the technician, read back by them.
+         *
+         *     A technician reads the collections they took; whoever reads the ledger
+         *     reads everyone's. Cancelling is the office's, at `/collections/{id}/cancel/`.
+         */
+        get: operations["ledger_field_collections_list"];
+        put?: never;
+        /** @description Record money taken from a customer; it pays their oldest invoices first. */
+        post: operations["ledger_field_collections_create"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/field-collections/{id}/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * @description Money taken in the field (F1): recorded by the technician, read back by them.
+         *
+         *     A technician reads the collections they took; whoever reads the ledger
+         *     reads everyone's. Cancelling is the office's, at `/collections/{id}/cancel/`.
+         */
+        get: operations["ledger_field_collections_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/field-collections/{id}/receipt/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description The numbered receipt (makbuz) as a PDF. `503` where the renderer is not installed. */
+        get: operations["ledger_field_collections_receipt_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/field-collections/pocket/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** @description What the caller holds now, and what they collected today. */
+        get: operations["ledger_field_collections_pocket_retrieve"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/ledger/finance/summary/": {
         parameters: {
             query?: never;
@@ -2101,6 +2180,23 @@ export interface paths {
         get: operations["ledger_finance_summary_retrieve"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/ledger/handovers/": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** @description The office takes a technician's cash into a till (F1): a cash transfer. */
+        post: operations["ledger_handovers_create"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2271,7 +2367,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * @description The ledger's settings for the firm: the closed-through date.
+         * @description The ledger's settings for the firm: the closed-through date, and the
+         *     most one field collection may be (F1).
          *
          *     A singleton with no id, like `/company`: the only firm a request can
          *     address is its own. Owner and accountant.
@@ -2282,12 +2379,7 @@ export interface paths {
         delete?: never;
         options?: never;
         head?: never;
-        /**
-         * @description The ledger's settings for the firm: the closed-through date.
-         *
-         *     A singleton with no id, like `/company`: the only firm a request can
-         *     address is its own. Owner and accountant.
-         */
+        /** @description Change what was sent; a field left out stays as it is. */
         patch: operations["ledger_settings_partial_update"];
         trace?: never;
     };
@@ -4058,6 +4150,10 @@ export interface components {
             readonly currency: string;
             readonly iban: string;
             readonly is_active: boolean;
+            /** Format: uuid */
+            readonly holder: string | null;
+            /** @description Whose pocket this is (F1); blank for any other cash account. */
+            readonly holder_name: string;
             /**
              * Format: decimal
              * @description What came in less what went out.
@@ -4069,9 +4165,10 @@ export interface components {
         /**
          * @description * `default` - Default till
          *     * `carried_over` - Carried over from M7
+         *     * `pocket` - Pocket
          * @enum {string}
          */
-        CashAccountRole: "default" | "carried_over";
+        CashAccountRole: "default" | "carried_over" | "pocket";
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
          *
@@ -4173,6 +4270,10 @@ export interface components {
             readonly date: string;
             readonly note: string;
             readonly applies: components["schemas"]["CollectionApplication"][];
+            /** Format: uuid */
+            readonly visit: string | null;
+            /** Format: uuid */
+            readonly fault: string | null;
             /** Format: date-time */
             readonly cancelled_at: string | null;
             /** Format: date-time */
@@ -5027,6 +5128,76 @@ export interface components {
          * @enum {string}
          */
         FaultStatus: "open" | "assigned" | "on_site" | "resolved" | "closed" | "cancelled";
+        /**
+         * @description Rejects a field the client sent that this serializer does not declare.
+         *
+         *     Copied rather than imported, as in every other app.
+         */
+        FieldCollectionCreateRequest: {
+            /**
+             * Format: uuid
+             * @description Who paid. A technician: an assigned customer.
+             */
+            customer: string;
+            /**
+             * Format: decimal
+             * @description Above zero, to the cent; not above the firm's field limit.
+             */
+            amount: string;
+            /**
+             * @description Cash goes to the collector's pocket; the rest to the default till.
+             *
+             *     * `cash` - Cash
+             *     * `transfer` - Transfer
+             *     * `card` - Card
+             */
+            method: components["schemas"]["PaymentMethod"];
+            /** @default  */
+            note: string;
+            /**
+             * Format: uuid
+             * @description The visit it was taken at.
+             */
+            visit?: string | null;
+            /**
+             * Format: uuid
+             * @description The fault it was taken at.
+             */
+            fault?: string | null;
+        };
+        /**
+         * @description A collection as the person who took it sees it: who paid, how much, the
+         *     receipt number. No ledger detail beyond that.
+         */
+        FieldCollectionRead: {
+            /** Format: uuid */
+            readonly id: string;
+            readonly number: string;
+            /** Format: uuid */
+            readonly customer: string | null;
+            readonly customer_name: string;
+            /** Format: decimal */
+            readonly amount: string;
+            readonly currency: string;
+            readonly method: components["schemas"]["PaymentMethod"];
+            /** Format: date */
+            readonly date: string;
+            readonly note: string;
+            /** Format: uuid */
+            readonly visit: string | null;
+            /** Format: uuid */
+            readonly fault: string | null;
+            /** Format: uuid */
+            readonly cash_account: string;
+            readonly cash_account_name: string;
+            /** Format: uuid */
+            readonly collected_by: string | null;
+            readonly collected_by_name: string;
+            /** Format: date-time */
+            readonly cancelled_at: string | null;
+            /** Format: date-time */
+            readonly created_at: string;
+        };
         FinanceCashLine: {
             /** Format: uuid */
             id: string;
@@ -5037,6 +5208,7 @@ export interface components {
              *
              *     * `default` - Default till
              *     * `carried_over` - Carried over from M7
+             *     * `pocket` - Pocket
              */
             role: components["schemas"]["CashAccountRole"] | components["schemas"]["BlankEnum"];
             /** @description An inactive cash account is listed while it holds money or moved. */
@@ -5128,6 +5300,30 @@ export interface components {
              * @description Trigram similarity between the provider's name and ours, 0-1. 1.0 means the two agree once folded; anything at or above the server's threshold is a match, and anything below is reported as no match rather than as a low score.
              */
             readonly confidence: number;
+        };
+        /**
+         * @description Rejects a field the client sent that this serializer does not declare.
+         *
+         *     Copied rather than imported, as in every other app.
+         */
+        HandoverCreateRequest: {
+            /**
+             * Format: uuid
+             * @description The technician's pocket.
+             */
+            pocket: string;
+            /**
+             * Format: uuid
+             * @description Where the cash goes. The default till when omitted.
+             */
+            to_cash?: string;
+            /**
+             * Format: decimal
+             * @description The whole pocket when omitted.
+             */
+            amount?: string;
+            /** @default  */
+            note: string;
         };
         /** @description What the inspector's report says. The deadline is the server's. */
         InspectionCreateRequest: {
@@ -5434,7 +5630,12 @@ export interface components {
              * Format: date
              * @description The books are closed through this day, inclusive: nothing can be dated on or before it. Null: nothing is closed. Not after today.
              */
-            closed_through: string | null;
+            closed_through?: string | null;
+            /**
+             * Format: decimal
+             * @description The most one field collection may be (F1). Null: no limit.
+             */
+            field_collection_limit?: string | null;
         };
         /**
          * @description Rejects fields it does not know about.
@@ -6099,6 +6300,19 @@ export interface components {
                 total_pages: number;
             };
         };
+        PaginatedFieldCollectionReadList: {
+            results: components["schemas"]["FieldCollectionRead"][];
+            pagination: {
+                /** @example 1 */
+                page: number;
+                /** @example 25 */
+                page_size: number;
+                /** @example 342 */
+                total: number;
+                /** @example 14 */
+                total_pages: number;
+            };
+        };
         PaginatedInspectionReadList: {
             results: components["schemas"]["InspectionRead"][];
             pagination: {
@@ -6659,6 +6873,11 @@ export interface components {
              * @description The books are closed through this day, inclusive: nothing can be dated on or before it. Null: nothing is closed. Not after today.
              */
             closed_through?: string | null;
+            /**
+             * Format: decimal
+             * @description The most one field collection may be (F1). Null: no limit.
+             */
+            field_collection_limit?: string | null;
         };
         /**
          * @description Rejects a field the client sent that this serializer does not declare.
@@ -6930,6 +7149,21 @@ export interface components {
          * @enum {string}
          */
         PlannedVisitStatus: "planned" | "done" | "cancelled";
+        Pocket: {
+            /**
+             * Format: decimal
+             * @description What came in less what went out.
+             */
+            readonly balance: string;
+            /**
+             * Format: uuid
+             * @description The caller's pocket, if any.
+             */
+            pocket: string | null;
+            /** Format: decimal */
+            readonly today_total: string;
+            readonly today_count: number;
+        };
         /**
          * @description Rejects fields it does not know about.
          *
@@ -11443,6 +11677,128 @@ export interface operations {
             };
         };
     };
+    ledger_field_collections_list: {
+        parameters: {
+            query?: {
+                collected_by?: string;
+                /** @description `date_after` / `date_before`. */
+                date_after?: string;
+                /** @description `date_after` / `date_before`. */
+                date_before?: string;
+                /** @description Which field to use when ordering the results. */
+                ordering?: string;
+                /** @description A page number within the paginated result set. */
+                page?: number;
+                /** @description Number of results to return per page. */
+                page_size?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PaginatedFieldCollectionReadList"];
+                };
+            };
+        };
+    };
+    ledger_field_collections_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required. The same key with the same body answers what the first request did, and records nothing more. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["FieldCollectionCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["FieldCollectionCreateRequest"];
+                "multipart/form-data": components["schemas"]["FieldCollectionCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldCollectionRead"];
+                };
+            };
+        };
+    };
+    ledger_field_collections_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this collection. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FieldCollectionRead"];
+                };
+            };
+        };
+    };
+    ledger_field_collections_receipt_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description A UUID string identifying this collection. */
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/pdf": string;
+                };
+            };
+        };
+    };
+    ledger_field_collections_pocket_retrieve: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Pocket"];
+                };
+            };
+        };
+    };
     ledger_finance_summary_retrieve: {
         parameters: {
             query?: {
@@ -11466,6 +11822,34 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FinanceSummary"];
+                };
+            };
+        };
+    };
+    ledger_handovers_create: {
+        parameters: {
+            query?: never;
+            header: {
+                /** @description Required. The same key with the same body answers what the first request did, and records nothing more. */
+                "Idempotency-Key": string;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["HandoverCreateRequest"];
+                "application/x-www-form-urlencoded": components["schemas"]["HandoverCreateRequest"];
+                "multipart/form-data": components["schemas"]["HandoverCreateRequest"];
+            };
+        };
+        responses: {
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["TransferRead"];
                 };
             };
         };

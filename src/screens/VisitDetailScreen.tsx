@@ -13,6 +13,7 @@ import { toDisplay } from "@/lib/date";
 import { formatDateTime } from "@/lib/format";
 import { enumLabel } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
+import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
 import { cn } from "@/lib/utils";
 import {
   attentionCount,
@@ -157,6 +158,11 @@ export function VisitDetailScreen() {
         {/* The visit as the paper it replaces, for the file or the building.
             Only a completed visit has one: the form is a statement that the
             work was done. */}
+        <FieldCollectButton
+          customer={{ id: visit.customer, name: visit.customer_name }}
+          visit={visit.id}
+          label={visit.elevator_name}
+        />
         {canCorrectVisits(role) && (
           <div className="mt-1">
             <VisitCorrection key={visit.updated_at} visit={visit} />

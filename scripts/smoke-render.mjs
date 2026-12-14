@@ -150,6 +150,7 @@ const PATHS = [
   "/finance/cash/ca1",
   "/finance/suppliers",
   "/finance/settings",
+  "/my-collections",
   "/reports",
   // The two the office acts on, and a month from before the switch was on —
   // the way the bell's monthly notice arrives here.
@@ -432,6 +433,22 @@ const EXPECT_BY_ROLE = {
       accountant: ["Tahsilat al", "Manuel borç / alacak", "Tahsilat T-0001"],
       operations: [LEDGER_RESTRICTED],
       technician: [LEDGER_RESTRICTED],
+    },
+  },
+  "/finance/cash": {
+    replace: {
+      owner: ["Cep kasası · Ali Teknisyen", "Teslim al"],
+      accountant: ["Cep kasası · Ali Teknisyen", "Teslim al"],
+      operations: [LEDGER_RESTRICTED],
+      technician: [LEDGER_RESTRICTED],
+    },
+  },
+  "/my-collections": {
+    replace: {
+      technician: ["Cebimdeki nakit", "₺750,00", "T-000009"],
+      operations: ["Tahsilatlarım", "T-000009"],
+      owner: ["Tahsilatlarım"],
+      accountant: ["Tahsilat rolünüzde görünmüyor"],
     },
   },
   "/finance": {

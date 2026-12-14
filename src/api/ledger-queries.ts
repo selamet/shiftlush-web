@@ -34,6 +34,10 @@ export type ManualEntryCreate = Schemas["ManualEntryCreateRequest"];
 export type TransferCreate = Schemas["TransferCreateRequest"];
 export type OpeningBalanceCreate = Schemas["OpeningBalanceCreateRequest"];
 export type OpeningBalance = Schemas["OpeningBalanceRead"];
+export type FieldCollection = Schemas["FieldCollectionRead"];
+export type FieldCollectionCreate = Schemas["FieldCollectionCreateRequest"];
+export type Pocket = Schemas["Pocket"];
+export type HandoverCreate = Schemas["HandoverCreateRequest"];
 
 export type AccountPage = Paginated<LedgerAccount> & { totals: LedgerTotals };
 
@@ -49,6 +53,8 @@ export const ledgerKeys = {
   summary: (period: string) => ["ledger", "summary", period] as const,
   settings: ["ledger", "settings"] as const,
   openings: ["ledger", "opening-balances"] as const,
+  fieldCollections: (params: ListParams) => ["ledger", "field-collections", params] as const,
+  pocket: ["ledger", "pocket"] as const,
 } as const;
 
 const ALL = { page_size: 100 };
@@ -152,7 +158,7 @@ export function ledgerSettingsQuery() {
   });
 }
 
-export function updateLedgerSettings(body: { closed_through: string | null }) {
+export function updateLedgerSettings(body: { closed_through?: string | null; field_collection_limit?: string | null }) {
   return api.patch<LedgerSettings>("/ledger/settings/", body);
 }
 
@@ -206,3 +212,35 @@ export function cancelDocument(documentType: string, id: string) {
   if (segment === "opening-balances") return api.post<unknown>(`/ledger/opening-balances/${id}/cancel/`);
   return Promise.reject(new Error(`No cancel for ${documentType}`));
 }
+
+// F1: collecting in the field -------------------------------------------------
+
+/** The caller's own collections; whoever reads the ledger gets everyone's. */
+export function fieldCollectionsQuery(params: ListParams = {}) {
+  return queryOptions({
+    queryKey: ledgerKeys.fieldCollections(params),
+    queryFn: ({ signal }) => api.get<Paginated<FieldCollection>>("/ledger/field-collections/", { query: params, signal }),
+  });
+}
+
+/** What the caller holds now, and what they collected today. */
+export function pocketQuery() {
+  return queryOptions({
+    queryKey: ledgerKeys.pocket,
+    queryFn: ({ signal }) => api.get<Pocket>("/ledger/field-collections/pocket/", { signal }),
+  });
+}
+
+/** Sent from the outbox, its entry id as the key, so a retry records it once. */
+export function createFieldCollection(body: FieldCollectionCreate, idempotencyKey: string) {
+  return api.post<FieldCollection>("/ledger/field-collections/", body, { idempotencyKey });
+}
+
+export function fetchReceipt(id: string) {
+  return api.getFile(`/ledger/field-collections/${id}/receipt/`);
+}
+
+export function recordHandover(body: HandoverCreate, idempotencyKey: string) {
+  return api.post<Schemas["TransferRead"]>("/ledger/handovers/", body, { idempotencyKey });
+}
+

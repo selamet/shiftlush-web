@@ -26,7 +26,7 @@
  */
 import { ApiError } from "@/api/client";
 
-export type OutboxKind = "maintenance-visit";
+export type OutboxKind = "maintenance-visit" | "field-collection";
 
 /**
  * `delivered-with-gaps`: the record reached the server, but the server refused

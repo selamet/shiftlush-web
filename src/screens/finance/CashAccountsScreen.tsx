@@ -2,8 +2,10 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useParams } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeftRight, ChevronRight, Plus } from "lucide-react";
+import { ArrowLeftRight, ChevronRight, HandCoins, Plus } from "lucide-react";
 import {
+  recordHandover,
+  type HandoverCreate,
   cashAccountsQuery,
   cashMovementsQuery,
   createCashAccount,
@@ -15,15 +17,18 @@ import {
 import { errorMessage, supportReference } from "@/api/errors";
 import { toDisplay } from "@/lib/date";
 import { formatMoney } from "@/lib/format";
-import { useSubmit } from "@/lib/form";
+import { useIdempotencyKey, useSubmit } from "@/lib/form";
+import { parseMoneyInput } from "@/lib/money";
+import { toast } from "@/lib/toast";
 import { enumLabel } from "@/lib/i18n";
-import { canAdminLedger, canReadLedger } from "@/lib/ledger";
+import { canAdminLedger, canReadLedger, canTakeHandover } from "@/lib/ledger";
 import { useSession } from "@/lib/session";
 import { MoneyDialog } from "@/components/ledger/MoneyDialog";
 import { DetailError, DetailSkeleton, ListError, TableSkeleton } from "@/components/list/ListStates";
 import { PlanRestricted } from "@/components/plan/PlanRestricted";
 import { Button } from "@/components/ui/button";
-import { Field, Input } from "@/components/ui/field";
+import { Alert } from "@/components/ui/alert";
+import { Field, Input, Textarea } from "@/components/ui/field";
 import { Modal } from "@/components/ui/modal";
 import { Segmented } from "@/components/ui/segmented";
 import { StatusChip } from "@/components/ui/status-chip";
@@ -47,6 +52,8 @@ export function CashAccountsScreen() {
   const accounts = useQuery({ ...cashAccountsQuery(), enabled: allowed });
   const [editing, setEditing] = useState<CashAccount | "new" | null>(null);
   const [moving, setMoving] = useState<CashAccount | null>(null);
+  const [handing, setHanding] = useState<CashAccount | null>(null);
+  const takesHandover = canTakeHandover(role);
 
   if (!allowed) return <PlanRestricted titleKey="ledger.restricted" />;
 
@@ -88,19 +95,27 @@ export function CashAccountsScreen() {
                   {!one.is_active && <StatusChip weight="recessed">{t("ledger.cash.inactive")}</StatusChip>}
                 </span>
                 <span className="text-help text-muted-foreground">
-                  {enumLabel("ledger.cashKind", one.kind)}
+                  {one.role === "pocket"
+                    ? t("ledger.cash.pocketOf", { name: one.holder_name })
+                    : enumLabel("ledger.cashKind", one.kind)}
                   {one.iban && ` · ${one.iban}`}
                 </span>
               </Link>
               <span className="flex items-center gap-2">
                 <span className="tnum text-cardtitle">{formatMoney(one.balance, one.currency)}</span>
-                {admin && one.is_active && (
+                {takesHandover && one.role === "pocket" && Number(one.balance) > 0 && (
+                  <Button size="xs" variant="secondary" onClick={() => setHanding(one)}>
+                    <HandCoins aria-hidden="true" />
+                    {t("ledger.cash.takeHandover")}
+                  </Button>
+                )}
+                {admin && one.is_active && one.role !== "pocket" && (
                   <Button size="xs" variant="ghost" onClick={() => setMoving(one)}>
                     <ArrowLeftRight aria-hidden="true" />
                     {t("ledger.actions.cashTransfer")}
                   </Button>
                 )}
-                {admin && (
+                {admin && one.role !== "pocket" && (
                   <Button size="xs" variant="ghost" onClick={() => setEditing(one)}>
                     {t("common.edit")}
                   </Button>
@@ -112,6 +127,7 @@ export function CashAccountsScreen() {
       )}
 
       {editing && <CashAccountForm record={editing === "new" ? undefined : editing} onClose={() => setEditing(null)} />}
+      {handing && <HandoverDialog pocket={handing} onClose={() => setHanding(null)} />}
       {moving && (
         <MoneyDialog
           kind="transfer_cash"
@@ -279,3 +295,61 @@ export function CashAccountMovementsScreen() {
   );
 }
 
+/**
+ * The office takes a technician's cash (F1): pocket to the main till, the whole
+ * of it unless the person counts out less. A cash transfer, cancelled like one.
+ */
+function HandoverDialog({ pocket, onClose }: { pocket: CashAccount; onClose: () => void }) {
+  const { t } = useTranslation();
+  const key = useIdempotencyKey();
+  const [amount, setAmount] = useState(pocket.balance.replace(".", ","));
+  const [note, setNote] = useState("");
+  const [amountError, setAmountError] = useState("");
+  const { submit, state } = useSubmit({
+    mutationFn: (body: HandoverCreate) => recordHandover(body, key),
+    invalidate: [ledgerKeys.all],
+    onSuccess: () => {
+      toast.success(t("ledger.cash.handoverDone"));
+      onClose();
+    },
+  });
+  const title = t("ledger.cash.handoverTitle", { name: pocket.holder_name });
+  return (
+    <Modal open onClose={onClose} label={title} className="max-w-md">
+      <form
+        className="flex flex-col gap-4"
+        onSubmit={(event) => {
+          event.preventDefault();
+          const parsed = parseMoneyInput(amount);
+          if (!parsed || Number(parsed) <= 0) {
+            setAmountError(t("ledger.dialog.amountInvalid"));
+            return;
+          }
+          setAmountError("");
+          submit({ pocket: pocket.id, amount: parsed, note });
+        }}
+      >
+        <h2 className="text-cardtitle">{title}</h2>
+        <p className="text-help text-muted-foreground">
+          {t("ledger.cash.handoverIntro", { amount: formatMoney(pocket.balance, pocket.currency) })}
+        </p>
+        {amountError && <Alert tone="error" block title={amountError} />}
+        {state.message && <Alert tone="error" block title={state.message} />}
+        <Field label={t("ledger.fields.amount", { currency: pocket.currency })} htmlFor="handover-amount" required error={state.fields.amount}>
+          <Input inputMode="decimal" value={amount} onChange={(event) => setAmount(event.target.value)} />
+        </Field>
+        <Field label={t("ledger.fields.note")} htmlFor="handover-note" error={state.fields.note}>
+          <Textarea rows={2} value={note} onChange={(event) => setNote(event.target.value)} maxLength={500} />
+        </Field>
+        <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+          <Button variant="ghost" onClick={onClose}>
+            {t("common.cancel")}
+          </Button>
+          <Button type="submit" disabled={state.pending} className="min-w-32">
+            {state.pending ? t("common.saving") : t("ledger.cash.takeHandover")}
+          </Button>
+        </div>
+      </form>
+    </Modal>
+  );
+}

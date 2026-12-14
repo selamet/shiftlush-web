@@ -581,7 +581,8 @@ function resolve(path, search, method, body) {
     ];
     const cash = [
       { id: "ca1", kind: "cash", name: "Merkez kasa", role: "default", currency: "TRY", iban: "", is_active: true, balance: "1200.00", created_at: "2026-10-01T09:00:00Z" },
-      { id: "ca2", kind: "bank", name: "Ziraat", role: "", currency: "TRY", iban: "TR120001000000000000000001", is_active: true, balance: "15000.00", created_at: "2026-10-01T09:00:00Z" },
+      { id: "ca2", kind: "bank", name: "Ziraat", role: "", currency: "TRY", iban: "TR120001000000000000000001", is_active: true, holder: null, holder_name: "", balance: "15000.00", created_at: "2026-10-01T09:00:00Z" },
+      { id: "ca3", kind: "cash", name: "Ali cebi", role: "pocket", currency: "TRY", iban: "", is_active: true, holder: "u3", holder_name: "Ali Teknisyen", balance: "750.00", created_at: "2026-10-01T09:00:00Z" },
     ];
     const rows = [
       { movement_id: "m1", date: "2026-11-01", description: "Fatura YKS2026000123 — Ekim", debit: "3000.00", credit: "0.00", balance: "3000.00", document_type: "billing.invoicedraft", document_id: "d2", is_reversal: false },
@@ -617,7 +618,13 @@ function resolve(path, search, method, body) {
         currencies: [{ currency: "TRY", receivables: "2500.00", payables: "800.00", money_in: "500.00", money_out: "0.00", cash_accounts: cash.map((one) => ({ id: one.id, name: one.name, kind: one.kind, role: one.role, is_active: true, balance: one.balance, money_in: "0.00", money_out: "0.00" })) }],
       };
     }
-    if (path === "/api/v1/ledger/settings/") return { closed_through: null };
+    if (path === "/api/v1/ledger/settings/") return { closed_through: null, field_collection_limit: null };
+    if (path === "/api/v1/ledger/field-collections/pocket/") {
+      return { pocket: "ca3", balance: "750.00", today_total: "750.00", today_count: 1 };
+    }
+    if (path === "/api/v1/ledger/field-collections/") {
+      return page([{ id: "fc1", number: "T-000009", customer: "c1", customer_name: "Yıldız Apartmanı Yönetimi", amount: "750.00", currency: "TRY", method: "cash", date: "2026-11-10", note: "", visit: null, fault: null, cash_account: "ca3", cash_account_name: "Ali cebi", collected_by: "u3", collected_by_name: "Ali", cancelled_at: null, created_at: "2026-11-10T09:00:00Z" }]);
+    }
     if (path === "/api/v1/ledger/opening-balances/") return page([]);
   }
 

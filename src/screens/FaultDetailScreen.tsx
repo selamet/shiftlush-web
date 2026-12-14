@@ -34,6 +34,7 @@ import { parseMoneyInput, sumMoney } from "@/lib/money";
 import { enumLabel } from "@/lib/i18n";
 import { SearchableSelect, enumOptions } from "@/components/ui/searchable-select";
 import { useSession } from "@/lib/session";
+import { FieldCollectButton } from "@/components/ledger/FieldCollectButton";
 import { cn } from "@/lib/utils";
 import {
   FAULT_PRIORITIES,
@@ -166,6 +167,11 @@ export function FaultDetailScreen() {
         <p className="text-help text-muted-foreground">
           {fault.building_name} · {fault.customer_name}
         </p>
+        <FieldCollectButton
+          customer={{ id: fault.customer, name: fault.customer_name }}
+          fault={fault.id}
+          label={fault.elevator_name}
+        />
       </div>
 
       {/* Somebody is in the car. Said in words with an icon, at the top, in

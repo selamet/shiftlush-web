@@ -16,6 +16,16 @@ export function canRecordMoney(role: Role | null): boolean {
   return canReadLedger(role) || role === "operations";
 }
 
+/** `field_collection`: money taken in the field, technicians included (F1). */
+export function canCollectInField(role: Role | null): boolean {
+  return role === "owner" || role === "admin" || role === "operations" || role === "technician";
+}
+
+/** `ledger_handover`: the office takes a technician's cash back into a till. */
+export function canTakeHandover(role: Role | null): boolean {
+  return canReadLedger(role);
+}
+
 /** `ledger_admin`: manual entries, transfers, opening balances, the closed-through date. */
 export function canAdminLedger(role: Role | null): boolean {
   return role === "owner" || role === "accountant";

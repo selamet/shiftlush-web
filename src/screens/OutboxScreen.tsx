@@ -178,7 +178,7 @@ export function OutboxScreen() {
                 )}
 
                 <div className="flex flex-wrap gap-2">
-                  {canRequeue(entry) && (
+                  {canRequeue(entry) && entry.kind === "maintenance-visit" && (
                     <Button size="sm" variant="secondary" onClick={() => setFixing(entry)}>
                       <Pencil aria-hidden="true" />
                       {t("outbox.fix.open")}
